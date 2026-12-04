@@ -401,3 +401,139 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Custom cursor ---------- */
+html.mc-cursor-on,
+html.mc-cursor-on * {
+  cursor: none !important;
+}
+
+.mc-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+.mc-cursor[data-visible='false'] {
+  opacity: 0;
+}
+
+.mc-follow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.mc-dot,
+.mc-ring {
+  position: absolute;
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+
+.mc-dot {
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, #5b45e3, #ae4bec 55%, #0ea7a6);
+  box-shadow: 0 0 0 2px #fff, 0 0 14px 3px rgba(111, 93, 242, 0.55);
+  transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), border-radius 0.2s ease, background 0.2s ease;
+}
+
+.mc-ring {
+  width: 36px;
+  height: 36px;
+  transition:
+    width 0.3s var(--ease-out),
+    height 0.3s var(--ease-out),
+    scale 0.2s var(--ease-out),
+    opacity 0.2s ease,
+    background-color 0.3s ease;
+}
+
+/* Gradient outline that slowly rotates */
+.mc-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(#6f5df2, #ae4bec, #f43f6b, #0ea7a6, #6f5df2);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.75;
+  animation: mcSpin 3.5s linear infinite;
+}
+
+/* Over something clickable */
+.mc-cursor[data-state='hover'] .mc-ring {
+  width: 54px;
+  height: 54px;
+  background-color: rgba(111, 93, 242, 0.12);
+}
+
+.mc-cursor[data-state='hover'] .mc-ring::before {
+  opacity: 1;
+  animation-duration: 1.4s;
+}
+
+.mc-cursor[data-state='hover'] .mc-dot {
+  width: 7px;
+  height: 7px;
+}
+
+/* In a text field the dot becomes a caret */
+.mc-cursor[data-state='text'] .mc-dot {
+  width: 3px;
+  height: 22px;
+  border-radius: 3px;
+}
+
+.mc-cursor[data-state='text'] .mc-ring {
+  opacity: 0;
+  scale: 0.4;
+}
+
+/* Not allowed */
+.mc-cursor[data-state='blocked'] .mc-dot {
+  background: #f43f6b;
+  width: 16px;
+  height: 4px;
+  rotate: -45deg;
+}
+
+.mc-cursor[data-state='blocked'] .mc-ring::before {
+  background: #f43f6b;
+}
+
+.mc-cursor[data-down='true'] .mc-ring {
+  scale: 0.72;
+}
+
+.mc-ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(111, 93, 242, 0.05), rgba(174, 75, 236, 0.45), transparent);
+  animation: mcRipple 0.55s var(--ease-out) forwards;
+}
+
+@keyframes mcSpin {
+  to { rotate: 360deg; }
+}
+
+@keyframes mcRipple {
+  from { scale: 0.5; opacity: 1; }
+  to { scale: 4.5; opacity: 0; }
+}
+
+@media print {
+  .mc-cursor { display: none; }
+}

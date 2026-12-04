@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import { lazyPage } from './lazyPage';
 import { SplashLoader } from './components/ui/Loaders';
+import CustomCursor from './components/ui/CustomCursor';
 import { patientPages } from './routes/patientPages';
 import { doctorPages } from './routes/doctorPages';
 import { adminPages } from './routes/adminPages';
@@ -15,6 +16,8 @@ import { adminPages } from './routes/adminPages';
 const PatientDashboard = lazyPage(() => import('./pages/PatientDashboard'));
 const DoctorDashboard = lazyPage(() => import('./pages/DoctorDashboard'));
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
+const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
 
 const {
     DashboardOverview,
@@ -53,6 +56,8 @@ function App() {
             <Route path="/" element={<Navigate to="/login" />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
 
             {/* Patient Routes */}
             <Route path="/patient-dashboard" element={<PatientDashboard />}>
@@ -87,6 +92,7 @@ function App() {
           </Routes>
         </Suspense>
         <ToastContainer />
+        <CustomCursor />
       </AuthProvider>
     </Router>
   );

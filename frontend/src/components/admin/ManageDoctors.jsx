@@ -3,6 +3,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserPlus, Trash2, Search, User, X, Mail, Navigation, HeartPulse, Edit2 } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import API_BASE_URL from '../../config';
 
 const containerVariants = {
@@ -17,7 +18,8 @@ const itemVariants = {
 
 const ManageDoctors = () => {
     const [doctors, setDoctors] = useState([]);
-    const [searchTerm, setSearchTerm] = useState('');
+    const location = useLocation();
+    const [searchTerm, setSearchTerm] = useState(location.state?.search || '');
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -45,6 +47,11 @@ const ManageDoctors = () => {
     useEffect(() => {
         fetchDoctors();
     }, []);
+
+    // A result picked in the top-bar search fills the filter
+    useEffect(() => {
+        if (location.state?.search) setSearchTerm(location.state.search);
+    }, [location.state]);
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to remove this doctor from the platform?")) return;

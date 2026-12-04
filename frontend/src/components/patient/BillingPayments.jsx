@@ -11,6 +11,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
+import PaymentHistoryModal from './PaymentHistoryModal';
 
 const BillingPayments = () => {
     const [invoices, setInvoices] = useState([]);
@@ -18,6 +19,7 @@ const BillingPayments = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState('All');
     const [expandedInvoice, setExpandedInvoice] = useState(null);
+    const [showHistory, setShowHistory] = useState(false);
 
     const fetchInvoices = useCallback(async () => {
         try {
@@ -93,8 +95,10 @@ const BillingPayments = () => {
         }
     };
 
-    const generateInvoicePDF = (invoice) => {
-        const doc = new jsPDF();
+    // Draws one invoice on the current page of the given document
+    const drawInvoice = (doc, invoice) => {
+        // Reset text styles left over from a previous page
+        doc.setFont('helvetica', 'normal');
 
         // Brand Header
         doc.setFillColor(30, 41, 59); // Slate-800
@@ -191,7 +195,32 @@ const BillingPayments = () => {
         doc.text("This is a computer generated invoice and does not require a physical signature.", 105, 280, { align: 'center' });
         doc.text("Thank you for choosing Health Pulse - Your trusted healthcare partner.", 105, 285, { align: 'center' });
 
+    };
+
+    const generateInvoicePDF = (invoice) => {
+        const doc = new jsPDF();
+        drawInvoice(doc, invoice);
         doc.save(`${invoice.invoiceNumber}.pdf`);
+    };
+
+    // One PDF containing every invoice, one per page
+    const downloadAllInvoices = () => {
+        if (invoices.length === 0) {
+            toast.info("There are no invoices to download yet");
+            return;
+        }
+        try {
+            const doc = new jsPDF();
+            invoices.forEach((invoice, index) => {
+                if (index > 0) doc.addPage();
+                drawInvoice(doc, invoice);
+            });
+            doc.save(`all-invoices-${new Date().toISOString().split('T')[0]}.pdf`);
+            toast.success(`Downloaded ${invoices.length} invoice${invoices.length > 1 ? 's' : ''}`);
+        } catch (error) {
+            console.error(error);
+            toast.error("Could not create the PDF");
+        }
     };
 
     const stats = {
@@ -229,10 +258,10 @@ const BillingPayments = () => {
                 </motion.div>
 
                 <div className="flex items-center gap-3">
-                    <button className="glass-button !bg-white !text-slate-700 border border-slate-200">
+                    <button onClick={() => setShowHistory(true)} className="glass-button !bg-white !text-slate-700 border border-slate-200">
                         Payment History
                     </button>
-                    <button className="glass-button">
+                    <button onClick={downloadAllInvoices} className="glass-button">
                         Download All
                     </button>
                 </div>
@@ -419,6 +448,8 @@ const BillingPayments = () => {
                     )}
                 </AnimatePresence>
             </div>
+
+            <PaymentHistoryModal isOpen={showHistory} onClose={() => setShowHistory(false)} invoices={invoices} />
         </div>
     );
 };

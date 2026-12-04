@@ -13,6 +13,9 @@ connectDB();
 
 const app = express();
 
+// Behind a hosting proxy, use the visitor's address for the security log
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(express.json());
 app.use(cors());

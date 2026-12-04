@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { recordSecurityEvent } = require('../utils/securityLog');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -100,11 +101,13 @@ exports.updateUserProfile = async (req, res) => {
 
 
         // Handle password change if provided (and not empty)
-        if (req.body.password && req.body.password.trim() !== '') {
+        const passwordChanged = Boolean(req.body.password && req.body.password.trim() !== '');
+        if (passwordChanged) {
             user.password = req.body.password;
         }
 
         const updatedUser = await user.save();
+        if (passwordChanged) await recordSecurityEvent(user._id, 'password_changed', req);
 
         // Do not return password
         const userResponse = updatedUser.toObject();

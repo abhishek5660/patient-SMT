@@ -6,9 +6,11 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
-    Settings, LogOut, Menu, Bell, Shield, Search, ChevronRight, X
+    Settings, LogOut, Menu, Bell, Shield, ChevronRight, X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import GlobalSearch from './admin/GlobalSearch';
+import { profileImageUrl } from './ui/profileImage';
 
 const AdminLayout = ({ children }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -189,12 +191,14 @@ const AdminLayout = ({ children }) => {
                         className={`rounded-[24px] bg-slate-50 border border-slate-100 overflow-hidden transition-all duration-300 ${isSidebarOpen ? 'p-4' : 'p-2'}`}
                     >
                         <div className={`flex items-center gap-3 ${!isSidebarOpen && 'justify-center'}`}>
-                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center text-white font-bold shadow-md flex-shrink-0">
-                                {user?.name?.charAt(0) || 'A'}
+                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center text-white font-bold shadow-md flex-shrink-0 overflow-hidden">
+                                {profileImageUrl(user?.profileImage)
+                                    ? <img src={profileImageUrl(user.profileImage)} alt="" className="w-full h-full object-cover" />
+                                    : user?.name?.charAt(0) || 'A'}
                             </div>
                             <motion.div variants={textVariants} className="flex-1 min-w-0">
                                 <p className="text-sm font-bold text-slate-800 truncate">Administrator</p>
-                                <p className="text-xs text-slate-500 truncate">admin@medcare.com</p>
+                                <p className="text-xs text-slate-500 truncate">{user?.email}</p>
                             </motion.div>
                         </div>
                         <motion.button
@@ -305,19 +309,7 @@ const AdminLayout = ({ children }) => {
 
                         <div className="flex items-center gap-3 lg:gap-6 flex-1 justify-end">
                             {/* Search Bar - Hidden on small screens */}
-                            <div className="hidden md:flex items-center relative max-w-md w-full">
-                                <div className="absolute left-4 text-slate-400">
-                                    <Search size={18} />
-                                </div>
-                                <input 
-                                    type="text" 
-                                    placeholder="Search patients, doctors..." 
-                                    className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm font-medium shadow-sm transition-all"
-                                />
-                                <div className="absolute right-2 px-2 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-slate-500">
-                                    ⌘K
-                                </div>
-                            </div>
+                            <GlobalSearch />
 
                             {/* Notifications */}
                             <div className="relative">
@@ -350,7 +342,7 @@ const AdminLayout = ({ children }) => {
                                             >
                                                 <div className="flex items-center justify-between mb-4 px-2">
                                                     <h3 className="text-lg font-semibold text-slate-800">Notifications</h3>
-                                                    <span className="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-1 rounded-lg">3 New</span>
+                                                    <span className="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-1 rounded-lg">{notifications.filter(n => !n.isRead).length} New</span>
                                                 </div>
                                                 <div className="space-y-2 max-h-[350px] overflow-y-auto no-scrollbar pr-1">
                                                     {notifications.length === 0 ? (

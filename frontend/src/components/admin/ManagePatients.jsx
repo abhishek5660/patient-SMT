@@ -7,7 +7,9 @@ import {
     ArrowUpRight, Activity, CalendarDays, Key
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import API_BASE_URL from '../../config';
+import PatientHistoryModal from './PatientHistoryModal';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -46,7 +48,9 @@ const StatCard = ({ title, value, icon: Icon, colorClass, gradientClass, trend }
 
 const ManagePatients = () => {
     const [patients, setPatients] = useState([]);
-    const [searchTerm, setSearchTerm] = useState('');
+    const location = useLocation();
+    const [searchTerm, setSearchTerm] = useState(location.state?.search || '');
+    const [historyPatient, setHistoryPatient] = useState(null);
     const [loading, setLoading] = useState(true);
     const [selectedPatient, setSelectedPatient] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -69,6 +73,11 @@ const ManagePatients = () => {
     useEffect(() => {
         fetchPatients();
     }, []);
+
+    // A result picked in the top-bar search fills the filter
+    useEffect(() => {
+        if (location.state?.search) setSearchTerm(location.state.search);
+    }, [location.state]);
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this patient? This action cannot be undone.")) return;
@@ -338,7 +347,7 @@ const ManagePatients = () => {
                                         </p>
                                     </div>
                                     <div className="pb-2">
-                                        <button className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold tracking-wide hover:bg-slate-800 transition-all flex items-center gap-2 shadow-lg">
+                                        <button type="button" onClick={() => setHistoryPatient(selectedPatient)} className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold tracking-wide hover:bg-slate-800 transition-all flex items-center gap-2 shadow-lg">
                                             Full History <ArrowUpRight size={18} strokeWidth={2.5} />
                                         </button>
                                     </div>
@@ -400,6 +409,8 @@ const ManagePatients = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            <PatientHistoryModal patient={historyPatient} isOpen={Boolean(historyPatient)} onClose={() => setHistoryPatient(null)} />
         </motion.div>
     );
 };

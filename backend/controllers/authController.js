@@ -2,6 +2,7 @@ const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { createNotification } = require('./notificationController');
+const { recordSecurityEvent } = require('../utils/securityLog');
 
 // Generate JWT
 const generateToken = (id) => {
@@ -67,6 +68,7 @@ exports.login = async (req, res) => {
         const user = await User.findOne({ email }).select('+password');
 
         if (user && (await user.matchPassword(password))) {
+            await recordSecurityEvent(user._id, 'login', req);
             res.json({
                 _id: user.id,
                 name: user.name,
@@ -75,6 +77,7 @@ exports.login = async (req, res) => {
                 token: generateToken(user._id),
             });
         } else {
+            if (user) await recordSecurityEvent(user._id, 'login_failed', req);
             res.status(401).json({ message: 'Invalid email or password' });
         }
     } catch (error) {

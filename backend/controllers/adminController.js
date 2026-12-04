@@ -2,6 +2,9 @@ const User = require('../models/User');
 const Appointment = require('../models/Appointment');
 const Payment = require('../models/Payment');
 const Report = require('../models/Report');
+const Prescription = require('../models/Prescription');
+const MedicalRecord = require('../models/MedicalRecord');
+const Invoice = require('../models/Invoice');
 
 // @desc    Get Admin Dashboard Stats
 // @route   GET /api/admin/stats
@@ -61,6 +64,32 @@ exports.getAllPatients = async (req, res) => {
     try {
         const patients = await User.find({ role: 'patient' }).select('-password');
         res.status(200).json({ success: true, count: patients.length, data: patients });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    Full history of one patient
+// @route   GET /api/admin/patients/:id/history
+// @access  Private/Admin
+exports.getPatientHistory = async (req, res) => {
+    try {
+        const patient = await User.findOne({ _id: req.params.id, role: 'patient' });
+        if (!patient) {
+            return res.status(404).json({ success: false, message: 'Patient not found' });
+        }
+
+        const filter = { patient: patient._id };
+        const [appointments, prescriptions, records, reports, invoices] = await Promise.all([
+            Appointment.find(filter).populate('doctor', 'name').sort({ appointmentDate: -1 }),
+            Prescription.find(filter).populate('doctor', 'name').sort({ date: -1 }),
+            MedicalRecord.find(filter).populate('doctor', 'name').sort({ createdAt: -1 }),
+            Report.find(filter).sort({ uploadedAt: -1 }),
+            Invoice.find(filter).sort({ createdAt: -1 })
+        ]);
+
+        res.status(200).json({ success: true, data: { appointments, prescriptions, records, reports, invoices } });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });

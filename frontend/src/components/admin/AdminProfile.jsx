@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { User, Mail, Save, Shield, Camera, Lock, Bell, Settings, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
+import { PasswordModal, SecurityLogModal, NotificationsModal } from './AccountModals';
+import { profileImageUrl } from '../ui/profileImage';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -24,6 +26,10 @@ const AdminProfile = () => {
     });
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
+    const [account, setAccount] = useState(null);
+    const [openPanel, setOpenPanel] = useState(null);
+    const [uploading, setUploading] = useState(false);
+    const photoInput = useRef(null);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -33,6 +39,7 @@ const AdminProfile = () => {
                 const config = { headers: { Authorization: `Bearer ${token}` } };
                 const res = await axios.get(`${API_BASE_URL}/api/auth/profile`, config);
                 setUser(res.data);
+                setAccount(res.data);
                 setFormData({
                     name: res.data.name,
                     email: res.data.email
@@ -69,6 +76,35 @@ const AdminProfile = () => {
         }
     };
 
+    const handlePhotoChange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!['image/jpeg', 'image/png'].includes(file.type)) return toast.error("Please choose a JPG or PNG image");
+        if (file.size > 5000000) return toast.error("Image must be smaller than 5MB");
+
+        setUploading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const data = new FormData();
+            data.append('profileImage', file);
+            const res = await axios.put(`${API_BASE_URL}/api/users/profile`, data, { headers: { Authorization: `Bearer ${token}` } });
+            setAccount(res.data.data);
+            setUser(res.data.data);
+            toast.success("Photo updated");
+        } catch (error) {
+            console.error(error);
+            toast.error(error.response?.data?.message || "Failed to upload photo");
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const photo = profileImageUrl(account?.profileImage);
+    const passwordSubtitle = account?.passwordChangedAt
+        ? `Last updated ${new Date(account.passwordChangedAt).toLocaleDateString()}`
+        : 'Change your sign-in password';
+
     if (fetching) return (
         <div className="flex items-center justify-center h-[60vh]">
             <div className="relative w-16 h-16">
@@ -100,11 +136,21 @@ const AdminProfile = () => {
                         <div className="relative flex flex-col items-center">
                             <div className="w-32 h-32 rounded-[2.5rem] bg-gradient-to-br from-indigo-50 to-blue-100 p-1.5 shadow-xl border border-white mb-6 relative">
                                 <div className="w-full h-full rounded-[2.2rem] bg-white flex items-center justify-center overflow-hidden">
-                                    <Shield size={56} className="text-primary" />
+                                    {photo
+                                        ? <img src={photo} alt="Profile" className={`w-full h-full object-cover ${uploading ? 'opacity-40' : ''}`} />
+                                        : <Shield size={56} className={`text-primary ${uploading ? 'animate-pulse' : ''}`} />}
                                 </div>
-                                <button className="absolute -bottom-2 -right-2 p-3 bg-slate-900 border-4 border-white text-white rounded-2xl shadow-lg hover:scale-110 active:scale-95 transition-all">
+                                <button
+                                    type="button"
+                                    onClick={() => photoInput.current?.click()}
+                                    disabled={uploading}
+                                    title="Change photo"
+                                    aria-label="Change photo"
+                                    className="absolute -bottom-2 -right-2 p-3 bg-slate-900 border-4 border-white text-white rounded-2xl shadow-lg hover:scale-110 active:scale-95 transition-all"
+                                >
                                     <Camera size={16} strokeWidth={2.5} />
                                 </button>
+                                <input ref={photoInput} type="file" accept="image/png,image/jpeg" onChange={handlePhotoChange} className="hidden" />
                             </div>
                             
                             <h3 className="text-2xl font-semibold text-slate-800 tracking-tight">{formData.name || 'Admin'}</h3>
@@ -120,10 +166,10 @@ const AdminProfile = () => {
                         </div>
 
                         <div className="mt-8 pt-8 border-t border-slate-100 space-y-3">
-                            <button className="flex items-center gap-3 w-full p-4 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all font-bold text-sm">
+                            <button type="button" onClick={() => setOpenPanel('log')} className="flex items-center gap-3 w-full p-4 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all font-bold text-sm">
                                 <Lock size={18} className="text-slate-400" /> Security Log
                             </button>
-                            <button className="flex items-center gap-3 w-full p-4 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all font-bold text-sm">
+                            <button type="button" onClick={() => setOpenPanel('notifications')} className="flex items-center gap-3 w-full p-4 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all font-bold text-sm">
                                 <Bell size={18} className="text-slate-400" /> System Notifications
                             </button>
                         </div>
@@ -195,16 +241,16 @@ const AdminProfile = () => {
                         </form>
                     </div>
 
-                    {/* Additional Security Section Placeholder */}
+                    {/* Password */}
                     <div className="glass-card p-1">
-                        <button className="w-full flex items-center justify-between p-7 hover:bg-slate-50 transition-all rounded-[1.5rem] group">
+                        <button type="button" onClick={() => setOpenPanel('password')} className="w-full flex items-center justify-between p-7 hover:bg-slate-50 transition-all rounded-[1.5rem] group">
                             <div className="flex items-center gap-5">
                                 <div className="w-12 h-12 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center">
                                     <Lock size={22} />
                                 </div>
                                 <div className="text-left">
                                     <p className="text-base font-semibold text-slate-800 tracking-tight">Security & Password</p>
-                                    <p className="text-xs text-slate-500 font-bold mt-1">Last updated 12 days ago</p>
+                                    <p className="text-xs text-slate-500 font-bold mt-1">{passwordSubtitle}</p>
                                 </div>
                             </div>
                             <div className="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center group-hover:bg-slate-900 group-hover:text-white transition-all shadow-sm">
@@ -214,6 +260,14 @@ const AdminProfile = () => {
                     </div>
                 </motion.div>
             </div>
+
+            <PasswordModal
+                isOpen={openPanel === 'password'}
+                onClose={() => setOpenPanel(null)}
+                onChanged={(passwordChangedAt) => setAccount((prev) => ({ ...prev, passwordChangedAt }))}
+            />
+            <SecurityLogModal isOpen={openPanel === 'log'} onClose={() => setOpenPanel(null)} />
+            <NotificationsModal isOpen={openPanel === 'notifications'} onClose={() => setOpenPanel(null)} />
         </motion.div>
     );
 };

@@ -10,7 +10,7 @@ const bars = [42, 64, 50, 78, 60, 90, 72, 100];
 
 // Decorative split-screen frame shared by the sign-in and sign-up pages
 const AuthShell = ({ children }) => (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-clip p-4 sm:p-8">
         <div className="pointer-events-none absolute -right-24 -top-24 h-[28rem] w-[28rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgba(111,93,242,0.28),transparent)]" />
         <div className="pointer-events-none absolute -bottom-32 -left-24 h-[30rem] w-[30rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgba(14,167,166,0.26),transparent)]" />
 

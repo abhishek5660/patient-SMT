@@ -82,6 +82,30 @@ const userSchema = new mongoose.Schema({
         default: []
     },
 
+    // Account security (hidden from normal queries)
+    passwordChangedAt: {
+        type: Date
+    },
+    resetPasswordToken: {
+        type: String,
+        select: false
+    },
+    resetPasswordExpire: {
+        type: Date,
+        select: false
+    },
+    securityLog: {
+        type: [{
+            _id: false,
+            event: String,
+            ip: String,
+            device: String,
+            at: Date
+        }],
+        select: false,
+        default: undefined
+    },
+
     createdAt: {
         type: Date,
         default: Date.now
@@ -92,6 +116,9 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function (next) {
     if (!this.isModified('password')) {
         return next();
+    }
+    if (!this.isNew) {
+        this.passwordChangedAt = new Date();
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);

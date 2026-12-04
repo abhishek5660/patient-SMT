@@ -7,7 +7,8 @@ const {
     getAllAppointments,
     getAllPayments,
     addDoctor,
-    updateDoctor
+    updateDoctor,
+    getPatientHistory
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -20,6 +21,7 @@ router.use(authorize('admin'));
 router.get('/stats', getAdminStats);
 router.get('/doctors', getAllDoctors);
 router.get('/patients', getAllPatients);
+router.get('/patients/:id/history', getPatientHistory);
 router.delete('/users/:id', deleteUser);
 router.get('/appointments', getAllAppointments);
 router.get('/payments', getAllPayments);
