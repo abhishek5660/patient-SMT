@@ -49,9 +49,25 @@ A full-stack MERN application for managing hospital patients, doctors, and appoi
 
 ## Usage
 1. Open http://localhost:5173.
-2. Register a new user (Select Role: Patient, Doctor, or Admin).
+2. Register a new user (Patient or Doctor). Admins cannot register publicly.
 3. System will redirect to the appropriate Dashboard.
 4. Logout using the Navbar button.
+
+## Admin Accounts
+**First admin** (needs database access; run inside `backend`, the password is asked without being shown):
+```bash
+npm run create-admin -- --email you@example.com --name "Your Name"
+```
+To use another database, set `MONGO_URI` for that command. Other options:
+`--list`, `--authorize` (grant access to an old admin account) and `--reset-password`.
+
+**More admins:** sign in as an admin, open *Settings → Admin Access* and send an invitation.
+The new admin opens the emailed link (valid for 48 hours, single use) and sets their own password.
+
+**Email:** set `BREVO_API_KEY`, `MAIL_FROM` and `FRONTEND_URL` (see `backend/env.example`).
+With `NODE_ENV=development` and no email settings, links are printed in the backend terminal.
+
+**Secrets:** keep `.env` files out of git and use a long random `JWT_SECRET`.
 
 ## Folder Structure
 - **backend/**: API server, models, controllers, routes.

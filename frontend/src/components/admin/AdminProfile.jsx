@@ -7,6 +7,7 @@ import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
 import { PasswordModal, SecurityLogModal, NotificationsModal } from './AccountModals';
 import { profileImageUrl } from '../ui/profileImage';
+import AdminAccess from './AdminAccess';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -29,6 +30,7 @@ const AdminProfile = () => {
     const [account, setAccount] = useState(null);
     const [openPanel, setOpenPanel] = useState(null);
     const [uploading, setUploading] = useState(false);
+    const [emailPassword, setEmailPassword] = useState('');
     const photoInput = useRef(null);
 
     useEffect(() => {
@@ -54,6 +56,8 @@ const AdminProfile = () => {
         fetchUser();
     }, []);
 
+    const emailChanged = Boolean(account) && formData.email !== account.email;
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -64,9 +68,12 @@ const AdminProfile = () => {
             const data = new FormData();
             data.append('name', formData.name);
             data.append('email', formData.email);
+            if (emailChanged) data.append('currentPassword', emailPassword);
 
             const res = await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
             setUser(res.data.data);
+            setAccount(res.data.data);
+            setEmailPassword('');
             toast.success("Profile updated successfully");
         } catch (error) {
             console.error(error);
@@ -217,13 +224,30 @@ const AdminProfile = () => {
                                 </div>
                             </div>
 
+                            {emailChanged && (
+                                <div className="space-y-2 md:col-span-2">
+                                    <label className="text-[10px] font-semibold text-slate-400 pl-2">Current Password (needed to change email)</label>
+                                    <div className="relative group">
+                                        <Lock className="absolute left-4 top-3.5 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+                                        <input
+                                            type="password"
+                                            required
+                                            autoComplete="current-password"
+                                            value={emailPassword}
+                                            onChange={(e) => setEmailPassword(e.target.value)}
+                                            className="input-field pl-11 shadow-sm bg-white"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="md:col-span-2 pt-4">
                                 <div className="p-4 bg-blue-50 border border-blue-100 rounded-2xl flex gap-4">
                                     <div className="p-2 bg-white rounded-xl text-primary shadow-sm h-fit">
                                         <Shield size={18} />
                                     </div>
                                     <p className="text-xs text-blue-700 font-medium leading-relaxed">
-                                        <strong>Note:</strong> Modifying your primary email address will require re-verification. System logs will be updated to reflect this administrative change.
+                                        <strong>Note:</strong> You sign in with this email address, so changing it requires your current password.
                                     </p>
                                 </div>
                             </div>
@@ -240,6 +264,8 @@ const AdminProfile = () => {
                             </div>
                         </form>
                     </div>
+
+                    <AdminAccess />
 
                     {/* Password */}
                     <div className="glass-card p-1">

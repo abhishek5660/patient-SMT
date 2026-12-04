@@ -1,18 +1,12 @@
 const crypto = require('crypto');
 const User = require('../models/User');
 const { recordSecurityEvent } = require('../utils/securityLog');
-const { sendEmail, isEmailConfigured } = require('../utils/sendEmail');
+const { generateToken, hashToken } = require('../utils/auth');
+const { passwordProblem } = require('../utils/passwordPolicy');
+const { sendLink, deliveryMode, frontendUrl } = require('../utils/linkMail');
 
 const LINK_MINUTES = 15;
 const RESEND_WAIT_MS = 60 * 1000;
-
-const isDevelopment = () => process.env.NODE_ENV === 'development';
-const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
-const isValidPassword = (value) => typeof value === 'string' && value.trim().length >= 6;
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-// The address in the email comes from server settings only, never from the request
-const frontendUrl = () => (process.env.FRONTEND_URL || (isDevelopment() ? 'http://localhost:5173' : '')).replace(/\/+$/, '');
 
 // @desc    Change password while signed in
 // @route   PUT /api/auth/change-password
@@ -24,11 +18,12 @@ exports.changePassword = async (req, res) => {
         if (typeof currentPassword !== 'string' || !currentPassword) {
             return res.status(400).json({ message: 'Please enter your current password' });
         }
-        if (!isValidPassword(newPassword)) {
-            return res.status(400).json({ message: 'New password must be at least 6 characters' });
+        const problem = passwordProblem(newPassword, req.user.role);
+        if (problem) {
+            return res.status(400).json({ message: problem });
         }
 
-        const user = await User.findById(req.user.id).select('+password');
+        const user = await User.findById(req.user.id).select('+password +adminSessionKey');
         if (!(await user.matchPassword(currentPassword))) {
             return res.status(400).json({ message: 'Current password is incorrect' });
         }
@@ -37,7 +32,8 @@ exports.changePassword = async (req, res) => {
         await user.save();
         await recordSecurityEvent(user._id, 'password_changed', req);
 
-        res.json({ success: true, passwordChangedAt: user.passwordChangedAt });
+        // A fresh token keeps this session signed in after older ones are dropped
+        res.json({ success: true, passwordChangedAt: user.passwordChangedAt, token: generateToken(user) });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error' });
@@ -58,24 +54,6 @@ exports.getSecurityLog = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error' });
-    }
-};
-
-const deliverResetLink = async (user, link) => {
-    if (isEmailConfigured()) {
-        await sendEmail({
-            to: user.email,
-            name: user.name,
-            subject: 'Reset your MedCare password',
-            html: `<p>Hello ${escapeHtml(user.name)},</p>
-                <p>Use the link below to choose a new password. It works once and expires in ${LINK_MINUTES} minutes.</p>
-                <p><a href="${link}">Reset my password</a></p>
-                <p>If you did not ask for this, you can ignore this email.</p>`
-        });
-    } else if (isDevelopment()) {
-        console.log(`\nPassword reset link for ${user.email} (email is not set up, so it is shown here):\n${link}\n`);
-    } else {
-        console.warn('Password reset requested, but email is not set up (BREVO_API_KEY, MAIL_FROM).');
     }
 };
 
@@ -101,15 +79,21 @@ exports.forgotPassword = async (req, res) => {
             await recordSecurityEvent(user._id, 'reset_requested', req);
 
             // Not awaited, so the response time does not reveal whether the account exists
-            deliverResetLink(user, `${frontendUrl()}/reset-password/${token}`)
-                .catch((error) => console.error('Could not send reset email:', error.message));
+            sendLink({
+                to: user.email,
+                name: user.name,
+                subject: 'Reset your MedCare password',
+                intro: 'Use the link below to choose a new password.',
+                action: 'Reset my password',
+                link: `${frontendUrl()}/reset-password/${token}`,
+                minutes: LINK_MINUTES
+            }).catch((error) => console.error('Could not send reset email:', error.message));
         } else if (!frontendUrl()) {
             console.warn('Password reset requested, but FRONTEND_URL is not set.');
         }
 
         // The same answer whether or not the address is registered
-        const delivery = isEmailConfigured() && frontendUrl() ? 'email' : isDevelopment() ? 'console' : 'unavailable';
-        res.json({ success: true, delivery });
+        res.json({ success: true, delivery: deliveryMode() });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error' });
@@ -122,9 +106,6 @@ exports.forgotPassword = async (req, res) => {
 exports.resetPassword = async (req, res) => {
     try {
         const { password } = req.body;
-        if (!isValidPassword(password)) {
-            return res.status(400).json({ message: 'Password must be at least 6 characters' });
-        }
 
         const user = await User.findOne({
             resetPasswordToken: hashToken(req.params.token),
@@ -133,6 +114,11 @@ exports.resetPassword = async (req, res) => {
 
         if (!user) {
             return res.status(400).json({ message: 'This reset link is invalid or has expired' });
+        }
+
+        const problem = passwordProblem(password, user.role);
+        if (problem) {
+            return res.status(400).json({ message: problem });
         }
 
         user.password = password;

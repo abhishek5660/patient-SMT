@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { newSessionKey } = require('../utils/auth');
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -82,6 +83,22 @@ const userSchema = new mongoose.Schema({
         default: []
     },
 
+    // Set only by the setup script or by accepting an admin invitation
+    adminAuthorizedAt: {
+        type: Date
+    },
+    adminSessionKey: {
+        type: String,
+        select: false
+    },
+    emailVerifiedAt: {
+        type: Date
+    },
+    invitedBy: {
+        type: mongoose.Schema.ObjectId,
+        ref: 'User'
+    },
+
     // Account security (hidden from normal queries)
     passwordChangedAt: {
         type: Date
@@ -119,6 +136,8 @@ userSchema.pre('save', async function (next) {
     }
     if (!this.isNew) {
         this.passwordChangedAt = new Date();
+        // A new password signs out every older admin session
+        if (this.role === 'admin') this.adminSessionKey = newSessionKey();
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);

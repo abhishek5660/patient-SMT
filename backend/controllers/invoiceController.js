@@ -68,7 +68,9 @@ exports.getInvoice = async (req, res) => {
             .populate('doctor', 'name specialization')
             .populate('appointment');
 
-        if (!invoice) {
+        // Admins see every invoice; patients and doctors only their own
+        const owner = invoice && (req.user.role === 'patient' ? invoice.patient : invoice.doctor);
+        if (!invoice || (req.user.role !== 'admin' && String(owner?._id) !== req.user.id)) {
             return res.status(404).json({ success: false, message: 'Invoice not found' });
         }
 
@@ -90,7 +92,7 @@ exports.updateInvoiceStatus = async (req, res) => {
         const { status } = req.body;
         const invoice = await Invoice.findById(req.params.id);
 
-        if (!invoice) {
+        if (!invoice || (req.user.role === 'doctor' && String(invoice.doctor) !== req.user.id)) {
             return res.status(404).json({ success: false, message: 'Invoice not found' });
         }
 

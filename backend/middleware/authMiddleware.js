@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isAuthorizedAdmin } = require('../utils/auth');
 
 const protect = async (req, res, next) => {
     let token;
@@ -13,7 +14,17 @@ const protect = async (req, res, next) => {
 
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-            req.user = await User.findById(decoded.id).select('-password');
+            const user = await User.findById(decoded.id).select('+adminSessionKey');
+            if (!user) {
+                return res.status(401).json({ message: 'Not authorized, account no longer exists' });
+            }
+            // The role is read from the database. Admins additionally need to be
+            // authorized and to hold the current session key.
+            if (user.role === 'admin' && (!isAuthorizedAdmin(user) || !user.adminSessionKey || decoded.sk !== user.adminSessionKey)) {
+                return res.status(401).json({ message: 'Admin session is not valid. Please sign in again.' });
+            }
+            user.adminSessionKey = undefined;
+            req.user = user;
 
             next();
         } catch (error) {

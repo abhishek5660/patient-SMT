@@ -35,7 +35,7 @@ const ResetPassword = () => {
                     <h2 className="text-3xl font-extrabold bg-clip-text text-transparent bg-brand">
                         New Password
                     </h2>
-                    <p className="text-gray-500 mt-2">Choose a password with at least 6 characters</p>
+                    <p className="text-gray-500 mt-2">At least 6 characters. Admins need 8, with letters and numbers.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">

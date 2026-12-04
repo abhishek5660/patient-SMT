@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { recordSecurityEvent } = require('../utils/securityLog');
+const { passwordProblem } = require('../utils/passwordPolicy');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -8,7 +9,10 @@ exports.getUserProfile = async (req, res) => {
     try {
         const user = await User.findById(req.params.id).select('-password');
 
-        if (!user) {
+        // Patients may look up doctors, doctors may also look up patients, and
+        // only admins may see other admins. Everyone can see their own account.
+        const visible = { patient: ['doctor'], doctor: ['doctor', 'patient'], admin: ['doctor', 'patient', 'admin'] };
+        if (!user || (user.id !== req.user.id && !visible[req.user.role]?.includes(user.role))) {
             return res.status(404).json({ success: false, message: 'User not found' });
         }
 
@@ -49,6 +53,26 @@ exports.updateUserProfile = async (req, res) => {
 
         if (!user) {
             return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        // Admin sign-in details need extra proof
+        if (user.role === 'admin') {
+            if (req.body.password) {
+                return res.status(400).json({ success: false, message: 'Change your password under Security & Password' });
+            }
+            if (req.body.email !== undefined && req.body.email !== user.email) {
+                const withPassword = await User.findById(user._id).select('+password');
+                if (typeof req.body.currentPassword !== 'string' || !(await withPassword.matchPassword(req.body.currentPassword))) {
+                    return res.status(400).json({ success: false, message: 'Enter your current password to change your email' });
+                }
+            }
+        } else if (req.body.password) {
+            const problem = passwordProblem(req.body.password, user.role);
+            if (problem) return res.status(400).json({ success: false, message: problem });
+        }
+        if (req.body.email !== undefined && req.body.email !== user.email
+            && await User.exists({ email: req.body.email, _id: { $ne: user._id } })) {
+            return res.status(400).json({ success: false, message: 'This email is already in use' });
         }
 
         // Basic Info

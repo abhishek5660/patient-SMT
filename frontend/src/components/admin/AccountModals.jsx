@@ -26,6 +26,7 @@ export const PasswordModal = ({ isOpen, onClose, onChanged }) => {
         setSaving(true);
         try {
             const res = await axios.put(`${API_BASE_URL}/api/auth/change-password`, form, auth());
+            localStorage.setItem('token', res.data.token);
             toast.success('Password changed successfully');
             onChanged(res.data.passwordChangedAt);
             onClose();
@@ -43,7 +44,7 @@ export const PasswordModal = ({ isOpen, onClose, onChanged }) => {
     ];
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Security & Password" subtitle="Use at least 6 characters" icon={Lock} width="max-w-md">
+        <Modal isOpen={isOpen} onClose={onClose} title="Security & Password" subtitle="At least 8 characters, with letters and numbers" icon={Lock} width="max-w-md">
             <form onSubmit={submit} className="space-y-4">
                 {fields.map((field) => (
                     <label key={field.key} className="block">
@@ -51,7 +52,7 @@ export const PasswordModal = ({ isOpen, onClose, onChanged }) => {
                         <input
                             type="password"
                             required
-                            minLength={field.key === 'currentPassword' ? undefined : 6}
+                            minLength={field.key === 'currentPassword' ? undefined : 8}
                             autoComplete={field.complete}
                             value={form[field.key]}
                             onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
@@ -74,6 +75,8 @@ const EVENTS = {
     password_changed: { label: 'Password changed', icon: KeyRound, style: 'bg-blue-50 text-blue-600' },
     reset_requested: { label: 'Password reset requested', icon: Mail, style: 'bg-amber-50 text-amber-600' },
     password_reset: { label: 'Password reset by link', icon: KeyRound, style: 'bg-blue-50 text-blue-600' },
+    admin_invited: { label: 'Sent an admin invitation', icon: Mail, style: 'bg-blue-50 text-blue-600' },
+    admin_activated: { label: 'Admin account activated', icon: ShieldCheck, style: 'bg-emerald-50 text-emerald-600' },
 };
 
 const describeDevice = (agent = '') => {

@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import { lazyPage } from './lazyPage';
 import { SplashLoader } from './components/ui/Loaders';
 import CustomCursor from './components/ui/CustomCursor';
+import RequireRole from './components/ui/RequireRole';
 import { patientPages } from './routes/patientPages';
 import { doctorPages } from './routes/doctorPages';
 import { adminPages } from './routes/adminPages';
@@ -18,6 +19,7 @@ const DoctorDashboard = lazyPage(() => import('./pages/DoctorDashboard'));
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
 const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
+const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'));
 
 const {
     DashboardOverview,
@@ -58,9 +60,10 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
+            <Route path="/accept-invite/:token" element={<AcceptInvite />} />
 
             {/* Patient Routes */}
-            <Route path="/patient-dashboard" element={<PatientDashboard />}>
+            <Route path="/patient-dashboard" element={<RequireRole role="patient"><PatientDashboard /></RequireRole>}>
               <Route index element={<DashboardOverview />} />
               <Route path="appointments" element={<MyAppointments />} />
               <Route path="prescriptions" element={<MyPrescriptions />} />
@@ -70,7 +73,7 @@ function App() {
             </Route>
 
             {/* Doctor Routes */}
-            <Route path="/doctor-dashboard" element={<DoctorDashboard />}>
+            <Route path="/doctor-dashboard" element={<RequireRole role="doctor"><DoctorDashboard /></RequireRole>}>
               <Route index element={<DoctorOverview />} />
               <Route path="appointments" element={<DoctorAppointments />} />
               <Route path="patients" element={<MyPatients />} />
@@ -81,7 +84,7 @@ function App() {
             </Route>
 
             {/* Admin Routes */}
-            <Route path="/admin-dashboard" element={<AdminDashboard />}>
+            <Route path="/admin-dashboard" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>}>
               <Route index element={<AdminOverview />} />
               <Route path="doctors" element={<ManageDoctors />} />
               <Route path="patients" element={<ManagePatients />} />

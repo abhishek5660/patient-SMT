@@ -11,6 +11,8 @@ const {
     getPatientHistory
 } = require('../controllers/adminController');
 
+const { listAdmins, inviteAdmin, revokeInvitation } = require('../controllers/adminInviteController');
+
 const router = express.Router();
 
 const { protect, authorize } = require('../middleware/authMiddleware');
@@ -18,6 +20,9 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 router.use(protect);
 router.use(authorize('admin'));
 
+router.get('/admins', listAdmins);
+router.post('/invitations', inviteAdmin);
+router.delete('/invitations/:id', revokeInvitation);
 router.get('/stats', getAdminStats);
 router.get('/doctors', getAllDoctors);
 router.get('/patients', getAllPatients);

@@ -94,6 +94,11 @@ exports.updateAppointmentStatus = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Not authorized to update this appointment' });
         }
 
+        // Doctors cannot move an appointment to another patient or doctor
+        if (isUserDoctor && !Object.keys(req.body).every((key) => ['status', 'appointmentDate', 'reason', 'notes'].includes(key))) {
+            return res.status(400).json({ success: false, message: 'Invalid updates for doctor role' });
+        }
+
         // Data restriction for patients
         if (isUserPatient) {
             const allowedFields = ['status', 'appointmentDate', 'reason'];

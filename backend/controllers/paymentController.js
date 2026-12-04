@@ -1,5 +1,6 @@
 const Payment = require('../models/Payment');
 const Invoice = require('../models/Invoice');
+const Appointment = require('../models/Appointment');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
@@ -15,10 +16,14 @@ const razorpay = new Razorpay({
 exports.getPayments = async (req, res) => {
     try {
         let query;
-        if (req.user.role === 'patient') {
-            query = { patient: req.user.id };
-        } else {
+        if (req.user.role === 'admin') {
             query = {};
+        } else if (req.user.role === 'doctor') {
+            const ownInvoices = await Invoice.find({ doctor: req.user.id }).distinct('_id');
+            const ownAppointments = await Appointment.find({ doctor: req.user.id }).distinct('_id');
+            query = { $or: [{ invoice: { $in: ownInvoices } }, { appointment: { $in: ownAppointments } }] };
+        } else {
+            query = { patient: req.user.id };
         }
 
         const payments = await Payment.find(query)
@@ -44,6 +49,15 @@ exports.getPayments = async (req, res) => {
 exports.initiateRazorpayPayment = async (req, res) => {
     try {
         const { invoiceId, amount } = req.body;
+
+        // Patients may pay only their own invoices, and no more than is due
+        const invoice = await Invoice.findById(invoiceId);
+        if (!invoice || (req.user.role !== 'admin' && String(invoice.patient) !== req.user.id)) {
+            return res.status(404).json({ success: false, message: 'Invoice not found' });
+        }
+        if (!(Number(amount) > 0) || Number(amount) > invoice.totalAmount - invoice.paidAmount + 0.001) {
+            return res.status(400).json({ success: false, message: 'Invalid payment amount' });
+        }
 
         const options = {
             amount: amount * 100, // Amount in paise
@@ -80,6 +94,11 @@ exports.verifyRazorpayPayment = async (req, res) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
 
+        // Without the real secret a signature cannot be trusted
+        if (!process.env.RAZORPAY_KEY_SECRET) {
+            return res.status(503).json({ success: false, message: 'Online payments are not set up' });
+        }
+
         const sign = razorpay_order_id + "|" + razorpay_payment_id;
         const expectedSign = crypto
             .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || 'secret_placeholder')
@@ -88,8 +107,10 @@ exports.verifyRazorpayPayment = async (req, res) => {
 
         if (razorpay_signature === expectedSign) {
             // Payment successful
-            const payment = await Payment.findOne({ gatewayOrderId: razorpay_order_id });
+            const payment = await Payment.findOne({ gatewayOrderId: String(razorpay_order_id) });
             if (!payment) return res.status(404).json({ success: false, message: 'Order record not found' });
+            // A completed order is never counted a second time
+            if (payment.status === 'completed') return res.status(200).json({ success: true, message: "Payment verified successfully" });
 
             payment.status = 'completed';
             payment.gatewayPaymentId = razorpay_payment_id;
@@ -127,7 +148,8 @@ exports.payBill = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Payment record not found' });
         }
 
-        if (payment.patient.toString() !== req.user.id && req.user.role !== 'admin') {
+        // Recording a cash or bank payment is an admin task
+        if (req.user.role !== 'admin') {
             return res.status(401).json({ success: false, message: 'Not authorized' });
         }
 
