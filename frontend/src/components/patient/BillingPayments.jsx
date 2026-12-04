@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
 
@@ -145,7 +145,7 @@ const BillingPayments = () => {
             item.amount.toFixed(2)
         ]);
 
-        doc.autoTable({
+        autoTable(doc, {
             startY: 95,
             head: [tableColumn],
             body: tableRows,
@@ -180,7 +180,7 @@ const BillingPayments = () => {
             doc.text("Amount Paid:", 140, finalY + 30);
             doc.text(`-$${invoice.paidAmount.toFixed(2)}`, 190, finalY + 30, { align: 'right' });
 
-            doc.setTextColor(invoice.totalAmount - invoice.paidAmount <= 0 ? [10, 190, 110] : [220, 38, 38]);
+            doc.setTextColor(...(invoice.totalAmount - invoice.paidAmount <= 0 ? [10, 190, 110] : [220, 38, 38]));
             doc.text("Balance Due:", 140, finalY + 37);
             doc.text(`$${(invoice.totalAmount - invoice.paidAmount).toFixed(2)}`, 190, finalY + 37, { align: 'right' });
         }

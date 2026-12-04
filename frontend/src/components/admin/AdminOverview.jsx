@@ -7,7 +7,7 @@ import {
     ComposedChart, BarChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import API_BASE_URL from '../../config';
 import AnimatedNumber from '../ui/AnimatedNumber';
 import { ChartTooltip, verticalGradient } from '../ui/Charts';
@@ -107,7 +107,7 @@ const AdminOverview = () => {
             ['Pending Payments', stats.pendingPayments]
         ];
 
-        doc.autoTable({
+        autoTable(doc, {
             startY: 40,
             head: [statsData[0]],
             body: statsData.slice(1),

@@ -19,6 +19,7 @@ const ManageDoctors = () => {
     const [doctors, setDoctors] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const [isEditMode, setIsEditMode] = useState(false);
     const [currentDoctorId, setCurrentDoctorId] = useState(null);

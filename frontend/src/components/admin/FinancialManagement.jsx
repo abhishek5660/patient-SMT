@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import API_BASE_URL from '../../config';
 import AnimatedNumber from '../ui/AnimatedNumber';
 import BillingInsights from './BillingInsights';
@@ -163,7 +163,7 @@ const FinancialManagement = () => {
         const tableColumn = ["Description", "Amount ($)"];
         const tableRows = invoice.items.map(item => [item.description, item.amount.toFixed(2)]);
 
-        doc.autoTable({
+        autoTable(doc, {
             startY: 90,
             head: [tableColumn],
             body: tableRows,

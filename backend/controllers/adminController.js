@@ -132,7 +132,7 @@ exports.getAllPayments = async (req, res) => {
 // @access  Private/Admin
 exports.addDoctor = async (req, res) => {
     try {
-        const { name, email, password, specialization, experience, consultationFee } = req.body;
+        const { name, email, password, specialization, experience, consultationFee, qualifications } = req.body;
 
         // Check if user exists
         let user = await User.findOne({ email });
@@ -149,6 +149,7 @@ exports.addDoctor = async (req, res) => {
             specialization,
             experience,
             consultationFee,
+            qualifications,
             isApproved: true // Admin-added doctors should be approved by default
         });
 
@@ -164,7 +165,7 @@ exports.addDoctor = async (req, res) => {
 // @access  Private/Admin
 exports.updateDoctor = async (req, res) => {
     try {
-        const { name, email, specialization, experience, consultationFee, qualifications } = req.body;
+        const { name, email, password, specialization, experience, consultationFee, qualifications } = req.body;
 
         let doctor = await User.findById(req.params.id);
         if (!doctor || doctor.role !== 'doctor') {
@@ -178,6 +179,7 @@ exports.updateDoctor = async (req, res) => {
         doctor.experience = experience || doctor.experience;
         doctor.consultationFee = consultationFee || doctor.consultationFee;
         doctor.qualifications = qualifications || doctor.qualifications;
+        if (password) doctor.password = password; // hashed by the User model before saving
 
         await doctor.save();
         res.status(200).json({ success: true, data: doctor });

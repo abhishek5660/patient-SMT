@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { User, Mail, Save, Shield, Camera, Lock, Bell, Settings } from 'lucide-react';
+import { User, Mail, Save, Shield, Camera, Lock, Bell, Settings, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
