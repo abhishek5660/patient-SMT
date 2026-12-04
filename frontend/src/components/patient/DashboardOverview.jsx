@@ -7,11 +7,14 @@ import {
     Heart, Droplets, Zap, User, ArrowRight, CheckCircle2
 } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid,
+    AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer
 } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
+import AnimatedNumber from '../ui/AnimatedNumber';
+import { ChartTooltip, verticalGradient } from '../ui/Charts';
+import { CHART_COLORS, AXIS_TICK, GRID_STROKE, BAR_CURSOR, LINE_CURSOR } from '../ui/chartTheme';
 
 const vitalsData = [
     { name: 'Mon', heartRate: 72, glucose: 95, bp: 120 },
@@ -36,7 +39,7 @@ const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onCl
             <div>
                 <p className="text-xs font-bold text-slate-400">{title}</p>
                 <div className="flex items-baseline gap-2 mt-1">
-                    <h3 className="text-3xl font-bold text-gray-900 tracking-tight">{value}</h3>
+                    <h3 className="text-3xl font-bold text-gray-900 tracking-tight"><AnimatedNumber value={value} /></h3>
                     {trend && (
                         <span className={`flex items-center text-[10px] font-bold ${trend > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                             {trend > 0 ? <TrendingUp size={12} className="mr-0.5" /> : <TrendingDown size={12} className="mr-0.5" />}
@@ -45,7 +48,7 @@ const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onCl
                     )}
                 </div>
             </div>
-            <div className={`w-12 h-12 rounded-xl ${color} bg-opacity-10 flex items-center justify-center ${color.replace('bg-', 'text-')} shadow-sm border border-white/20`}>
+            <div className={`w-12 h-12 rounded-xl ${color} bg-opacity-10 flex items-center justify-center ${color.replace('bg-', 'text-')} shadow-sm border border-white/20 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110`}>
                 <Icon size={22} />
             </div>
         </div>
@@ -61,7 +64,10 @@ const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onCl
     </motion.div>
 );
 
-const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => (
+const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => {
+    const stroke = color.includes('blue') ? CHART_COLORS.iris : color.includes('emerald') ? CHART_COLORS.mint : CHART_COLORS.orchid;
+
+    return (
     <div className="flex flex-col h-full">
         <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
@@ -77,42 +83,31 @@ const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => (
         </div>
         <div className="flex-grow min-h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data}>
+                <AreaChart data={data} margin={{ top: 10, right: 8, left: 8, bottom: 8 }}>
                     <defs>
-                        <linearGradient id={`color-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={color.includes('blue') ? '#3b82f6' : color.includes('emerald') ? '#10b981' : '#a855f7'} stopOpacity={0.3} />
-                            <stop offset="95%" stopColor={color.includes('blue') ? '#3b82f6' : color.includes('emerald') ? '#10b981' : '#a855f7'} stopOpacity={0} />
-                        </linearGradient>
+                        {verticalGradient(`color-${dataKey}`, stroke, stroke, 0.38, 0)}
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis
-                        dataKey="name"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 10, fill: '#94a3b8' }}
-                        dy={10}
-                    />
-                    <Tooltip
-                        contentStyle={{
-                            borderRadius: '16px',
-                            border: 'none',
-                            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                            fontSize: '12px'
-                        }}
-                    />
+                    <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} />
+                    <Tooltip cursor={LINE_CURSOR} content={<ChartTooltip />} />
                     <Area
                         type="monotone"
                         dataKey={dataKey}
-                        stroke={color.includes('blue') ? '#3b82f6' : color.includes('emerald') ? '#10b981' : '#a855f7'}
-                        strokeWidth={3}
+                        name={title}
+                        stroke={stroke}
+                        strokeWidth={3.5}
                         fillOpacity={1}
                         fill={`url(#color-${dataKey})`}
+                        dot={{ r: 4, fill: '#fff', stroke, strokeWidth: 2.5 }}
+                        activeDot={{ r: 7, fill: stroke, stroke: '#fff', strokeWidth: 3 }}
+                        animationDuration={1200}
                     />
                 </AreaChart>
             </ResponsiveContainer>
         </div>
     </div>
-);
+    );
+};
 
 const DashboardOverview = () => {
     const navigate = useNavigate();
@@ -192,7 +187,7 @@ const DashboardOverview = () => {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
                     <button
                         onClick={() => navigate('/patient-dashboard/billing')}
-                        className="glass-button w-full sm:w-auto !bg-white !text-slate-700 border border-slate-200 shadow-none hover:bg-slate-50 justify-center"
+                        className="btn-outline w-full sm:w-auto justify-center"
                     >
                         Medical Invoices
                     </button>
@@ -248,12 +243,13 @@ const DashboardOverview = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-8">
                 {/* Visual Vitals (Interactive Charts) */}
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.5 }}
-                    className="lg:col-span-2 glass-card p-4 sm:p-6 lg:p-8"
+                    className="glass-card p-4 sm:p-6 lg:p-8"
                 >
                     <div className="flex flex-col md:flex-row gap-8">
                         <div className="flex-1">
@@ -297,6 +293,44 @@ const DashboardOverview = () => {
                         </div>
                     </div>
                 </motion.div>
+
+                {/* Weekly glucose and blood pressure */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.6 }}
+                    className="glass-card p-4 sm:p-6 lg:p-8"
+                >
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
+                                <Droplets size={18} />
+                            </div>
+                            <h4 className="font-bold text-gray-800">Glucose &amp; Blood Pressure (Systolic)</h4>
+                        </div>
+                        <div className="flex gap-4 text-xs font-bold text-slate-500">
+                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-purple-500" />Glucose</span>
+                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-teal-500" />BP</span>
+                        </div>
+                    </div>
+                    <div className="h-56">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={vitalsData} barGap={5} margin={{ top: 6, right: 6, left: -20, bottom: 0 }}>
+                                <defs>
+                                    {verticalGradient('vitalGlucose', CHART_COLORS.orchid, CHART_COLORS.iris, 1, 0.6)}
+                                    {verticalGradient('vitalBp', CHART_COLORS.lagoon, '#63DAD1', 1, 0.7)}
+                                </defs>
+                                <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} />
+                                <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} />
+                                <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip />} />
+                                <Bar dataKey="glucose" name="Glucose" fill="url(#vitalGlucose)" color={CHART_COLORS.orchid} radius={[8, 8, 3, 3]} maxBarSize={18} />
+                                <Bar dataKey="bp" name="BP" fill="url(#vitalBp)" color={CHART_COLORS.lagoon} radius={[8, 8, 3, 3]} maxBarSize={18} animationBegin={150} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </motion.div>
+                </div>
 
                 {/* Right Column: Next Visit & Activity */}
                 <div className="space-y-8 flex flex-col">

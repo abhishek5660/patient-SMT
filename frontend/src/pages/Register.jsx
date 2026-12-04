@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import AuthShell from '../components/ui/AuthShell';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -24,14 +25,10 @@ const Register = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen relative overflow-hidden">
-            {/* Background Orbs */}
-            <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow" />
-
-            <div className="w-full max-w-lg p-8 glass-card animate-slide-up relative z-10">
+        <AuthShell>
+            <div className="w-full max-w-lg p-8 glass-card animate-slide-up shadow-2xl">
                 <div className="text-center mb-8">
-                    <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary-dark">
+                    <h2 className="text-3xl font-extrabold bg-clip-text text-transparent bg-brand">
                         Create Account
                     </h2>
                     <p className="text-gray-500 mt-2">Join MedCare for better health management</p>
@@ -137,7 +134,7 @@ const Register = () => {
                     </Link>
                 </p>
             </div>
-        </div>
+        </AuthShell>
     );
 };
 

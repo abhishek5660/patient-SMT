@@ -4,11 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, UserPlus, Calendar, CreditCard, Activity, TrendingUp, Download, Plus, Clock } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+    ComposedChart, BarChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import API_BASE_URL from '../../config';
+import AnimatedNumber from '../ui/AnimatedNumber';
+import { ChartTooltip, verticalGradient } from '../ui/Charts';
+import { CHART_COLORS, AXIS_TICK, GRID_STROKE, BAR_CURSOR } from '../ui/chartTheme';
 
 // Animation variants
 const containerVariants = {
@@ -36,7 +39,7 @@ const StatCard = ({ title, value, icon: Icon, colorClass, gradientClass, trend, 
         <div className="flex justify-between items-start relative z-10">
             <div className="flex flex-col gap-1">
                 <p className="text-sm font-semibold text-slate-500 tracking-wider">{title}</p>
-                <h3 className="text-4xl font-semibold text-slate-800 tracking-tight mt-1">{value}</h3>
+                <h3 className="text-4xl font-semibold text-slate-800 tracking-tight mt-1"><AnimatedNumber value={value} /></h3>
             </div>
             <div className={`p-3.5 rounded-2xl ${colorClass} text-white shadow-lg transform group-hover:rotate-12 transition-transform duration-300`}>
                 <Icon size={24} strokeWidth={2.5} />
@@ -129,6 +132,12 @@ const AdminOverview = () => {
         { name: 'May', revenue: 3950 }, { name: 'Jun', revenue: 4800 },
         { name: 'Jul', revenue: 6500 },
     ];
+
+    const revenueComparison = revenueDataThisYear.map((month, i) => ({
+        name: month.name,
+        thisYear: month.revenue,
+        lastYear: revenueDataLastYear[i].revenue
+    }));
 
     if (loading) return (
         <div className="flex items-center justify-center h-[70vh]">
@@ -235,47 +244,23 @@ const AdminOverview = () => {
                     
                     <div className="flex-1 min-h-[300px] sm:min-h-[350px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={revenueFilter === 'This Year' ? revenueDataThisYear : revenueDataLastYear} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                            <ComposedChart data={revenueFilter === 'This Year' ? revenueDataThisYear : revenueDataLastYear} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                                 <defs>
-                                    <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
-                                    </linearGradient>
+                                    {verticalGradient('adminRevenueBar', CHART_COLORS.iris, CHART_COLORS.lagoon, 0.95, 0.45)}
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
-                                <XAxis 
-                                    dataKey="name" 
-                                    axisLine={false} 
-                                    tickLine={false} 
-                                    tick={{ fill: '#64748B', fontSize: 13, fontWeight: 600 }} 
-                                    dy={15}
+                                <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} />
+                                <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
+                                <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
+                                <Bar dataKey="revenue" name="Revenue" fill="url(#adminRevenueBar)" radius={[10, 10, 4, 4]} maxBarSize={38} animationDuration={900} />
+                                <Line
+                                    type="monotone" dataKey="revenue" tooltipType="none"
+                                    stroke={CHART_COLORS.coral} strokeWidth={3}
+                                    dot={{ r: 4, fill: '#fff', stroke: CHART_COLORS.coral, strokeWidth: 2.5 }}
+                                    activeDot={{ r: 7, fill: CHART_COLORS.coral, stroke: '#fff', strokeWidth: 3 }}
+                                    animationDuration={1400}
                                 />
-                                <YAxis 
-                                    axisLine={false} 
-                                    tickLine={false} 
-                                    tick={{ fill: '#64748B', fontSize: 13, fontWeight: 600 }}
-                                    tickFormatter={(val) => `$${val/1000}k`}
-                                />
-                                <Tooltip
-                                    contentStyle={{
-                                        borderRadius: '16px', border: '1px solid rgba(255,255,255,0.5)',
-                                        boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.1)',
-                                        padding: '16px 20px', backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                        backdropFilter: 'blur(12px)'
-                                    }}
-                                    itemStyle={{ color: '#1E293B', fontWeight: 800, fontSize: '16px' }}
-                                    labelStyle={{ color: '#64748B', fontWeight: 600, marginBottom: '4px' }}
-                                />
-                                <Area 
-                                    type="monotone" 
-                                    dataKey="revenue" 
-                                    stroke="#3B82F6" 
-                                    strokeWidth={4}
-                                    fillOpacity={1} 
-                                    fill="url(#colorRev)" 
-                                    activeDot={{ r: 8, strokeWidth: 0, fill: '#1D4ED8' }}
-                                />
-                            </AreaChart>
+                            </ComposedChart>
                         </ResponsiveContainer>
                     </div>
                 </motion.div>
@@ -324,6 +309,36 @@ const AdminOverview = () => {
                     </div>
                 </motion.div>
             </div>
+
+            {/* Year over year comparison */}
+            <motion.div variants={itemVariants} className="glass-card p-6">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 className="text-xl font-bold text-slate-800">Year-over-Year Revenue</h3>
+                        <p className="text-sm text-slate-500 font-medium">Monthly comparison, this year and last year</p>
+                    </div>
+                    <div className="flex gap-4 text-xs font-bold text-slate-500">
+                        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-blue-500" />This Year</span>
+                        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-teal-400" />Last Year</span>
+                    </div>
+                </div>
+                <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={revenueComparison} barGap={6} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
+                            <defs>
+                                {verticalGradient('yoyCurrent', CHART_COLORS.iris, CHART_COLORS.orchid, 1, 0.75)}
+                                {verticalGradient('yoyPrevious', '#2BC2BD', '#9FEBE3', 1, 0.8)}
+                            </defs>
+                            <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
+                            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={8} />
+                            <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
+                            <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
+                            <Bar dataKey="thisYear" name="This Year" fill="url(#yoyCurrent)" color={CHART_COLORS.iris} radius={[8, 8, 3, 3]} maxBarSize={22} />
+                            <Bar dataKey="lastYear" name="Last Year" fill="url(#yoyPrevious)" color="#2BC2BD" radius={[8, 8, 3, 3]} maxBarSize={22} animationBegin={150} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </motion.div>
         </motion.div>
     );
 };

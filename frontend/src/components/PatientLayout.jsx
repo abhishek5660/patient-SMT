@@ -99,11 +99,7 @@ const PatientLayout = ({ children }) => {
 
 
     return (
-        <div className="min-h-screen bg-gray-50/50 flex flex-col relative overflow-x-hidden">
-            {/* Background Decor */}
-            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
-
+        <div className="min-h-screen flex flex-col relative overflow-x-hidden">
             {/* Top Navbar */}
             <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm transition-all duration-300">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,7 +107,7 @@ const PatientLayout = ({ children }) => {
                         
                         {/* Left: Logo */}
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-gradient-to-tr from-blue-600 to-teal-500 rounded-xl shadow-lg shadow-blue-500/20">
+                            <div className="p-2 bg-gradient-to-tr from-blue-600 via-purple-500 to-teal-500 rounded-xl shadow-lg shadow-blue-500/30 transition-transform duration-300 hover:rotate-6 hover:scale-105">
                                 <LayoutDashboard className="text-white w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="flex flex-col">
@@ -133,8 +129,8 @@ const PatientLayout = ({ children }) => {
                                         to={item.path}
                                         className={`relative flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300 group
                                         ${isActive
-                                                ? 'bg-blue-50 text-blue-600 font-semibold'
-                                                : 'text-gray-500 hover:bg-gray-50 hover:text-blue-600 font-medium'
+                                                ? 'nav-pill-active text-blue-700 font-semibold'
+                                                : 'text-gray-500 hover:bg-blue-50 hover:text-blue-700 hover:-translate-y-0.5 font-medium'
                                             }`}
                                     >
                                         <Icon size={18} className={`${isActive ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'} transition-colors`} />
@@ -142,7 +138,7 @@ const PatientLayout = ({ children }) => {
                                             {item.label}
                                         </span>
                                         {isActive && (
-                                            <motion.div layoutId="navbar-active" className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-0.5 bg-blue-600 rounded-t-full" />
+                                            <motion.div layoutId="navbar-active" className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-[3px] bg-gradient-to-r from-blue-600 to-teal-500 rounded-t-full" />
                                         )}
                                     </Link>
                                 );

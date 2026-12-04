@@ -99,11 +99,7 @@ const DoctorLayout = ({ children }) => {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50/50 flex flex-col relative overflow-x-hidden">
-            {/* Background Decor */}
-            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-teal-500/10 rounded-full blur-[120px] pointer-events-none z-0" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none z-0" />
-
+        <div className="min-h-screen flex flex-col relative overflow-x-hidden">
             {/* Top Navbar */}
             <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm transition-all duration-300 w-full">
                 <div className="w-full px-4 sm:px-6 lg:px-8">
@@ -315,12 +311,12 @@ const DoctorLayout = ({ children }) => {
                                     onClick={() => setIsSidebarOpen(false)}
                                     className={`flex items-center gap-3.5 px-4 py-3.5 rounded-2xl transition-all duration-200 group
                                     ${isActive
-                                            ? 'bg-gradient-to-r from-teal-50 to-teal-100/50 text-teal-700 shadow-sm border border-teal-100/50'
-                                            : 'text-gray-500 hover:bg-gray-50 hover:text-teal-600 border border-transparent'
+                                            ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white shadow-lg shadow-teal-500/30 border border-transparent'
+                                            : 'text-gray-500 hover:bg-white hover:shadow-md hover:translate-x-1 hover:text-teal-600 border border-transparent'
                                         }`}
                                 >
-                                    <Icon size={20} className={`${isActive ? 'text-teal-600' : 'text-gray-400 group-hover:text-teal-600'} transition-colors`} />
-                                    <span className={`font-semibold text-sm ${isActive ? 'text-teal-700' : 'text-gray-600 group-hover:text-gray-900'}`}>
+                                    <Icon size={20} className={`${isActive ? 'text-white' : 'text-gray-400 group-hover:text-teal-600 group-hover:scale-110'} transition-all`} />
+                                    <span className={`font-semibold text-sm ${isActive ? 'text-white' : 'text-gray-600 group-hover:text-gray-900'}`}>
                                         {item.label}
                                     </span>
                                 </Link>

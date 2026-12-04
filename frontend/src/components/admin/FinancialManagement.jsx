@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import API_BASE_URL from '../../config';
+import AnimatedNumber from '../ui/AnimatedNumber';
+import BillingInsights from './BillingInsights';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -29,7 +31,7 @@ const StatCard = ({ title, value, icon: Icon, colorClass, gradientClass, subtext
         <div className="flex justify-between items-start relative z-10">
             <div className="flex flex-col gap-1">
                 <p className="text-xs font-bold text-slate-500 tracking-wider">{title}</p>
-                <h3 className="text-4xl font-semibold text-slate-800 tracking-tight mt-1">{value}</h3>
+                <h3 className="text-4xl font-semibold text-slate-800 tracking-tight mt-1"><AnimatedNumber value={value} /></h3>
             </div>
             <div className={`p-3.5 rounded-2xl ${colorClass} text-white shadow-lg transform group-hover:rotate-12 transition-transform duration-300`}>
                 <Icon size={24} strokeWidth={2.5} />
@@ -236,6 +238,12 @@ const FinancialManagement = () => {
                     subtext="All time tracking"
                 />
             </div>
+
+            {invoices.length > 0 && (
+                <motion.div variants={itemVariants}>
+                    <BillingInsights invoices={invoices} />
+                </motion.div>
+            )}
 
             {/* Controls */}
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 w-full">

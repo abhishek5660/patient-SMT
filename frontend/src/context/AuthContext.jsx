@@ -3,6 +3,7 @@ import axios from 'axios';
 import API_BASE_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { SplashLoader } from '../components/ui/Loaders';
 
 const AuthContext = createContext();
 
@@ -78,7 +79,7 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider value={{ user, setUser, login, register, logout, loading }}>
-            {!loading && children}
+            {loading ? <SplashLoader /> : children}
         </AuthContext.Provider>
     );
 };

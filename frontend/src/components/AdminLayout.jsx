@@ -106,39 +106,6 @@ const AdminLayout = ({ children }) => {
     ];
 
 
-    // Background Orbs component
-    const BackgroundOrbs = () => (
-        <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-            <motion.div
-                animate={{
-                    scale: [1, 1.2, 1],
-                    x: [0, 50, 0],
-                    y: [0, 30, 0],
-                }}
-                transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-blue-500/20 rounded-full blur-[120px]"
-            />
-            <motion.div
-                animate={{
-                    scale: [1, 1.3, 1],
-                    x: [0, -40, 0],
-                    y: [0, 60, 0],
-                }}
-                transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-                className="absolute top-[20%] -right-[10%] w-[45%] h-[45%] bg-teal-500/15 rounded-full blur-[100px]"
-            />
-            <motion.div
-                animate={{
-                    scale: [1, 1.1, 1],
-                    x: [0, 30, 0],
-                    y: [0, -40, 0],
-                }}
-                transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-                className="absolute -bottom-[20%] left-[20%] w-[60%] h-[60%] bg-indigo-500/15 rounded-full blur-[130px]"
-            />
-        </div>
-    );
-
     // Sidebar Animation Variants
     const sidebarVariants = {
         open: { width: '280px', transition: { duration: 0.4, type: 'spring', bounce: 0.1 } },
@@ -151,9 +118,7 @@ const AdminLayout = ({ children }) => {
     };
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] flex relative font-sans">
-            <BackgroundOrbs />
-
+        <div className="min-h-screen flex relative font-sans">
             {/* Desktop Sidebar */}
             <motion.aside
                 initial="open"
@@ -192,13 +157,13 @@ const AdminLayout = ({ children }) => {
                                 {isActive && (
                                     <motion.div
                                         layoutId="activeTab"
-                                        className="absolute inset-0 bg-gradient-to-r from-primary to-primary-dark rounded-2xl shadow-lg shadow-primary/25"
+                                        className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-500 to-blue-600 rounded-2xl shadow-lg shadow-primary/30"
                                         initial={false}
                                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                                     />
                                 )}
                                 <div className={`relative flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 group
-                                    ${isActive ? 'text-white' : 'text-slate-500 hover:bg-slate-100/50 hover:text-slate-800'}`}
+                                    ${isActive ? 'text-white' : 'text-slate-500 hover:bg-blue-50 hover:text-blue-700 hover:translate-x-1'}`}
                                 >
                                     <Icon size={22} className={`flex-shrink-0 transition-transform duration-300 ${!isActive && 'group-hover:scale-110'}`} />
                                     <motion.span variants={textVariants} className="font-semibold text-sm whitespace-nowrap z-10">
@@ -325,7 +290,7 @@ const AdminLayout = ({ children }) => {
                 
                 {/* Floating Top Header */}
                 <header className="sticky top-0 lg:relative px-4 lg:px-8 py-4 lg:py-6 z-40 transition-all duration-300">
-                    <div className={`flex items-center justify-between gap-4 p-4 rounded-3xl transition-all duration-500 ${scrolled ? 'glass-card shadow-lg bg-white/90 backdrop-blur-md' : 'bg-transparent'}`}>
+                    <div className={`flex items-center justify-between gap-4 p-4 rounded-3xl transition-all duration-500 ${scrolled ? 'glass-panel shadow-lg bg-white/90 backdrop-blur-md' : 'bg-transparent'}`}>
                         <div className="flex items-center gap-4">
                             <button
                                 onClick={() => setIsMobileOpen(true)}
