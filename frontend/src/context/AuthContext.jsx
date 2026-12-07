@@ -36,6 +36,15 @@ export const AuthProvider = ({ children }) => {
         checkUser();
     }, []);
 
+    // Signing out in one tab signs out the other open tabs too
+    useEffect(() => {
+        const onStorage = () => {
+            if (!localStorage.getItem('token')) setUser(null);
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
+
     const login = async (email, password) => {
         try {
             const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, { email, password });

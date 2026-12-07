@@ -2,11 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../config';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import SignOutButton from './ui/SignOutButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
-    Settings, LogOut, Menu, Bell, Shield, ChevronRight, X
+    Settings, Menu, Bell, Shield, ChevronRight, X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GlobalSearch from './admin/GlobalSearch';
@@ -19,8 +20,7 @@ const AdminLayout = ({ children }) => {
     const [notifications, setNotifications] = useState([]);
     const prevNotifIds = useRef(new Set());
     const [scrolled, setScrolled] = useState(false);
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
+    const { user } = useAuth();
     const location = useLocation();
 
     // Fetch real notifications
@@ -93,11 +93,6 @@ const AdminLayout = ({ children }) => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
     const navItems = [
         { path: '/admin-dashboard', label: 'Overview', icon: LayoutDashboard },
         { path: '/admin-dashboard/doctors', label: 'Manage Doctors', icon: UserPlus },
@@ -126,10 +121,10 @@ const AdminLayout = ({ children }) => {
                 initial="open"
                 animate={isSidebarOpen ? "open" : "closed"}
                 variants={sidebarVariants}
-                className="hidden lg:flex flex-col z-50 glass-panel m-4 rounded-[32px] overflow-visible border-white/60 relative"
+                className="hidden lg:flex flex-col z-50 glass-panel m-4 rounded-[32px] overflow-visible border-white/60 relative lg:h-[calc(100vh-2rem)]"
             >
                 {/* Logo Section */}
-                <div className="h-24 flex items-center px-6 mb-4">
+                <div className="h-24 flex flex-shrink-0 items-center px-6 mb-4 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:mb-0">
                     <div className="flex items-center gap-4 relative">
                         <motion.div 
                             whileHover={{ rotate: 180 }} 
@@ -150,7 +145,7 @@ const AdminLayout = ({ children }) => {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 w-full px-4 space-y-2 relative overflow-y-auto no-scrollbar pb-6">
+                <nav className="flex-1 min-h-0 w-full px-4 space-y-2 relative overflow-y-auto no-scrollbar pb-2">
                     {navItems.map((item) => {
                         const Icon = item.icon;
                         const isActive = location.pathname === item.path;
@@ -201,23 +196,7 @@ const AdminLayout = ({ children }) => {
                                 <p className="text-xs text-slate-500 truncate">{user?.email}</p>
                             </motion.div>
                         </div>
-                        <motion.button
-                            variants={textVariants}
-                            onClick={handleLogout}
-                            className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-all duration-300 text-sm font-bold shadow-sm"
-                        >
-                            <LogOut size={16} />
-                            <span>Sign Out</span>
-                        </motion.button>
-                        
-                        {!isSidebarOpen && (
-                             <button
-                             onClick={handleLogout}
-                             className="mt-2 w-full flex items-center justify-center p-2.5 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
-                         >
-                             <LogOut size={20} />
-                         </button>
-                        )}
+                        <SignOutButton iconOnly={!isSidebarOpen} className={isSidebarOpen ? 'mt-4' : 'mt-2'} />
                     </motion.div>
                 </div>
                 
@@ -280,9 +259,7 @@ const AdminLayout = ({ children }) => {
                                 })}
                             </nav>
                              <div className="p-6 border-t border-slate-100 mt-auto">
-                                <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-red-50 text-red-600 font-bold hover:bg-red-500 hover:text-white transition-all">
-                                    <LogOut size={18} /> Sign Out
-                                </button>
+                                <SignOutButton />
                             </div>
                         </motion.aside>
                     </>
