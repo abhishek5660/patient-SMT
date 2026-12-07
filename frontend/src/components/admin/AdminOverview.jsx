@@ -95,7 +95,7 @@ const AdminOverview = () => {
         doc.setFontSize(22);
         doc.text('Medi Care System Overview', 14, 22);
         doc.setFontSize(11);
-        doc.setTextColor('#64748B');
+        doc.setTextColor('#717B7C');
         doc.text(`Generated on: ${date}`, 14, 30);
 
         const statsData = [
@@ -112,7 +112,7 @@ const AdminOverview = () => {
             head: [statsData[0]],
             body: statsData.slice(1),
             theme: 'grid',
-            headStyles: { fillColor: '#3B82F6', textColor: '#ffffff' }
+            headStyles: { fillColor: '#F58F05', textColor: '#232929' }
         });
 
         doc.save(`medicare-report-${date.replace(/\//g, '-')}.pdf`);
@@ -252,12 +252,12 @@ const AdminOverview = () => {
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} />
                                 <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
                                 <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
-                                <Bar dataKey="revenue" name="Revenue" fill="url(#adminRevenueBar)" radius={[10, 10, 4, 4]} maxBarSize={38} animationDuration={900} />
+                                <Bar dataKey="revenue" name="Revenue" fill="url(#adminRevenueBar)" radius={0} maxBarSize={38} animationDuration={900} />
                                 <Line
                                     type="monotone" dataKey="revenue" tooltipType="none"
-                                    stroke={CHART_COLORS.coral} strokeWidth={3}
-                                    dot={{ r: 4, fill: '#fff', stroke: CHART_COLORS.coral, strokeWidth: 2.5 }}
-                                    activeDot={{ r: 7, fill: CHART_COLORS.coral, stroke: '#fff', strokeWidth: 3 }}
+                                    stroke={CHART_COLORS.orchid} strokeWidth={3}
+                                    dot={{ r: 4, fill: '#fff', stroke: CHART_COLORS.orchid, strokeWidth: 2.5 }}
+                                    activeDot={{ r: 7, fill: CHART_COLORS.orchid, stroke: '#fff', strokeWidth: 3 }}
                                     animationDuration={1400}
                                 />
                             </ComposedChart>
@@ -327,14 +327,14 @@ const AdminOverview = () => {
                         <BarChart data={revenueComparison} barGap={6} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                             <defs>
                                 {verticalGradient('yoyCurrent', CHART_COLORS.iris, CHART_COLORS.orchid, 1, 0.75)}
-                                {verticalGradient('yoyPrevious', '#2BC2BD', '#9FEBE3', 1, 0.8)}
+                                {verticalGradient('yoyPrevious', '#BCC3C1', '#BCC3C1', 1, 0.8)}
                             </defs>
                             <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
                             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={8} />
                             <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
                             <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
-                            <Bar dataKey="thisYear" name="This Year" fill="url(#yoyCurrent)" color={CHART_COLORS.iris} radius={[8, 8, 3, 3]} maxBarSize={22} />
-                            <Bar dataKey="lastYear" name="Last Year" fill="url(#yoyPrevious)" color="#2BC2BD" radius={[8, 8, 3, 3]} maxBarSize={22} animationBegin={150} />
+                            <Bar dataKey="thisYear" name="This Year" fill="url(#yoyCurrent)" color={CHART_COLORS.iris} radius={0} maxBarSize={22} />
+                            <Bar dataKey="lastYear" name="Last Year" fill="url(#yoyPrevious)" color="#BCC3C1" radius={0} maxBarSize={22} animationBegin={150} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

@@ -283,7 +283,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
 
                 {/* Left Sidebar */}
                 <aside
-                    className={`fixed lg:static inset-y-0 left-0 z-50 bg-white/80 backdrop-blur-xl lg:bg-transparent shadow-2xl lg:shadow-none border-r border-gray-100 transition-transform duration-300 transform
+                    className={`side-rail fixed lg:static inset-y-0 left-0 z-50 bg-white/80 backdrop-blur-xl lg:bg-transparent shadow-2xl lg:shadow-none border-r border-gray-100 transition-transform duration-300 transform
                     ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
                     w-72 lg:w-64 flex flex-col h-[calc(100dvh-80px)] pt-6 lg:pt-8 top-20 lg:top-0`}
                 >

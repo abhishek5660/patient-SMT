@@ -4,35 +4,42 @@
 
 @layer base {
   :root {
-    /* Aurora light palette */
-    --primary-light: 243 100% 95%;
-    --primary: 247 85% 66%;      /* iris   */
-    --primary-dark: 258 66% 49%; /* violet */
+    /* BigLeap palette */
+    --sugar: #F9FFF6;
+    --tangerine: #F58F05;
+    --tangerine-hover: #D27A04;
+    --charleston: #232929;
+    --charleston-raise: #333A3A;
+    --concrete: #717B7C;
 
-    --secondary-light: 173 71% 89%;
-    --secondary: 180 84% 36%;    /* lagoon */
-    --secondary-dark: 184 66% 20%;
+    --primary-light: 36 98% 89%;
+    --primary: 35 96% 49%;       /* tangerine  */
+    --primary-dark: 180 8% 15%;  /* charleston */
 
-    --accent-light: 346 100% 95%;
-    --accent: 345 89% 60%;       /* coral  */
-    --accent-dark: 343 82% 41%;
+    --secondary-light: 100 27% 92%;
+    --secondary: 185 5% 47%;     /* concrete   */
+    --secondary-dark: 180 8% 15%;
 
-    --background: 232 56% 98%;
+    --accent-light: 36 100% 95%;
+    --accent: 35 96% 49%;
+    --accent-dark: 35 96% 34%;
+
+    --background: 100 100% 98%;
     --surface: 0 0% 100%;
 
-    --text-primary: 231 40% 15%;
-    --text-secondary: 231 18% 47%;
+    --text-primary: 180 8% 15%;
+    --text-secondary: 185 5% 47%;
 
     --success: 160 84% 39%;
     --warning: 38 92% 50%;
-    --error: 345 89% 60%;
+    --error: 0 72% 51%;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --hairline: rgba(91, 69, 227, 0.10);
+    --hairline: #D9DFDB;
   }
 
   html {
-    background-color: #f6f7fd;
+    background-color: var(--sugar);
     scroll-behavior: smooth;
   }
 
@@ -43,31 +50,16 @@
     overflow-x: hidden;
   }
 
-  /* Aurora backdrop on its own fixed layer: no repaint while scrolling. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(42rem 32rem at 4% 2%, rgba(111, 93, 242, 0.16), transparent 70%),
-      radial-gradient(38rem 30rem at 98% 14%, rgba(14, 167, 166, 0.15), transparent 70%),
-      radial-gradient(40rem 30rem at 62% 104%, rgba(244, 63, 107, 0.09), transparent 70%),
-      radial-gradient(rgba(91, 69, 227, 0.09) 1px, transparent 1.4px);
-    background-size: auto, auto, auto, 26px 26px;
-  }
-
   h1, h2, h3 {
     letter-spacing: -0.018em;
   }
 
   ::selection {
-    background: rgba(111, 93, 242, 0.22);
+    background: rgba(245, 143, 5, 0.3);
   }
 
   :focus-visible {
-    outline: 2px solid rgba(111, 93, 242, 0.65);
+    outline: 2px solid var(--tangerine);
     outline-offset: 2px;
   }
 
@@ -81,44 +73,39 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #cfcaff, #a8e7e1);
-    border-radius: 999px;
+    background: #BCC3C1;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #8d82f9;
+    background-color: var(--tangerine);
   }
 }
 
 @layer components {
-  /* Premium surfaces */
+  /* Surfaces: flat, ruled, sharp */
   .glass-card {
-    @apply relative rounded-3xl bg-white/85;
+    @apply relative bg-white;
     border: 1px solid var(--hairline);
-    box-shadow:
-      0 1px 2px rgba(35, 40, 72, 0.04),
-      0 12px 32px -16px rgba(63, 48, 157, 0.18);
     transition:
       translate 0.35s var(--ease-out),
-      box-shadow 0.35s var(--ease-out),
       border-color 0.35s ease,
       background-color 0.35s ease;
   }
 
-  /* Gradient light-bar that sweeps in along the top edge on hover */
+  /* Tangerine rule that sweeps in along the top edge on hover */
   .glass-card::before {
     content: '';
     position: absolute;
     top: -1px;
-    left: 24px;
-    right: 24px;
-    height: 3px;
-    border-radius: 0 0 999px 999px;
-    background: linear-gradient(90deg, #6f5df2, #ae4bec, #0ea7a6);
+    left: -1px;
+    right: -1px;
+    height: 4px;
+    background: var(--tangerine);
     opacity: 0;
     transform: scaleX(0.2);
+    transform-origin: left;
     transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
     pointer-events: none;
   }
@@ -126,10 +113,7 @@
   .glass-card:hover {
     /* "translate" composes with framer-motion's inline transforms */
     translate: 0 -4px;
-    border-color: rgba(111, 93, 242, 0.28);
-    box-shadow:
-      0 2px 4px rgba(35, 40, 72, 0.04),
-      0 26px 48px -20px rgba(63, 48, 157, 0.32);
+    border-color: var(--concrete);
   }
 
   .glass-card:hover::before {
@@ -145,77 +129,56 @@
   }
 
   .glass-panel {
-    @apply bg-white/85;
+    @apply bg-white;
     border: 1px solid var(--hairline);
-    box-shadow: 0 18px 50px -28px rgba(63, 48, 157, 0.28);
   }
 
   /* Buttons */
   .glass-button,
   .btn-primary {
-    @apply relative isolate overflow-hidden px-5 py-2.5 rounded-xl font-semibold text-white;
-    background-image: linear-gradient(115deg, #5b45e3 0%, #8b4fea 35%, #5b45e3 65%, #0ea7a6 100%);
-    background-size: 220% 100%;
-    background-position: 0% 50%;
-    box-shadow: 0 10px 22px -10px rgba(91, 69, 227, 0.75);
-    transition:
-      background-position 0.6s var(--ease-out),
-      translate 0.25s var(--ease-out),
-      scale 0.15s ease,
-      box-shadow 0.3s ease;
-  }
-
-  .glass-button::after,
-  .btn-primary::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
-    transform: translateX(-120%);
-    transition: transform 0.7s var(--ease-out);
+    @apply relative px-5 py-2.5 font-semibold;
+    background-color: var(--tangerine);
+    color: var(--charleston);
+    transition: background-color 0.15s ease, translate 0.25s var(--ease-out), scale 0.15s ease;
   }
 
   .glass-button:hover,
   .btn-primary:hover {
-    background-position: 100% 50%;
+    background-color: var(--tangerine-hover);
     translate: 0 -2px;
-    box-shadow: 0 18px 30px -12px rgba(91, 69, 227, 0.75);
-  }
-
-  .glass-button:hover::after,
-  .btn-primary:hover::after {
-    transform: translateX(120%);
   }
 
   .btn-outline {
-    @apply px-5 py-2.5 rounded-xl font-semibold border border-slate-200 bg-white/80 text-slate-700 shadow-sm;
-    transition: all 0.25s var(--ease-out);
+    @apply px-5 py-2.5 font-semibold bg-transparent;
+    border: 2px solid var(--charleston);
+    color: var(--charleston);
+    transition: all 0.2s var(--ease-out);
   }
 
   .btn-outline:hover {
-    @apply border-blue-300 bg-white text-blue-700 shadow-md;
+    background-color: var(--charleston);
+    color: var(--sugar);
     translate: 0 -2px;
   }
 
   /* Inputs */
   .input-field {
-    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/85 text-slate-800 placeholder:text-slate-400 focus:outline-none;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    @apply w-full px-4 py-2.5 border border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus:outline-none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .input-field:hover {
-    @apply border-blue-300 bg-white;
+    @apply border-slate-500;
   }
 
   .input-field:focus {
-    @apply border-blue-500 bg-white;
-    box-shadow: 0 0 0 4px rgba(111, 93, 242, 0.16);
+    border-color: var(--charleston);
+    box-shadow: inset 0 -2px 0 var(--tangerine);
   }
 
   /* Status Badges */
   .badge {
-    @apply px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide flex items-center gap-1.5 w-fit;
+    @apply px-2.5 py-1 rounded-full font-mono text-xs font-semibold tracking-wide flex items-center gap-1.5 w-fit;
   }
   .badge-success { @apply bg-emerald-50 text-emerald-700 border border-emerald-200; }
   .badge-warning { @apply bg-amber-50 text-amber-700 border border-amber-200; }
@@ -233,23 +196,14 @@
   /* Plain white cards used across the doctor / patient screens */
   main .bg-white.rounded-2xl.border,
   main .bg-white.rounded-3xl.border {
-    box-shadow:
-      0 1px 2px rgba(35, 40, 72, 0.04),
-      0 12px 30px -18px rgba(63, 48, 157, 0.22);
     border-color: var(--hairline);
-    transition:
-      translate 0.35s var(--ease-out),
-      box-shadow 0.35s var(--ease-out),
-      border-color 0.35s ease;
+    transition: translate 0.35s var(--ease-out), border-color 0.35s ease;
   }
 
   main .bg-white.rounded-2xl.border:hover,
   main .bg-white.rounded-3xl.border:hover {
     translate: 0 -3px;
-    border-color: rgba(111, 93, 242, 0.26);
-    box-shadow:
-      0 2px 4px rgba(35, 40, 72, 0.04),
-      0 24px 44px -22px rgba(63, 48, 157, 0.34);
+    border-color: var(--concrete);
   }
 
   main .fixed .bg-white.border:hover,
@@ -274,14 +228,13 @@
   }
 
   main tbody tr:hover {
-    background-color: rgba(111, 93, 242, 0.055);
-    box-shadow: inset 3px 0 0 #6f5df2;
+    background-color: rgba(245, 143, 5, 0.08);
+    box-shadow: inset 4px 0 0 var(--tangerine);
   }
 
   /* Active item in the top navigation */
   .nav-pill-active {
-    background-image: linear-gradient(120deg, rgba(111, 93, 242, 0.14), rgba(174, 75, 236, 0.10));
-    box-shadow: inset 0 0 0 1px rgba(111, 93, 242, 0.18);
+    box-shadow: inset 0 -2px 0 var(--tangerine);
   }
 
   /* Chart containers */
@@ -290,7 +243,7 @@
   }
 
   .recharts-bar-rectangle path:hover {
-    filter: brightness(1.08) drop-shadow(0 6px 10px rgba(63, 48, 157, 0.28));
+    filter: brightness(1.1);
   }
 
   .recharts-sector {
@@ -298,7 +251,7 @@
   }
 
   .skeleton {
-    @apply relative overflow-hidden rounded-3xl bg-white/70;
+    @apply relative overflow-hidden bg-white;
     border: 1px solid var(--hairline);
   }
 
@@ -306,7 +259,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(100deg, transparent 20%, rgba(111, 93, 242, 0.10) 50%, transparent 80%);
+    background: linear-gradient(100deg, transparent 20%, rgba(245, 143, 5, 0.12) 50%, transparent 80%);
     transform: translateX(-100%);
     animation: shimmer 1.4s infinite;
   }
@@ -356,35 +309,33 @@ button:disabled {
 
 /* Toasts */
 .Toastify__toast {
-  border-radius: 16px;
-  border: 1px solid var(--hairline);
-  box-shadow: 0 22px 44px -18px rgba(63, 48, 157, 0.35);
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  border-radius: 0;
+  border: 1px solid var(--charleston);
+  font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #232848;
+  color: var(--charleston);
 }
 
 /* Date picker */
 .react-datepicker {
   font-family: inherit !important;
-  border: 1px solid var(--hairline) !important;
-  border-radius: 16px !important;
+  border: 1px solid var(--charleston) !important;
+  border-radius: 0 !important;
   overflow: hidden;
-  box-shadow: 0 24px 48px -20px rgba(63, 48, 157, 0.35);
 }
 
 .react-datepicker__header {
-  background: linear-gradient(120deg, #f1f0ff, #ebfbf9) !important;
-  border-bottom-color: var(--hairline) !important;
+  background: var(--sugar) !important;
+  border-bottom: 2px solid var(--tangerine) !important;
 }
 
 .react-datepicker__day--selected,
 .react-datepicker__day--keyboard-selected,
 .react-datepicker__time-list-item--selected {
-  background: linear-gradient(120deg, #5b45e3, #8b4fea) !important;
-  color: #fff !important;
-  border-radius: 8px;
+  background: var(--tangerine) !important;
+  color: var(--charleston) !important;
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -439,8 +390,8 @@ html.mc-cursor-on * {
 .mc-dot {
   width: 10px;
   height: 10px;
-  background: linear-gradient(135deg, #5b45e3, #ae4bec 55%, #0ea7a6);
-  box-shadow: 0 0 0 2px #fff, 0 0 14px 3px rgba(111, 93, 242, 0.55);
+  background: var(--tangerine);
+  box-shadow: 0 0 0 2px #fff;
   transition: width 0.2s var(--ease-out), height 0.2s var(--ease-out), border-radius 0.2s ease, background 0.2s ease;
 }
 
@@ -462,7 +413,7 @@ html.mc-cursor-on * {
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(#6f5df2, #ae4bec, #f43f6b, #0ea7a6, #6f5df2);
+  background: conic-gradient(var(--tangerine) 0 75%, var(--concrete) 75% 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -474,7 +425,7 @@ html.mc-cursor-on * {
 .mc-cursor[data-state='hover'] .mc-ring {
   width: 54px;
   height: 54px;
-  background-color: rgba(111, 93, 242, 0.12);
+  background-color: rgba(245, 143, 5, 0.14);
 }
 
 .mc-cursor[data-state='hover'] .mc-ring::before {
@@ -501,14 +452,14 @@ html.mc-cursor-on * {
 
 /* Not allowed */
 .mc-cursor[data-state='blocked'] .mc-dot {
-  background: #f43f6b;
+  background: #DC2626;
   width: 16px;
   height: 4px;
   rotate: -45deg;
 }
 
 .mc-cursor[data-state='blocked'] .mc-ring::before {
-  background: #f43f6b;
+  background: #DC2626;
 }
 
 .mc-cursor[data-down='true'] .mc-ring {
@@ -521,7 +472,7 @@ html.mc-cursor-on * {
   height: 16px;
   border-radius: 999px;
   translate: -50% -50%;
-  background: radial-gradient(closest-side, rgba(111, 93, 242, 0.05), rgba(174, 75, 236, 0.45), transparent);
+  background: radial-gradient(closest-side, rgba(245, 143, 5, 0.05), rgba(245, 143, 5, 0.5), transparent);
   animation: mcRipple 0.55s var(--ease-out) forwards;
 }
 
@@ -537,3 +488,75 @@ html.mc-cursor-on * {
 @media print {
   .mc-cursor { display: none; }
 }
+
+/* ---------- BigLeap rules that apply across every screen ---------- */
+
+/* No gradients: each gradient becomes its first colour as a flat field */
+.bg-gradient-to-t, .bg-gradient-to-tr, .bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-b {
+  background-image: none !important;
+  background-color: var(--tw-gradient-from, var(--tangerine));
+}
+
+/* No blur, glow blobs or rounded boxes (pills and avatars keep rounded-full) */
+[class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.blur-2xl, .blur-3xl, [class*='blur-[80px]'] { display: none; }
+[class*='rounded-['] { border-radius: 0 !important; }
+[class*='shadow-['] { box-shadow: none !important; }
+
+/* Lettering on tangerine is charleston, never white */
+:is(.bg-blue-500, .bg-blue-600, .bg-teal-500, .bg-teal-600, .bg-indigo-600, .bg-primary, .bg-brand,
+    .from-blue-400, .from-blue-500, .from-blue-600, .from-teal-400, .from-teal-500, .from-teal-600,
+    .from-primary, .from-emerald-400, .from-amber-400):is(.text-white, :not([class*='text-'])),
+:is(.bg-blue-500, .bg-blue-600, .bg-teal-500, .bg-teal-600, .bg-indigo-600, .bg-brand,
+    .from-blue-400, .from-blue-500, .from-blue-600, .from-teal-400, .from-teal-500, .from-teal-600,
+    .from-primary, .from-emerald-400, .from-amber-400)
+  :is([class*='text-white'], [class*='text-blue-'], [class*='text-teal-'], [class*='text-indigo-'], [class*='text-emerald-1'], [class*='text-amber-1']),
+:is([class*='hover:bg-blue-600'], [class*='hover:bg-teal-600'], [class*='hover:bg-primary']):hover {
+  color: var(--charleston) !important;
+}
+[class*='hover:bg-primary-dark']:hover { color: var(--sugar) !important; }
+
+/* Small tracked labels use the mono face */
+[class*='tracking-wider'], [class*='tracking-widest'], [class*='tracking-['], main thead th {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* A bold tangerine rule marks the start of a page */
+header h1, main h1, main h2.text-3xl, main h2.bg-clip-text {
+  border-left: 4px solid var(--tangerine);
+  padding-left: 0.75rem;
+}
+
+/* Dual theme: the side menus are the charleston half */
+.side-rail {
+  background-color: var(--charleston) !important;
+  border-color: var(--charleston) !important;
+  color: var(--sugar);
+}
+.side-rail > div :is(p, span) { color: #C9D1CC; }
+.side-rail .bg-clip-text { background: none !important; color: var(--sugar) !important; }
+.side-rail .text-primary { color: var(--tangerine); }
+.side-rail .border-t, .side-rail .border-slate-100 { border-color: var(--charleston-raise); }
+.side-rail .bg-slate-50 { background-color: var(--charleston-raise); border-color: var(--charleston-raise); }
+.side-rail .bg-slate-50 .text-slate-800 { color: var(--sugar); }
+.side-rail .bg-gradient-to-br { background-color: var(--charleston-raise); border: 0; border-left: 4px solid var(--tangerine); }
+.side-rail .bg-gradient-to-br :is(p, svg) { color: var(--sugar); }
+
+.side-rail nav a:not(.bg-gradient-to-r):not(:has(> .absolute)):hover,
+.side-rail nav a > div.text-slate-500:hover { background-color: var(--charleston-raise); }
+.side-rail nav a:not(.bg-gradient-to-r) :is(span, svg),
+.side-rail nav a > div.text-slate-500,
+.side-rail nav a.text-slate-500 { color: #C9D1CC; }
+.side-rail nav a:not(.bg-gradient-to-r):hover :is(span, svg),
+.side-rail nav a > div.text-slate-500:hover { color: var(--sugar); }
+.side-rail nav a.bg-gradient-to-r :is(span, svg),
+.side-rail nav a.bg-gradient-to-r,
+.side-rail nav a > div.text-white,
+.side-rail nav a > div.text-white :is(span, svg) { color: var(--charleston) !important; }
+
+.side-rail button[title='Sign Out'] { background-color: transparent; border: 1px solid #F87171; color: #FCA5A5; }
+.side-rail button[title='Sign Out'] span { color: inherit; }
+.side-rail button[title='Sign Out']:hover { background-color: #DC2626; border-color: #DC2626; color: #fff; }

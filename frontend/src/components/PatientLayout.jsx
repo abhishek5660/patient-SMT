@@ -15,7 +15,7 @@ const brand = { icon: LayoutDashboard, title: 'MedCare', subtitle: 'Patient Port
 
 const theme = {
     logo: 'bg-gradient-to-tr from-blue-600 via-purple-500 to-teal-500 shadow-blue-500/30',
-    title: 'from-gray-900 to-gray-600',
+    title: 'from-slate-900 to-slate-900',
     subtitle: 'text-blue-500',
     bellActive: 'bg-blue-600 text-white border-blue-600',
     hoverText: 'hover:text-blue-600',

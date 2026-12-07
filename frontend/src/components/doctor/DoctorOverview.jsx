@@ -131,7 +131,7 @@ const DoctorOverview = () => {
     const statusMix = [
         { name: 'Scheduled', key: 'scheduled', color: CHART_COLORS.iris },
         { name: 'Pending', key: 'pending', color: CHART_COLORS.amber },
-        { name: 'Completed', key: 'completed', color: CHART_COLORS.lagoon },
+        { name: 'Completed', key: 'completed', color: CHART_COLORS.mint },
         { name: 'Cancelled', key: 'cancelled', color: CHART_COLORS.coral }
     ].map(status => ({ ...status, value: allAppointments.filter(a => a.status === status.key).length }));
 
@@ -194,13 +194,13 @@ const DoctorOverview = () => {
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={appointmentTrends} margin={{ top: 10, right: 6, left: -24, bottom: 0 }}>
                                 <defs>
-                                    {verticalGradient('colorAppt', CHART_COLORS.lagoon, CHART_COLORS.iris, 1, 0.65)}
+                                    {verticalGradient('colorAppt', CHART_COLORS.iris, CHART_COLORS.iris, 1, 0.65)}
                                 </defs>
                                 <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} />
                                 <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} allowDecimals={false} />
                                 <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip />} />
-                                <Bar dataKey="appointments" name="Appointments" fill="url(#colorAppt)" color={CHART_COLORS.lagoon} radius={[10, 10, 4, 4]} maxBarSize={34} background={{ fill: '#F1F0FF', radius: 10 }} />
+                                <Bar dataKey="appointments" name="Appointments" fill="url(#colorAppt)" color={CHART_COLORS.iris} radius={0} maxBarSize={34} background={{ fill: '#F1F7EE', radius: 0 }} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -281,7 +281,7 @@ const DoctorOverview = () => {
                         <div className="relative h-60">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={statusMix.filter(s => s.value > 0)} dataKey="value" nameKey="name" innerRadius={72} outerRadius={104} paddingAngle={4} cornerRadius={8} stroke="none">
+                                    <Pie data={statusMix.filter(s => s.value > 0)} dataKey="value" nameKey="name" innerRadius={72} outerRadius={104} paddingAngle={4} cornerRadius={0} stroke="none">
                                         {statusMix.filter(s => s.value > 0).map(s => <Cell key={s.key} fill={s.color} />)}
                                     </Pie>
                                     <Tooltip content={<ChartTooltip />} />

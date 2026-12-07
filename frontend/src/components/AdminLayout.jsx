@@ -121,7 +121,7 @@ const AdminLayout = ({ children }) => {
                 initial="open"
                 animate={isSidebarOpen ? "open" : "closed"}
                 variants={sidebarVariants}
-                className="hidden lg:flex flex-col z-50 glass-panel m-4 rounded-[32px] overflow-visible border-white/60 relative lg:h-[calc(100vh-2rem)]"
+                className="side-rail hidden lg:flex flex-col z-50 glass-panel m-4 rounded-[32px] overflow-visible border-white/60 relative lg:h-[calc(100vh-2rem)]"
             >
                 {/* Logo Section */}
                 <div className="h-24 flex flex-shrink-0 items-center px-6 mb-4 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:mb-0">
@@ -225,7 +225,7 @@ const AdminLayout = ({ children }) => {
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
                             transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                            className="fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-2xl flex flex-col lg:hidden border-r border-slate-100"
+                            className="side-rail fixed inset-y-0 left-0 z-50 w-[280px] bg-white shadow-2xl flex flex-col lg:hidden border-r border-slate-100"
                         >
                             <div className="h-24 flex items-center justify-between px-6 pt-4">
                                 <div className="flex items-center gap-3">

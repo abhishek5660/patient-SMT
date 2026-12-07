@@ -1,13 +1,13 @@
 export const CHART_COLORS = {
-    iris: '#6F5DF2',
-    orchid: '#AE4BEC',
-    lagoon: '#0EA7A6',
-    coral: '#F43F6B',
-    amber: '#F59E0B',
+    iris: '#F58F05',
+    orchid: '#232929',
+    lagoon: '#717B7C',
+    coral: '#DC2626',
+    amber: '#EAB308',
     mint: '#10B981',
 };
 
-export const AXIS_TICK = { fill: '#8E95B8', fontSize: 12, fontWeight: 600 };
-export const GRID_STROKE = '#E3E6F4';
-export const BAR_CURSOR = { fill: 'rgba(111, 93, 242, 0.07)', radius: 10 };
-export const LINE_CURSOR = { stroke: '#AFA8FD', strokeWidth: 1.5, strokeDasharray: '4 4' };
+export const AXIS_TICK = { fill: '#717B7C', fontSize: 12, fontWeight: 600 };
+export const GRID_STROKE = '#D9DFDB';
+export const BAR_CURSOR = { fill: 'rgba(245, 143, 5, 0.10)', radius: 0 };
+export const LINE_CURSOR = { stroke: '#F58F05', strokeWidth: 1.5, strokeDasharray: '4 4' };

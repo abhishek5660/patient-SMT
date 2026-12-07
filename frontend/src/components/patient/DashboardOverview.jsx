@@ -318,14 +318,14 @@ const DashboardOverview = () => {
                             <BarChart data={vitalsData} barGap={5} margin={{ top: 6, right: 6, left: -20, bottom: 0 }}>
                                 <defs>
                                     {verticalGradient('vitalGlucose', CHART_COLORS.orchid, CHART_COLORS.iris, 1, 0.6)}
-                                    {verticalGradient('vitalBp', CHART_COLORS.lagoon, '#63DAD1', 1, 0.7)}
+                                    {verticalGradient('vitalBp', CHART_COLORS.iris, CHART_COLORS.iris, 1, 0.7)}
                                 </defs>
                                 <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} />
                                 <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} />
                                 <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip />} />
-                                <Bar dataKey="glucose" name="Glucose" fill="url(#vitalGlucose)" color={CHART_COLORS.orchid} radius={[8, 8, 3, 3]} maxBarSize={18} />
-                                <Bar dataKey="bp" name="BP" fill="url(#vitalBp)" color={CHART_COLORS.lagoon} radius={[8, 8, 3, 3]} maxBarSize={18} animationBegin={150} />
+                                <Bar dataKey="glucose" name="Glucose" fill="url(#vitalGlucose)" color={CHART_COLORS.orchid} radius={0} maxBarSize={18} />
+                                <Bar dataKey="bp" name="BP" fill="url(#vitalBp)" color={CHART_COLORS.iris} radius={0} maxBarSize={18} animationBegin={150} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

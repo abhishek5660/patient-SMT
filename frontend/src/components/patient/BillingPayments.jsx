@@ -82,7 +82,7 @@ const BillingPayments = () => {
                     email: invoice.patient?.email,
                 },
                 theme: {
-                    color: "#3b82f6"
+                    color: "#F58F05"
                 }
             };
 

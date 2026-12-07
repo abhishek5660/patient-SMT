@@ -16,7 +16,7 @@ const brand = { icon: Stethoscope, title: 'MedCare Dr.', subtitle: 'Physician Po
 
 const theme = {
     logo: 'bg-gradient-to-tr from-teal-600 to-blue-500 shadow-teal-500/20',
-    title: 'from-teal-900 to-teal-600',
+    title: 'from-slate-900 to-slate-900',
     subtitle: 'text-teal-500',
     bellActive: 'bg-teal-600 text-white border-teal-600',
     hoverText: 'hover:text-teal-600',

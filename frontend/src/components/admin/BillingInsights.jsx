@@ -6,7 +6,7 @@ const STATUS_COLORS = {
     paid: CHART_COLORS.mint,
     partial: CHART_COLORS.amber,
     pending: CHART_COLORS.coral,
-    cancelled: '#8E95B8',
+    cancelled: '#BCC3C1',
     refunded: CHART_COLORS.orchid,
 };
 
@@ -69,8 +69,8 @@ const BillingInsights = ({ invoices }) => {
                             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} />
                             <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={money} />
                             <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={money} />} />
-                            <Bar dataKey="billed" name="Billed" fill="url(#billed)" color={CHART_COLORS.iris} radius={[8, 8, 3, 3]} maxBarSize={30} />
-                            <Bar dataKey="collected" name="Collected" fill="url(#collected)" color={CHART_COLORS.mint} radius={[8, 8, 3, 3]} maxBarSize={30} animationBegin={150} />
+                            <Bar dataKey="billed" name="Billed" fill="url(#billed)" color={CHART_COLORS.iris} radius={0} maxBarSize={30} />
+                            <Bar dataKey="collected" name="Collected" fill="url(#collected)" color={CHART_COLORS.mint} radius={0} maxBarSize={30} animationBegin={150} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
@@ -81,7 +81,7 @@ const BillingInsights = ({ invoices }) => {
                 <div className="relative h-48">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
-                            <Pie data={statuses} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={4} cornerRadius={8} stroke="none">
+                            <Pie data={statuses} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={4} cornerRadius={0} stroke="none">
                                 {statuses.map((s) => <Cell key={s.name} fill={s.color} />)}
                             </Pie>
                             <Tooltip content={<ChartTooltip />} />

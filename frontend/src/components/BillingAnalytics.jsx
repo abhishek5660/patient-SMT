@@ -54,17 +54,17 @@ const BillingAnalytics = () => {
                             <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8} />
-                                        <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#F58F05" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#F58F05" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} />
                                 <YAxis axisLine={false} tickLine={false} />
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
                                 <Tooltip
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+                                    contentStyle={{ borderRadius: 0, border: '1px solid #232929' }}
                                 />
-                                <Area type="monotone" dataKey="revenue" stroke="#3B82F6" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
+                                <Area type="monotone" dataKey="revenue" stroke="#F58F05" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -85,10 +85,10 @@ const BillingAnalytics = () => {
                                 <YAxis axisLine={false} tickLine={false} />
                                 <Tooltip
                                     cursor={{ fill: 'transparent' }}
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+                                    contentStyle={{ borderRadius: 0, border: '1px solid #232929' }}
                                 />
                                 <Legend />
-                                <Bar dataKey="appointments" fill="#8B5CF6" radius={[6, 6, 0, 0]} barSize={40}>
+                                <Bar dataKey="appointments" fill="#232929" radius={0} barSize={40}>
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
