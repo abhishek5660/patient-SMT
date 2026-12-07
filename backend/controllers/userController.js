@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { recordSecurityEvent } = require('../utils/securityLog');
 const { passwordProblem } = require('../utils/passwordPolicy');
+const { saveFile, removeFile } = require('../utils/fileStore');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -117,10 +118,11 @@ exports.updateUserProfile = async (req, res) => {
         }
 
         // Handle profile image if uploaded or deleted
+        const previousImage = user.profileImage;
         if (req.body.deleteProfilePicture === 'true') {
             user.profileImage = '';
         } else if (req.file) {
-            user.profileImage = `/uploads/${req.file.filename}`;
+            user.profileImage = await saveFile(req.file, user._id);
         }
 
 
@@ -130,7 +132,15 @@ exports.updateUserProfile = async (req, res) => {
             user.password = req.body.password;
         }
 
-        const updatedUser = await user.save();
+        let updatedUser;
+        try {
+            updatedUser = await user.save();
+        } catch (error) {
+            // Do not keep a photo that no account points to
+            if (user.profileImage !== previousImage) await removeFile(user.profileImage, user._id);
+            throw error;
+        }
+        if (updatedUser.profileImage !== previousImage) await removeFile(previousImage, user._id);
         if (passwordChanged) await recordSecurityEvent(user._id, 'password_changed', req);
 
         // Do not return password

@@ -1,4 +1,5 @@
 const Report = require('../models/Report');
+const { saveFile, removeFile } = require('../utils/fileStore');
 
 // @desc    Upload a report
 // @route   POST /api/reports
@@ -10,14 +11,20 @@ exports.uploadReport = async (req, res) => {
         }
 
         const { title, reportType } = req.body;
-        const fileUrl = `/uploads/${req.file.filename}`;
+        const fileUrl = await saveFile(req.file, req.user.id);
 
-        const report = await Report.create({
-            patient: req.user.id,
-            title,
-            fileUrl,
-            reportType
-        });
+        let report;
+        try {
+            report = await Report.create({
+                patient: req.user.id,
+                title,
+                fileUrl,
+                reportType
+            });
+        } catch (error) {
+            await removeFile(fileUrl, req.user.id);
+            throw error;
+        }
 
         res.status(201).json({
             success: true,
@@ -64,6 +71,7 @@ exports.deleteReport = async (req, res) => {
         }
 
         await report.deleteOne();
+        await removeFile(report.fileUrl, report.patient);
 
         res.status(200).json({ success: true, message: 'Report removed' });
     } catch (error) {

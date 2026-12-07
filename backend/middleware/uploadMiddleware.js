@@ -1,22 +1,12 @@
 const multer = require('multer');
-const path = require('path');
-
-// Set storage engine
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/');
-    },
-    filename: function (req, file, cb) {
-        cb(null, file.fieldname + '-' + Date.now() + path.extname(file.originalname));
-    }
-});
+const { typeFor } = require('../utils/fileStore');
 
 // Check file type
 function checkFileType(file, cb) {
-    // Allowed ext
+    // Allowed mime types
     const filetypes = /jpeg|jpg|png|pdf|doc|docx/;
-    // Check ext
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
+    // The extension decides how the file is served later, so it must be a known one
+    const extname = Boolean(typeFor(file.originalname));
     // Check mime
     const mimetype = filetypes.test(file.mimetype);
 
@@ -27,9 +17,9 @@ function checkFileType(file, cb) {
     }
 }
 
-// Init upload
+// Init upload. Files are held in memory and then saved to the database.
 const upload = multer({
-    storage: storage,
+    storage: multer.memoryStorage(),
     limits: { fileSize: 5000000 }, // 5MB limit
     fileFilter: function (req, file, cb) {
         checkFileType(file, cb);
