@@ -64,13 +64,15 @@ const DoctorOverview = () => {
             setAllAppointments(appointmentsData);
             
             // Get 4 most recent pending or scheduled appointments
+            const startOfToday = new Date().setHours(0, 0, 0, 0);
+            const isUpcoming = a => ['pending', 'scheduled'].includes(a.status) && new Date(a.appointmentDate) >= startOfToday;
             const recent = appointmentsData
-                .filter(a => a.status === 'scheduled')
+                .filter(isUpcoming)
                 .slice(0, 4);
             // If less than 4 pending, fill with some completed ones
             if (recent.length < 4) {
                const others = appointmentsData
-                   .filter(a => a.status !== 'scheduled')
+                   .filter(a => !isUpcoming(a))
                    .slice(0, 4 - recent.length);
                recent.push(...others);
             }
@@ -242,7 +244,7 @@ const DoctorOverview = () => {
                                     </div>
                                     
                                     <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-                                        {appt.status === 'scheduled' ? (
+                                        {['pending', 'scheduled'].includes(appt.status) ? (
                                             <>
                                                 <button
                                                     onClick={() => handleStatusUpdate(appt._id, 'completed')}

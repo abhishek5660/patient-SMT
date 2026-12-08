@@ -3,6 +3,51 @@ const User = require('../models/User');
 const Prescription = require('../models/Prescription');
 const Payment = require('../models/Payment');
 const queue = require('../utils/queue');
+const { dayOf, today } = require('../utils/clinicTime');
+
+// @desc    Book a visit for one of this doctor's patients
+// @route   POST /api/doctor/appointments
+// @access  Private/Doctor
+exports.bookForPatient = async (req, res) => {
+    try {
+        const { patientId, appointmentDate, reason } = req.body;
+
+        // Only people who have already booked with this doctor, and only into
+        // this doctor's own queue
+        const known = /^[a-f\d]{24}$/i.test(String(patientId || ''))
+            && await Appointment.exists({ doctor: req.user._id, patient: patientId });
+        const patient = known && await User.findOne({ _id: patientId, role: 'patient' });
+        if (!patient) {
+            return res.status(404).json({ success: false, message: 'Choose one of your patients' });
+        }
+
+        const when = new Date(appointmentDate);
+        if (!appointmentDate || Number.isNaN(when.getTime()) || dayOf(when) < today()) {
+            return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+        }
+        if (!String(reason || '').trim()) {
+            return res.status(400).json({ success: false, message: 'Enter the reason for the visit' });
+        }
+
+        const appointment = await Appointment.create({
+            patient: patient._id,
+            doctor: req.user._id,
+            appointmentDate: when,
+            reason: String(reason).trim(),
+            status: 'scheduled', // booked by the doctor, so already confirmed
+            token: await queue.newToken(req.user._id, when)
+        });
+
+        await queue.record(req.user, 'booked for patient', appointment);
+        await queue.sendBookingNotice(appointment._id);
+        await queue.queueChanged(req.user._id, appointment.token.day);
+
+        res.status(201).json({ success: true, data: appointment });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
 
 // @desc    Get Doctor Dashboard Stats
 // @route   GET /api/doctor/stats
@@ -13,7 +58,7 @@ exports.getDoctorStats = async (req, res) => {
 
         const [totalAppointments, pendingAppointments, completedAppointments, appointments, uniquePatients] = await Promise.all([
             Appointment.countDocuments({ doctor: doctorId }),
-            Appointment.countDocuments({ doctor: doctorId, status: 'scheduled' }),
+            Appointment.countDocuments({ doctor: doctorId, status: { $in: queue.OPEN } }),
             Appointment.countDocuments({ doctor: doctorId, status: 'completed' }),
             Appointment.find({ doctor: doctorId }).select('_id').lean(),
             // Unique patients

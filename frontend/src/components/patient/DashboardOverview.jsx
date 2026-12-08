@@ -151,7 +151,12 @@ const DashboardOverview = () => {
     const { appointments, prescriptions, reports, bills } = data;
 
     // Stats calculation
-    const upcomingAppts = appointments.filter(a => a.status === 'scheduled' || a.status === 'approved').length;
+    // Open visits from today onwards, soonest first
+    const startOfToday = new Date().setHours(0, 0, 0, 0);
+    const upcoming = appointments
+        .filter(a => ['pending', 'scheduled'].includes(a.status) && new Date(a.appointmentDate) >= startOfToday)
+        .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
+    const upcomingAppts = upcoming.length;
     const pendingBills = bills.filter(b => b.status === 'pending');
     const totalPending = pendingBills.reduce((sum, b) => sum + (b.totalAmount || b.amount || 0), 0);
 
@@ -349,8 +354,7 @@ const DashboardOverview = () => {
 
                         {upcomingAppts > 0 ? (
                             <div className="mt-6 relative z-10">
-                                {appointments
-                                    .filter(a => a.status === 'scheduled' || a.status === 'approved')
+                                {upcoming
                                     .slice(0, 1)
                                     .map(appt => (
                                         <div key={appt._id} className="space-y-4">

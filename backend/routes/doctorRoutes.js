@@ -3,7 +3,8 @@ const {
     getDoctorStats,
     getDoctorAppointments,
     getDoctorPatients,
-    updateAppointmentStatus
+    updateAppointmentStatus,
+    bookForPatient
 } = require('../controllers/doctorController');
 
 const router = express.Router();
@@ -15,6 +16,7 @@ router.use(authorize('doctor'));
 
 router.get('/stats', getDoctorStats);
 router.get('/appointments', getDoctorAppointments);
+router.post('/appointments', bookForPatient);
 router.get('/patients', getDoctorPatients);
 router.put('/appointments/:id', updateAppointmentStatus);
 

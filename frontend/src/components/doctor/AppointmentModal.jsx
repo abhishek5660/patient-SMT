@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { X, Calendar, Clock, User, FileText, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
+import { tokenLabel } from '../ui/queue';
 
 const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
     const [patients, setPatients] = useState([]);
@@ -47,7 +48,7 @@ const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
             const token = localStorage.getItem('token');
             const appointmentDate = new Date(`${formData.appointmentDate}T${formData.appointmentTime}`);
 
-            await axios.post(`${API_BASE_URL}/api/appointments`, {
+            const res = await axios.post(`${API_BASE_URL}/api/doctor/appointments`, {
                 patientId: formData.patientId,
                 appointmentDate,
                 reason: formData.reason
@@ -55,7 +56,8 @@ const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
-            toast.success("Appointment scheduled successfully");
+            toast.success(`Appointment scheduled. Token ${tokenLabel(res.data.data.token.number)}`);
+            setFormData({ patientId: '', appointmentDate: '', appointmentTime: '', reason: '' });
             onSuccess();
             onClose();
         } catch (error) {
@@ -120,7 +122,7 @@ const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
                                     >
                                         <option value="">Select a patient</option>
                                         {filteredPatients.map(p => (
-                                            <option key={p._id} value={p._id}>{p.name} ({p.age} yrs)</option>
+                                            <option key={p._id} value={p._id}>{p.name}{p.age ? ` (${p.age} yrs)` : ''}</option>
                                         ))}
                                     </select>
                                 </div>

@@ -96,7 +96,7 @@ const DoctorAppointments = () => {
         const today = new Date().toDateString();
         return {
             today: appointments.filter(a => new Date(a.appointmentDate).toDateString() === today).length,
-            pending: appointments.filter(a => a.status === 'scheduled').length,
+            pending: appointments.filter(a => ['pending', 'scheduled'].includes(a.status)).length,
             completed: appointments.filter(a => a.status === 'completed').length,
         };
     }, [appointments]);
