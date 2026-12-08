@@ -221,7 +221,7 @@ const DoctorAppointments = () => {
                                 key={appt._id}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: idx * 0.05 }}
+                                transition={{ duration: 0.25, delay: Math.min(idx, 5) * 0.03 }}
                                 className="group relative bg-white/60 backdrop-blur-xl border border-white/40 p-4 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-500 flex flex-col md:flex-row items-center gap-6"
                             >
                                 {/* Patient Info Group */}

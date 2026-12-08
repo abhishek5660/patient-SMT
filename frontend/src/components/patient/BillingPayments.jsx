@@ -278,7 +278,7 @@ const BillingPayments = () => {
                         key={i}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: stat.delay }}
+                        transition={{ duration: 0.25, delay: stat.delay / 4 }}
                         className="glass-card p-8 relative overflow-hidden group"
                     >
                         <div className={`absolute -right-4 -top-4 w-24 h-24 ${stat.color.replace('text', 'bg')} opacity-[0.03] rounded-full group-hover:scale-150 transition-transform duration-700`}></div>
@@ -340,7 +340,7 @@ const BillingPayments = () => {
                                 layout
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.05 }}
+                                transition={{ duration: 0.25, delay: Math.min(index, 5) * 0.03 }}
                                 className={`glass-card overflow-hidden transition-all duration-300 ${expandedInvoice === inv._id ? 'ring-2 ring-primary/20 shadow-2xl' : 'hover:shadow-lg'}`}
                             >
                                 <div

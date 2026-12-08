@@ -93,11 +93,11 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                 can cover the whole screen, not just the bar. */}
             <header className={`sticky top-0 border-b border-gray-100 shadow-sm w-full ${showNotifications || isProfileMenuOpen ? 'z-[60]' : 'z-50'}`}>
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-white/80 backdrop-blur-xl" />
-                <div className="w-full px-4 sm:px-6 lg:px-8">
+                <div className="w-full px-3 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center h-20">
 
                         {/* Left: Mobile Menu & Logo */}
-                        <div className="flex items-center gap-3 lg:gap-4">
+                        <div className="flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-4">
                             <button
                                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                                 aria-label="Menu"
@@ -106,15 +106,15 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                 {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
                             </button>
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                                 <div className={`p-2 rounded-xl shadow-lg ${theme.logo}`}>
                                     <BrandIcon className="text-white w-5 h-5 sm:w-6 sm:h-6" />
                                 </div>
-                                <div className="flex flex-col">
-                                    <span className={`text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${theme.title}`}>
+                                <div className="flex flex-col whitespace-nowrap">
+                                    <span className={`text-sm min-[400px]:text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${theme.title}`}>
                                         {brand.title}
                                     </span>
-                                    <span className={`text-[10px] sm:text-xs font-semibold tracking-wider ${theme.subtitle}`}>{brand.subtitle}</span>
+                                    <span className={`text-[9px] min-[400px]:text-[10px] sm:text-xs font-semibold sm:tracking-wider ${theme.subtitle}`}>{brand.subtitle}</span>
                                 </div>
                             </div>
                         </div>

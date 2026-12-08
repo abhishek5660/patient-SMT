@@ -163,7 +163,7 @@ const ProfileSettings = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
+                    transition={{ duration: 0.25, delay: 0.02 }}
                     className="glass-card p-6 sm:p-10 flex flex-col items-center md:flex-row gap-6 sm:gap-10 relative overflow-hidden"
                 >
                     <div className="absolute top-0 right-0 p-16 bg-primary/5 rounded-bl-full pointer-events-none"></div>
@@ -210,7 +210,7 @@ const ProfileSettings = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
+                        transition={{ duration: 0.25, delay: 0.04 }}
                         className="lg:col-span-2 space-y-8"
                     >
                         <div className="glass-card p-6 sm:p-8">
@@ -358,7 +358,7 @@ const ProfileSettings = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
+                        transition={{ duration: 0.25, delay: 0.06 }}
                         className="space-y-8"
                     >
                         {/* Emergency Contact */}
@@ -455,7 +455,7 @@ const ProfileSettings = () => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.4 }}
+                    transition={{ duration: 0.25, delay: 0.08 }}
                     className="flex justify-end pt-4"
                 >
                     <button

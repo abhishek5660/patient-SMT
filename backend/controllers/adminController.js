@@ -11,21 +11,22 @@ const Invoice = require('../models/Invoice');
 // @access  Private/Admin
 exports.getAdminStats = async (req, res) => {
     try {
-        const totalPatients = await User.countDocuments({ role: 'patient' });
-        const totalDoctors = await User.countDocuments({ role: 'doctor' });
-        const totalAppointments = await Appointment.countDocuments();
-        const pendingPayments = await Payment.countDocuments({ status: 'pending' });
+        const [totalPatients, totalDoctors, totalAppointments, pendingPayments, payments, recentActivity] = await Promise.all([
+            User.countDocuments({ role: 'patient' }),
+            User.countDocuments({ role: 'doctor' }),
+            Appointment.countDocuments(),
+            Payment.countDocuments({ status: 'pending' }),
+            Payment.find({ status: 'completed' }).select('amount').lean(),
+            // Recent Activity (Example: Last 5 appointments)
+            Appointment.find()
+                .sort({ createdAt: -1 })
+                .limit(5)
+                .populate('patient', 'name')
+                .populate('doctor', 'name')
+        ]);
 
         // Calculate Revenue
-        const payments = await Payment.find({ status: 'completed' });
         const totalRevenue = payments.reduce((acc, curr) => acc + curr.amount, 0);
-
-        // Recent Activity (Example: Last 5 appointments)
-        const recentActivity = await Appointment.find()
-            .sort({ createdAt: -1 })
-            .limit(5)
-            .populate('patient', 'name')
-            .populate('doctor', 'name');
 
         res.status(200).json({
             success: true,

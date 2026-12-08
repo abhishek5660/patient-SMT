@@ -30,7 +30,7 @@ const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onCl
     <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: delay / 1000 }}
+        transition={{ duration: 0.25, delay: delay / 4000 }}
         onClick={onClick}
         className="glass-card p-4 sm:p-6 relative overflow-hidden group hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 cursor-pointer"
     >
@@ -248,7 +248,7 @@ const DashboardOverview = () => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 }}
+                    transition={{ duration: 0.25, delay: 0.08 }}
                     className="glass-card p-4 sm:p-6 lg:p-8"
                 >
                     <div className="flex flex-col md:flex-row gap-8">
@@ -298,7 +298,7 @@ const DashboardOverview = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
+                    transition={{ duration: 0.25, delay: 0.12 }}
                     className="glass-card p-4 sm:p-6 lg:p-8"
                 >
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -338,7 +338,7 @@ const DashboardOverview = () => {
                     <motion.div
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.6 }}
+                        transition={{ duration: 0.25, delay: 0.12 }}
                         className="glass-card p-4 sm:p-6 bg-gradient-to-br from-primary-dark via-primary to-blue-600 border-none relative overflow-hidden group"
                     >
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-x-4 -translate-y-8 blur-3xl group-hover:scale-150 transition-transform duration-1000"></div>
@@ -403,7 +403,7 @@ const DashboardOverview = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.7 }}
+                        transition={{ duration: 0.25, delay: 0.16 }}
                         className="glass-card p-4 sm:p-6 flex-grow"
                     >
                         <h4 className="text-xs font-semibold text-slate-400 mb-6 flex items-center justify-between">

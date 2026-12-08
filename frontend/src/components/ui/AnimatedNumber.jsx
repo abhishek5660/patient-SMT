@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const DURATION = 900;
+const DURATION = 500;
 
 /**
  * Counts up to the number inside `value` (e.g. 1248, "$48,250", "$860").

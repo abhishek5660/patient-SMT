@@ -195,7 +195,7 @@ const MyAppointments = () => {
                                 layout
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
+                                transition={{ duration: 0.25, delay: Math.min(index, 5) * 0.03 }}
                                 key={appt._id}
                                 className="glass-card p-6 group hover:shadow-2xl transition-all duration-500 hover:-translate-y-1"
                             >

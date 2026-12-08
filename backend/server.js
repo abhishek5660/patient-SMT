@@ -18,7 +18,8 @@ app.set('trust proxy', 1);
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+// The browser remembers the CORS permission, so it does not ask again before every request
+app.use(cors({ maxAge: 7200 }));
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // Routes

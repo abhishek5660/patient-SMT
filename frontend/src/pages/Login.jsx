@@ -2,15 +2,19 @@ import { useState, useContext } from 'react';
 import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
+import SlowHint from '../components/ui/SlowHint';
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [busy, setBusy] = useState(false);
     const { login } = useContext(AuthContext);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        login(email, password);
+        setBusy(true);
+        await login(email, password);
+        setBusy(false);
     };
 
     return (
@@ -54,10 +58,12 @@ const Login = () => {
 
                     <button
                         type="submit"
-                        className="glass-button w-full py-3 shadow-lg shadow-primary/30"
+                        disabled={busy}
+                        className="glass-button w-full py-3 shadow-lg shadow-primary/30 disabled:opacity-70"
                     >
-                        Sign In
+                        {busy ? 'Signing in…' : 'Sign In'}
                     </button>
+                    {busy && <SlowHint />}
                 </form>
 
                 <p className="text-sm text-center text-gray-600 mt-8">

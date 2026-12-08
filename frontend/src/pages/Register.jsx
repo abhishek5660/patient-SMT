@@ -2,6 +2,7 @@ import { useState, useContext } from 'react';
 import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
+import SlowHint from '../components/ui/SlowHint';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -12,6 +13,7 @@ const Register = () => {
         gender: 'Male',
         phone: ''
     });
+    const [busy, setBusy] = useState(false);
     const { register } = useContext(AuthContext);
     const { name, email, password, role, gender, phone } = formData;
 
@@ -19,9 +21,11 @@ const Register = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        register(formData);
+        setBusy(true);
+        await register(formData);
+        setBusy(false);
     };
 
     return (
@@ -120,10 +124,12 @@ const Register = () => {
 
                     <button
                         type="submit"
-                        className="glass-button w-full py-3 mt-6 shadow-lg shadow-primary/30"
+                        disabled={busy}
+                        className="glass-button w-full py-3 mt-6 shadow-lg shadow-primary/30 disabled:opacity-70"
                     >
-                        Register
+                        {busy ? 'Creating account…' : 'Register'}
                     </button>
+                    {busy && <SlowHint />}
                 </form>
 
                 <p className="text-sm text-center text-gray-600 mt-6">

@@ -43,7 +43,7 @@ const CustomCursor = () => {
         const place = (el, p) => { el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`; };
 
         const follow = () => {
-            const ease = calm ? 1 : 0.2;
+            const ease = calm ? 1 : 0.5;
             trail.x += (target.x - trail.x) * ease;
             trail.y += (target.y - trail.y) * ease;
             place(ring.current, trail);

@@ -10,25 +10,22 @@ exports.getDoctorStats = async (req, res) => {
     try {
         const doctorId = req.user.id;
 
-        const totalAppointments = await Appointment.countDocuments({ doctor: doctorId });
-        const pendingAppointments = await Appointment.countDocuments({ doctor: doctorId, status: 'scheduled' });
-        const completedAppointments = await Appointment.countDocuments({ doctor: doctorId, status: 'completed' });
+        const [totalAppointments, pendingAppointments, completedAppointments, appointments, uniquePatients] = await Promise.all([
+            Appointment.countDocuments({ doctor: doctorId }),
+            Appointment.countDocuments({ doctor: doctorId, status: 'scheduled' }),
+            Appointment.countDocuments({ doctor: doctorId, status: 'completed' }),
+            Appointment.find({ doctor: doctorId }).select('_id').lean(),
+            // Unique patients
+            Appointment.distinct('patient', { doctor: doctorId })
+        ]);
 
-        // Calculate Total Earnings from Payments linked to this doctor's appointments
-        // Note: In a real app, we might need more complex aggregation if payments aren't directly linked to doctor ID but via appointment
-        // Assuming we can find payments for appointments booked with this doctor
-        const appointments = await Appointment.find({ doctor: doctorId }).select('_id');
-        const appointmentIds = appointments.map(a => a._id);
-
+        // Total earnings: completed payments for this doctor's appointments
         const payments = await Payment.find({
-            appointment: { $in: appointmentIds },
+            appointment: { $in: appointments.map(a => a._id) },
             status: 'completed'
-        });
+        }).select('amount').lean();
 
         const totalEarnings = payments.reduce((acc, curr) => acc + curr.amount, 0);
-
-        // Get unique patients count
-        const uniquePatients = await Appointment.distinct('patient', { doctor: doctorId });
 
         res.status(200).json({
             success: true,
