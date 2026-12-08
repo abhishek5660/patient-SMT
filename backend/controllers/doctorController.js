@@ -2,6 +2,7 @@ const Appointment = require('../models/Appointment');
 const User = require('../models/User');
 const Prescription = require('../models/Prescription');
 const Payment = require('../models/Payment');
+const queue = require('../utils/queue');
 
 // @desc    Get Doctor Dashboard Stats
 // @route   GET /api/doctor/stats
@@ -123,8 +124,11 @@ exports.updateAppointmentStatus = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Not authorized' });
         }
 
+        const before = appointment.toObject();
         appointment.status = status;
         await appointment.save();
+        await queue.afterEdit(before, appointment._id);
+        await queue.record(req.user, `status ${status}`, appointment);
 
         res.status(200).json({
             success: true,

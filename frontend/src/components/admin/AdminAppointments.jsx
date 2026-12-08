@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
+import { useLive } from '../../live';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -98,6 +99,7 @@ const AdminAppointments = () => {
     useEffect(() => {
         fetchAppointments();
     }, []);
+    useLive('queue', fetchAppointments);
 
     const filteredAppointments = appointments.filter(appt => {
         const matchesSearch =
@@ -156,6 +158,7 @@ const AdminAppointments = () => {
                             <option value="scheduled">Scheduled</option>
                             <option value="completed">Completed</option>
                             <option value="cancelled">Cancelled</option>
+                            <option value="no-show">No-show</option>
                         </select>
                     </div>
                 </motion.div>

@@ -7,6 +7,10 @@ import {
     Plus, X, ChevronRight, AlertCircle, CheckCircle2,
     CalendarDays, Stethoscope, MessageSquare
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useLive } from '../../live';
+import Modal from '../ui/Modal';
+import { TokenTicket, tokenLabel } from '../ui/queue';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,6 +28,8 @@ const MyAppointments = () => {
     const [reason, setReason] = useState('');
     const [editMode, setEditMode] = useState(false);
     const [editId, setEditId] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [ticket, setTicket] = useState(null);
 
     const fetchData = async () => {
         try {
@@ -48,9 +54,12 @@ const MyAppointments = () => {
     useEffect(() => {
         fetchData();
     }, []);
+    useLive('queue', fetchData);
 
     const handleBookAppointment = async (e) => {
         e.preventDefault();
+        if (saving) return;
+        setSaving(true);
         try {
             const token = localStorage.getItem('token');
             const config = { headers: { Authorization: `Bearer ${token}` } };
@@ -62,12 +71,13 @@ const MyAppointments = () => {
                 }, config);
                 toast.success("Appointment Rescheduled Successfully!");
             } else {
-                await axios.post(`${API_BASE_URL}/api/appointments`, {
+                const res = await axios.post(`${API_BASE_URL}/api/appointments`, {
                     doctorId: selectedDoctor,
                     appointmentDate,
                     reason
                 }, config);
                 toast.success("Appointment Booked Successfully!");
+                setTicket(res.data.ticket || null);
             }
 
             setShowModal(false);
@@ -78,6 +88,8 @@ const MyAppointments = () => {
             setReason('');
         } catch (error) {
             toast.error(error.response?.data?.message || "Operation failed");
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -113,6 +125,7 @@ const MyAppointments = () => {
         switch (status) {
             case 'approved': return 'bg-emerald-100 text-emerald-700 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)]';
             case 'cancelled': return 'bg-rose-100 text-rose-700';
+            case 'no-show': return 'bg-rose-100 text-rose-700';
             case 'completed': return 'bg-blue-100 text-blue-700';
             default: return 'bg-amber-100 text-amber-700';
         }
@@ -233,6 +246,13 @@ const MyAppointments = () => {
                                         </div>
                                     </div>
 
+                                    {appt.token?.number && (
+                                        <Link to="/patient-dashboard/token" className="flex items-center justify-between border border-slate-200 px-4 py-2.5 transition-colors hover:border-blue-500">
+                                            <span className="text-xs font-bold text-slate-500">Token number</span>
+                                            <span className="text-2xl font-semibold tabular-nums text-slate-900">{tokenLabel(appt.token.number)}</span>
+                                        </Link>
+                                    )}
+
                                     {appt.reason && (
                                         <div className="flex gap-3 text-sm text-slate-600 px-1">
                                             <MessageSquare size={16} className="text-slate-300 mt-1 flex-shrink-0" />
@@ -242,7 +262,7 @@ const MyAppointments = () => {
                                 </div>
 
                                 <div className="flex gap-3">
-                                    {appt.status !== 'cancelled' && appt.status !== 'completed' ? (
+                                    {!['cancelled', 'completed', 'no-show'].includes(appt.status) ? (
                                         <>
                                             <button
                                                 onClick={() => handleCancel(appt._id)}
@@ -259,7 +279,7 @@ const MyAppointments = () => {
                                         </>
                                     ) : (
                                         <button className="w-full py-3 rounded-xl bg-slate-50 text-slate-300 text-sm font-semibold cursor-not-allowed">
-                                            {appt.status === 'completed' ? 'Visit Completed' : 'Appointment Cancelled'}
+                                            {appt.status === 'completed' ? 'Visit Completed' : appt.status === 'no-show' ? 'Marked Absent' : 'Appointment Cancelled'}
                                         </button>
                                     )}
                                 </div>
@@ -268,6 +288,18 @@ const MyAppointments = () => {
                     )}
                 </AnimatePresence>
             </div>
+
+            <Modal isOpen={Boolean(ticket)} onClose={() => setTicket(null)} title="Appointment confirmed" subtitle="We will notify you about 15 minutes before your turn." width="max-w-md">
+                {ticket && (
+                    <div className="space-y-4">
+                        <TokenTicket {...ticket} />
+                        <div className="flex gap-3">
+                            <button type="button" onClick={() => setTicket(null)} className="btn-outline flex-1">Done</button>
+                            <Link to="/patient-dashboard/token" className="btn-primary flex-1 text-center">View live status</Link>
+                        </div>
+                    </div>
+                )}
+            </Modal>
 
             {/* Booking Modal Upgrade */}
             <AnimatePresence>
@@ -395,9 +427,10 @@ const MyAppointments = () => {
                                     </button>
                                     <button
                                         type="submit"
-                                        className="flex-[2] py-4 bg-primary text-white rounded-[20px] font-semibold shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                                        disabled={saving}
+                                        className="disabled:opacity-60 flex-[2] py-4 bg-primary text-white rounded-[20px] font-semibold shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
                                     >
-                                        {editMode ? 'Update Schedule' : 'Confirm Booking'}
+                                        {saving ? 'Please wait...' : editMode ? 'Update Schedule' : 'Confirm Booking'}
                                     </button>
                                 </div>
                             </form>

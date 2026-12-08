@@ -23,6 +23,7 @@ const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'));
 
 const {
     DashboardOverview,
+    MyToken,
     MyAppointments,
     MyPrescriptions,
     MedicalReports,
@@ -32,6 +33,7 @@ const {
 
 const {
     DoctorOverview,
+    DoctorQueue,
     DoctorAppointments,
     MyPatients,
     PrescriptionManagement,
@@ -45,6 +47,7 @@ const {
     ManageDoctors,
     ManagePatients,
     AdminAppointments,
+    TokenManagement,
     FinancialManagement,
     AdminProfile,
 } = adminPages;
@@ -65,6 +68,7 @@ function App() {
             {/* Patient Routes */}
             <Route path="/patient-dashboard" element={<RequireRole role="patient"><PatientDashboard /></RequireRole>}>
               <Route index element={<DashboardOverview />} />
+              <Route path="token" element={<MyToken />} />
               <Route path="appointments" element={<MyAppointments />} />
               <Route path="prescriptions" element={<MyPrescriptions />} />
               <Route path="reports" element={<MedicalReports />} />
@@ -75,6 +79,7 @@ function App() {
             {/* Doctor Routes */}
             <Route path="/doctor-dashboard" element={<RequireRole role="doctor"><DoctorDashboard /></RequireRole>}>
               <Route index element={<DoctorOverview />} />
+              <Route path="queue" element={<DoctorQueue />} />
               <Route path="appointments" element={<DoctorAppointments />} />
               <Route path="patients" element={<MyPatients />} />
               <Route path="prescriptions" element={<PrescriptionManagement />} />
@@ -89,6 +94,7 @@ function App() {
               <Route path="doctors" element={<ManageDoctors />} />
               <Route path="patients" element={<ManagePatients />} />
               <Route path="appointments" element={<AdminAppointments />} />
+              <Route path="queue" element={<TokenManagement />} />
               <Route path="financials" element={<FinancialManagement />} />
               <Route path="settings" element={<AdminProfile />} />
             </Route>

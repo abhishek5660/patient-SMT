@@ -1,6 +1,8 @@
 const Appointment = require('../models/Appointment');
 const User = require('../models/User');
 const { createNotification } = require('./notificationController');
+const queue = require('../utils/queue');
+const { dayOf, today } = require('../utils/clinicTime');
 
 // @desc    Book an appointment
 // @route   POST /api/appointments
@@ -14,11 +16,21 @@ exports.bookAppointment = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Doctor not found' });
         }
 
+        const when = new Date(appointmentDate);
+        if (!appointmentDate || Number.isNaN(when.getTime()) || dayOf(when) < today()) {
+            return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+        }
+        if (!String(reason || '').trim()) {
+            return res.status(400).json({ success: false, message: 'Tell us the reason for your visit' });
+        }
+
+        // The token follows booking order within this doctor's day
         const appointment = await Appointment.create({
             patient: req.user.id,
             doctor: doctorId,
-            appointmentDate,
-            reason
+            appointmentDate: when,
+            reason,
+            token: await queue.newToken(doctor._id, when)
         });
 
         // Notify Doctor
@@ -30,9 +42,18 @@ exports.bookAppointment = async (req, res) => {
             'info'
         );
 
+        await queue.sendBookingNotice(appointment._id);
+        await queue.queueChanged(doctor._id, appointment.token.day);
+
         res.status(201).json({
             success: true,
-            data: appointment
+            data: appointment,
+            // Everything the patient needs to see straight away
+            ticket: {
+                token: appointment.token.number,
+                appointmentDate: appointment.appointmentDate,
+                doctorName: doctor.name
+            }
         });
     } catch (error) {
         console.error(error);
@@ -115,6 +136,21 @@ exports.updateAppointmentStatus = async (req, res) => {
             }
         }
 
+        // Tokens are written by the queue only, whoever is editing
+        for (const key of Object.keys(req.body)) {
+            if (key === 'token' || key.startsWith('token.') || key.startsWith('$')) delete req.body[key];
+        }
+        if (isUserPatient && ['completed', 'no-show'].includes(appointment.status)) {
+            return res.status(400).json({ success: false, message: 'This visit is already closed' });
+        }
+        if (isUserPatient && req.body.appointmentDate !== undefined) {
+            const when = new Date(req.body.appointmentDate);
+            if (Number.isNaN(when.getTime()) || dayOf(when) < today()) {
+                return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+            }
+        }
+
+        const before = appointment.toObject();
         const oldStatus = appointment.status;
         appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, {
             new: true,
@@ -141,6 +177,10 @@ exports.updateAppointmentStatus = async (req, res) => {
                 );
             }
         }
+
+        await queue.afterEdit(before, appointment._id);
+        const saved = await Appointment.findById(appointment._id);
+        await queue.record(req.user, req.body.status && req.body.status !== oldStatus ? `status ${req.body.status}` : 'edited', saved);
 
         res.status(200).json({
             success: true,
@@ -169,6 +209,8 @@ exports.deleteAppointment = async (req, res) => {
         }
 
         await appointment.deleteOne();
+        await queue.record(req.user, 'deleted', appointment);
+        await queue.queueChanged(appointment.doctor, appointment.token?.day, [appointment.patient]);
 
         res.status(200).json({
             success: true,

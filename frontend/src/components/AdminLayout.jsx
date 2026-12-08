@@ -2,12 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../config';
+import { useLive } from '../live';
 import { Link, useLocation } from 'react-router-dom';
 import SignOutButton from './ui/SignOutButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
-    Settings, Menu, Bell, Shield, ChevronRight, X
+    Settings, Menu, Bell, Shield, ChevronRight, X, Ticket
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GlobalSearch from './admin/GlobalSearch';
@@ -42,6 +43,8 @@ const AdminLayout = ({ children }) => {
             return () => clearInterval(interval);
         }
     }, [user]);
+    // New alerts appear at once; the timer above stays as a backup
+    useLive('notification', () => fetchNotifications());
 
     // Handle real-time toast popups for new notifications
     useEffect(() => {
@@ -98,6 +101,7 @@ const AdminLayout = ({ children }) => {
         { path: '/admin-dashboard/doctors', label: 'Manage Doctors', icon: UserPlus },
         { path: '/admin-dashboard/patients', label: 'Manage Patients', icon: Users },
         { path: '/admin-dashboard/appointments', label: 'Appointments', icon: Calendar },
+        { path: '/admin-dashboard/queue', label: 'Token Queue', icon: Ticket },
         { path: '/admin-dashboard/financials', label: 'Financials', icon: CreditCard },
         { path: '/admin-dashboard/settings', label: 'Settings', icon: Settings },
     ];

@@ -9,6 +9,7 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import API_BASE_URL from '../../config';
+import TodayQueueCard from './TodayQueueCard';
 import AnimatedNumber from '../ui/AnimatedNumber';
 import { ChartTooltip, verticalGradient } from '../ui/Charts';
 import { CHART_COLORS, AXIS_TICK, GRID_STROKE, BAR_CURSOR } from '../ui/chartTheme';
@@ -175,6 +176,8 @@ const AdminOverview = () => {
                     </button>
                 </motion.div>
             </div>
+
+            <TodayQueueCard />
 
             {/* Premium Stat Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

@@ -1,9 +1,10 @@
-import { LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User } from 'lucide-react';
+import { LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
 const navItems = [
     { path: '/patient-dashboard', label: 'Overview', icon: LayoutDashboard },
+    { path: '/patient-dashboard/token', label: 'My Token', icon: Ticket },
     { path: '/patient-dashboard/appointments', label: 'Appointments', icon: Calendar },
     { path: '/patient-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
     { path: '/patient-dashboard/reports', label: 'Reports', icon: FileBarChart },

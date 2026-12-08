@@ -12,6 +12,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import { motion, AnimatePresence } from 'framer-motion';
 import AppointmentModal from './AppointmentModal';
 import API_BASE_URL from '../../config';
+import { useLive } from '../../live';
 
 const SummaryCard = ({ title, value, icon: Icon, color, trend }) => (
     <motion.div
@@ -45,8 +46,8 @@ const DoctorAppointments = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const fetchAppointments = async () => {
-        setLoading(true);
+    const fetchAppointments = async (quiet) => {
+        if (!quiet) setLoading(true);
         try {
             const token = localStorage.getItem('token');
             const config = {
@@ -69,6 +70,7 @@ const DoctorAppointments = () => {
     useEffect(() => {
         fetchAppointments();
     }, [filterStatus, filterDate]);
+    useLive('queue', () => fetchAppointments(true));
 
     const handleStatusUpdate = async (id, newStatus) => {
         try {

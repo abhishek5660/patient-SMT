@@ -1,9 +1,10 @@
-import { LayoutDashboard, Calendar, Users, FileText, Activity, DollarSign, User, Stethoscope } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, FileText, Activity, DollarSign, User, Stethoscope, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
 const navItems = [
     { path: '/doctor-dashboard', label: 'Overview', icon: LayoutDashboard },
+    { path: '/doctor-dashboard/queue', label: 'Token Queue', icon: Ticket },
     { path: '/doctor-dashboard/appointments', label: 'Appointments', icon: Calendar },
     { path: '/doctor-dashboard/patients', label: 'My Patients', icon: Users },
     { path: '/doctor-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },

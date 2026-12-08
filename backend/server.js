@@ -36,6 +36,7 @@ app.use('/api/prescriptions', require('./routes/prescriptionRoutes'));
 app.use('/api/doctor', require('./routes/doctorRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/queue', require('./routes/queueRoutes'));
 
 // Serve uploaded files: from the database, or from the folder for older ones
 const path = require('path');
@@ -46,6 +47,9 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/', (req, res) => {
     res.send('API is running...');
 });
+
+// Token alerts and tokens for older bookings
+require('./utils/queue').startQueueWatcher();
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

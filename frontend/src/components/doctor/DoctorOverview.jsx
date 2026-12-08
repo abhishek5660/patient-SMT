@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import API_BASE_URL from '../../config';
+import { useLive } from '../../live';
 import { Users, Calendar, Activity, DollarSign, Clock, CheckCircle, Check, X, User } from 'lucide-react';
 import { toast } from 'react-toastify';
 import {
@@ -88,6 +89,7 @@ const DoctorOverview = () => {
     useEffect(() => {
         fetchData();
     }, []);
+    useLive('queue', () => fetchData());
 
     const handleStatusUpdate = async (id, newStatus) => {
         try {

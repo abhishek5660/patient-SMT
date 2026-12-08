@@ -2,6 +2,7 @@ import { lazyPage } from '../lazyPage';
 
 export const patientPages = {
     DashboardOverview: lazyPage(() => import('../components/patient/DashboardOverview')),
+    MyToken: lazyPage(() => import('../components/patient/MyToken')),
     MyAppointments: lazyPage(() => import('../components/patient/MyAppointments')),
     MyPrescriptions: lazyPage(() => import('../components/patient/MyPrescriptions')),
     MedicalReports: lazyPage(() => import('../components/patient/MedicalReports')),

@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../config';
+import { useLive } from '../live';
 import { Activity, User, LogOut, Menu, Bell, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SignOutButton from './ui/SignOutButton';
@@ -40,6 +41,8 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
             return () => clearInterval(interval);
         }
     }, [user]);
+    // New alerts appear at once; the timer above stays as a backup
+    useLive('notification', () => fetchNotifications());
 
     // Handle real-time toast popups for new notifications
     useEffect(() => {
