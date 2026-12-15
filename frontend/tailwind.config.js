@@ -27,6 +27,8 @@ const flat = '0 0 #0000';
 const outline = '0 0 0 1px #BCC3C1';
 
 export default {
+  // hover: styles apply only on devices that can hover, so phones never get stuck highlights
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",

@@ -5,6 +5,7 @@ import API_BASE_URL from '../config';
 import { useLive } from '../live';
 import { Link, useLocation } from 'react-router-dom';
 import SignOutButton from './ui/SignOutButton';
+import BottomNav from './ui/BottomNav';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
@@ -97,11 +98,11 @@ const AdminLayout = ({ children }) => {
     }, []);
 
     const navItems = [
-        { path: '/admin-dashboard', label: 'Overview', icon: LayoutDashboard },
+        { path: '/admin-dashboard', label: 'Overview', icon: LayoutDashboard, dock: true },
         { path: '/admin-dashboard/doctors', label: 'Manage Doctors', icon: UserPlus },
-        { path: '/admin-dashboard/patients', label: 'Manage Patients', icon: Users },
-        { path: '/admin-dashboard/appointments', label: 'Appointments', icon: Calendar },
-        { path: '/admin-dashboard/queue', label: 'Token Queue', icon: Ticket },
+        { path: '/admin-dashboard/patients', label: 'Manage Patients', short: 'Patients', icon: Users, dock: true },
+        { path: '/admin-dashboard/appointments', label: 'Appointments', short: 'Visits', icon: Calendar, dock: true },
+        { path: '/admin-dashboard/queue', label: 'Token Queue', short: 'Tokens', icon: Ticket, dock: true },
         { path: '/admin-dashboard/financials', label: 'Financials', icon: CreditCard },
         { path: '/admin-dashboard/settings', label: 'Settings', icon: Settings },
     ];
@@ -371,7 +372,7 @@ const AdminLayout = ({ children }) => {
                 </header>
 
                 {/* Main Scrollable Area */}
-                <main className="flex-1 px-4 lg:px-8 pb-8 lg:overflow-y-auto no-scrollbar relative z-10 w-full">
+                <main className="flex-1 px-4 lg:px-8 pb-8 lg:overflow-y-auto no-scrollbar relative z-10 w-full has-dock">
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={location.pathname}
@@ -386,6 +387,8 @@ const AdminLayout = ({ children }) => {
                     </AnimatePresence>
                 </main>
             </div>
+
+            <BottomNav items={navItems} onMore={() => setIsMobileOpen(true)} />
         </div>
     );
 };

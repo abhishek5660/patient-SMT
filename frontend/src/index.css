@@ -89,36 +89,14 @@
     @apply relative bg-white;
     border: 1px solid var(--hairline);
     transition:
-      translate 0.35s var(--ease-out),
-      border-color 0.35s ease,
-      background-color 0.35s ease;
+      translate 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      border-color 0.25s ease;
   }
 
-  /* Tangerine rule that sweeps in along the top edge on hover */
-  .glass-card::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    right: -1px;
-    height: 4px;
-    background: var(--tangerine);
-    opacity: 0;
-    transform: scaleX(0.2);
-    transform-origin: left;
-    transition: opacity 0.35s ease, transform 0.45s var(--ease-out);
-    pointer-events: none;
-  }
-
-  .glass-card:hover {
-    /* "translate" composes with framer-motion's inline transforms */
-    translate: 0 -4px;
-    border-color: var(--concrete);
-  }
-
-  .glass-card:hover::before {
-    opacity: 1;
-    transform: scaleX(1);
+  /* Tappable cards sink slightly under a finger */
+  .glass-card.cursor-pointer:active {
+    scale: 0.985;
   }
 
   /* Dialogs and dropdowns stay put */
@@ -126,6 +104,7 @@
   .glass-card.fixed:hover,
   .glass-card.shadow-2xl:hover {
     translate: none;
+    box-shadow: none;
   }
 
   .glass-panel {
@@ -133,32 +112,45 @@
     border: 1px solid var(--hairline);
   }
 
-  /* Buttons */
+  /* Buttons: solid blocks with a hard shadow that they press into */
   .glass-button,
   .btn-primary {
-    @apply relative px-5 py-2.5 font-semibold;
+    @apply relative px-5 py-2.5 font-bold;
     background-color: var(--tangerine);
     color: var(--charleston);
-    transition: background-color 0.15s ease, translate 0.25s var(--ease-out), scale 0.15s ease;
-  }
-
-  .glass-button:hover,
-  .btn-primary:hover {
-    background-color: var(--tangerine-hover);
-    translate: 0 -2px;
+    border: 2px solid var(--charleston);
+    box-shadow: 3px 3px 0 var(--charleston);
+    transition: translate 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background-color 0.15s ease;
   }
 
   .btn-outline {
-    @apply px-5 py-2.5 font-semibold bg-transparent;
+    @apply px-5 py-2.5 font-bold;
+    background-color: #fff;
     border: 2px solid var(--charleston);
     color: var(--charleston);
-    transition: all 0.2s var(--ease-out);
+    box-shadow: 3px 3px 0 var(--tangerine);
+    transition: translate 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background-color 0.15s ease;
   }
 
-  .btn-outline:hover {
-    background-color: var(--charleston);
-    color: var(--sugar);
-    translate: 0 -2px;
+  /* Small buttons inside tables and toolbars get a smaller shadow */
+  :is(.glass-button, .btn-primary, .btn-outline)[class*='!py-1'] {
+    box-shadow: 2px 2px 0 var(--charleston);
+  }
+  .btn-outline[class*='!py-1'] {
+    box-shadow: 2px 2px 0 var(--tangerine);
+  }
+
+  /* Pressed: the button drops onto its shadow */
+  :is(.glass-button, .btn-primary, .btn-outline):not(:disabled):active {
+    translate: 3px 3px;
+    box-shadow: 0 0 0 transparent;
+    scale: 1;
+  }
+
+  :is(.glass-button, .btn-primary, .btn-outline):disabled {
+    box-shadow: none;
+    translate: 2px 2px;
+    opacity: 0.55;
   }
 
   /* Inputs */
@@ -173,7 +165,7 @@
 
   .input-field:focus {
     border-color: var(--charleston);
-    box-shadow: inset 0 -2px 0 var(--tangerine);
+    box-shadow: 3px 3px 0 var(--tangerine);
   }
 
   /* Status Badges */
@@ -200,15 +192,10 @@
     transition: translate 0.35s var(--ease-out), border-color 0.35s ease;
   }
 
-  main .bg-white.rounded-2xl.border:hover,
-  main .bg-white.rounded-3xl.border:hover {
-    translate: 0 -3px;
-    border-color: var(--concrete);
-  }
-
   main .fixed .bg-white.border:hover,
   main .fixed.bg-white.border:hover {
     translate: none;
+    box-shadow: none;
   }
 
   /* Blurring every card and row is costly to paint; the soft backdrop does not need it */
@@ -224,13 +211,9 @@
   }
 
   main tbody tr {
-    transition: background-color 0.2s ease, box-shadow 0.25s ease;
+    transition: background-color 0.15s ease, box-shadow 0.2s ease;
   }
 
-  main tbody tr:hover {
-    background-color: rgba(245, 143, 5, 0.08);
-    box-shadow: inset 4px 0 0 var(--tangerine);
-  }
 
   /* Active item in the top navigation */
   .nav-pill-active {
@@ -291,7 +274,204 @@ main .fixed.inset-0 {
 
 /* Press feedback everywhere */
 button:not(:disabled):active {
-  scale: 0.97;
+  scale: 0.96;
+}
+
+/* ---------- Hover effects: only for devices that really hover ---------- */
+@media (hover: hover) and (pointer: fine) {
+  :is(.glass-button, .btn-primary):not(:disabled):hover {
+    background-color: #FFA51F;
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--charleston);
+  }
+
+  .btn-outline:not(:disabled):hover {
+    background-color: #FFF5E6;
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--tangerine);
+  }
+
+  :is(.glass-button, .btn-primary)[class*='!py-1']:not(:disabled):hover {
+    box-shadow: 3px 3px 0 var(--charleston);
+  }
+  .btn-outline[class*='!py-1']:not(:disabled):hover {
+    box-shadow: 3px 3px 0 var(--tangerine);
+  }
+
+  /* Cards slide up-left and leave a tangerine block behind */
+  .glass-card:hover {
+    translate: -2px -2px;
+    border-color: var(--charleston);
+    box-shadow: 4px 4px 0 var(--tangerine);
+  }
+
+  /* Wide tables and page-sized panels only change their edge */
+  .glass-card:has(table):hover,
+  .glass-card:has(.recharts-wrapper):hover {
+    translate: none;
+    box-shadow: none;
+    border-color: var(--charleston);
+  }
+
+  main .bg-white.rounded-2xl.border:hover,
+  main .bg-white.rounded-3xl.border:hover {
+    translate: -2px -2px;
+    border-color: var(--charleston);
+    box-shadow: 4px 4px 0 var(--tangerine);
+  }
+
+  /* Table rows get an underline in the brand colour */
+  main tbody tr:hover {
+    background-color: rgba(245, 143, 5, 0.07);
+    box-shadow: inset 0 -2px 0 var(--tangerine);
+  }
+
+  /* Menu items gain a tangerine marker */
+  .side-rail nav a:not(.bg-gradient-to-r):hover {
+    box-shadow: inset 4px 0 0 var(--tangerine);
+  }
+
+  .recharts-bar-rectangle path:hover {
+    filter: none;
+    opacity: 0.82;
+  }
+}
+
+/* ---------- Phones and tablets: the "installed app" feel ---------- */
+html {
+  overscroll-behavior-y: contain;
+}
+
+body {
+  touch-action: manipulation;
+}
+
+/* Bottom tab bar */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  background: var(--charleston);
+  border-top: 2px solid var(--tangerine);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.dock-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 2px 7px;
+  color: #C9D1CC;
+  background: transparent;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.dock-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-item::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 22%;
+  right: 22%;
+  height: 4px;
+  background: var(--tangerine);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ease-out);
+}
+
+.dock-item[aria-current='page'],
+.dock-item[data-active] {
+  color: var(--tangerine);
+}
+
+.dock-item[aria-current='page']::before,
+.dock-item[data-active]::before {
+  transform: scaleX(1);
+}
+
+.dock-item:active {
+  background: var(--charleston-raise);
+  scale: 0.94;
+}
+
+@media (min-width: 1024px) {
+  .dock { display: none; }
+}
+
+@media (max-width: 1023px) {
+  /* Room for the tab bar under the last card */
+  .has-dock {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Easier to hit with a finger */
+@media (pointer: coarse) {
+  :is(.glass-button, .btn-primary, .btn-outline) {
+    padding-block: 0.85rem;
+  }
+
+  :is(.glass-button, .btn-primary, .btn-outline)[class*='!py-1'] {
+    padding-block: 0.55rem !important;
+  }
+
+  .input-field {
+    padding-block: 0.8rem;
+  }
+
+  /* 16px stops iPhones zooming in when a field is tapped */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  main h1, main h2.text-3xl {
+    font-size: 1.65rem !important;
+    line-height: 2.05rem !important;
+  }
+
+  /* Cards sit closer together, like app lists */
+  main .grid {
+    gap: 0.875rem;
+  }
+}
+
+/* Date and time pickers fill their column on phones */
+@media (max-width: 639px) {
+  .react-datepicker-wrapper { width: 100%; }
+}
+
+/* Dialogs slide up from the bottom like a sheet on phones */
+.sheet-handle {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .sheet-handle {
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 10px auto 0;
+    background: var(--hairline);
+  }
 }
 
 button:disabled {
@@ -547,6 +727,9 @@ header h1, main h1, main h2.text-3xl, main h2.bg-clip-text {
 
 .side-rail nav a:not(.bg-gradient-to-r):not(:has(> .absolute)):hover,
 .side-rail nav a > div.text-slate-500:hover { background-color: var(--charleston-raise); }
+@media (hover: hover) and (pointer: fine) {
+  .side-rail nav a > div.text-slate-500:hover { box-shadow: inset 4px 0 0 var(--tangerine); }
+}
 .side-rail nav a:not(.bg-gradient-to-r) :is(span, svg),
 .side-rail nav a > div.text-slate-500,
 .side-rail nav a.text-slate-500 { color: #C9D1CC; }

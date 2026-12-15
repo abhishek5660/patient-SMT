@@ -8,6 +8,7 @@ import { useLive } from '../live';
 import { Activity, User, LogOut, Menu, Bell, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SignOutButton from './ui/SignOutButton';
+import BottomNav from './ui/BottomNav';
 import { profileImageUrl } from './ui/profileImage';
 
 // The frame shared by the Doctor and Patient dashboards: top bar, side menu and
@@ -334,12 +335,14 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
 
                 {/* Main Content. No z-index here, so pop-ups opened from a page can
                     cover the top bar and side menu. */}
-                <main className="flex-1 w-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 h-[calc(100dvh-80px)]">
+                <main className="flex-1 w-full overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8 h-[calc(100dvh-80px)] has-dock">
                     <div className="animate-slide-up w-full max-w-6xl mx-auto pb-12">
                         {children}
                     </div>
                 </main>
             </div>
+
+            <BottomNav items={navItems} onMore={() => setIsSidebarOpen(true)} />
         </div>
     );
 };

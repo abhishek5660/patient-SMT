@@ -308,13 +308,13 @@ const MyAppointments = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-md"
+                        className="fixed inset-0 bg-slate-900/60 z-50 flex items-end justify-center sm:items-center sm:p-4 backdrop-blur-md"
                     >
                         <motion.div
-                            initial={{ scale: 0.9, y: 20 }}
+                            initial={{ scale: 0.96, y: 48 }}
                             animate={{ scale: 1, y: 0 }}
-                            exit={{ scale: 0.9, y: 20 }}
-                            className="bg-white rounded-[32px] w-full max-w-xl shadow-2xl relative overflow-hidden"
+                            exit={{ scale: 0.96, y: 48 }}
+                            className="bg-white rounded-[32px] w-full max-w-xl shadow-2xl relative overflow-hidden overflow-y-auto max-h-[94dvh] border-t-4 border-blue-500 sm:border-t-0"
                         >
                             <div className="absolute top-0 right-0 p-12 bg-primary/5 rounded-bl-full pointer-events-none"></div>
 

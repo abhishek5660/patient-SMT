@@ -3,12 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
 const navItems = [
-    { path: '/patient-dashboard', label: 'Overview', icon: LayoutDashboard },
-    { path: '/patient-dashboard/token', label: 'My Token', icon: Ticket },
-    { path: '/patient-dashboard/appointments', label: 'Appointments', icon: Calendar },
+    { path: '/patient-dashboard', label: 'Overview', short: 'Home', icon: LayoutDashboard, dock: true },
+    { path: '/patient-dashboard/token', label: 'My Token', short: 'Token', icon: Ticket, dock: true },
+    { path: '/patient-dashboard/appointments', label: 'Appointments', short: 'Visits', icon: Calendar, dock: true },
     { path: '/patient-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
     { path: '/patient-dashboard/reports', label: 'Reports', icon: FileBarChart },
-    { path: '/patient-dashboard/billing', label: 'Billing', icon: CreditCard },
+    { path: '/patient-dashboard/billing', label: 'Billing', icon: CreditCard, dock: true },
     { path: '/patient-dashboard/profile', label: 'Profile Settings', icon: User },
 ];
 

@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
 const navItems = [
-    { path: '/doctor-dashboard', label: 'Overview', icon: LayoutDashboard },
-    { path: '/doctor-dashboard/queue', label: 'Token Queue', icon: Ticket },
-    { path: '/doctor-dashboard/appointments', label: 'Appointments', icon: Calendar },
-    { path: '/doctor-dashboard/patients', label: 'My Patients', icon: Users },
+    { path: '/doctor-dashboard', label: 'Overview', short: 'Home', icon: LayoutDashboard, dock: true },
+    { path: '/doctor-dashboard/queue', label: 'Token Queue', short: 'Queue', icon: Ticket, dock: true },
+    { path: '/doctor-dashboard/appointments', label: 'Appointments', short: 'Visits', icon: Calendar, dock: true },
+    { path: '/doctor-dashboard/patients', label: 'My Patients', short: 'Patients', icon: Users, dock: true },
     { path: '/doctor-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
     { path: '/doctor-dashboard/reports', label: 'Patient Reports', icon: Activity },
     { path: '/doctor-dashboard/earnings', label: 'Earnings', icon: DollarSign },

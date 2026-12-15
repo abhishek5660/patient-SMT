@@ -15,7 +15,7 @@ const Modal = ({ isOpen, onClose, title, subtitle, icon: Icon, children, width =
     return createPortal(
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -27,12 +27,13 @@ const Modal = ({ isOpen, onClose, title, subtitle, icon: Icon, children, width =
                         role="dialog"
                         aria-modal="true"
                         aria-label={title}
-                        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                        initial={{ opacity: 0, y: 48, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 24, scale: 0.96 }}
+                        exit={{ opacity: 0, y: 48, scale: 0.98 }}
                         transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
-                        className={`relative flex max-h-[88vh] w-full ${width} flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl`}
+                        className={`relative flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-[28px] border-t-4 border-blue-500 bg-white shadow-2xl sm:max-h-[88vh] sm:border-t-0`}
                     >
+                        <div className="sheet-handle" aria-hidden="true" />
                         <div className="flex items-start justify-between gap-4 border-b border-slate-100 p-6">
                             <div className="flex items-center gap-4">
                                 {Icon && (
@@ -49,7 +50,7 @@ const Modal = ({ isOpen, onClose, title, subtitle, icon: Icon, children, width =
                                 <X size={18} />
                             </button>
                         </div>
-                        <div className="custom-scrollbar flex-1 overflow-y-auto p-6">{children}</div>
+                        <div className="custom-scrollbar flex-1 overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
                     </motion.div>
                 </div>
             )}
