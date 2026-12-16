@@ -8,11 +8,11 @@ const dayOf = (date) => new Intl.DateTimeFormat('en-CA', {
 
 const today = () => dayOf(Date.now());
 
-const readableDate = (date) => new Intl.DateTimeFormat('en-IN', {
+const readableDate = (date, locale = 'en-IN') => new Intl.DateTimeFormat(locale, {
     timeZone: zone(), weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
 }).format(new Date(date));
 
-const readableTime = (date) => new Intl.DateTimeFormat('en-IN', {
+const readableTime = (date, locale = 'en-IN') => new Intl.DateTimeFormat(locale, {
     timeZone: zone(), hour: 'numeric', minute: '2-digit', hour12: true
 }).format(new Date(date));
 

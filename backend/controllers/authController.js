@@ -102,6 +102,7 @@ exports.login = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                language: user.language,
                 token: generateToken(user),
             });
         } else {

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { lazyPage } from './lazyPage';
@@ -20,6 +21,7 @@ const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
 const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
 const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'));
+const PublicDoctors = lazyPage(() => import('./pages/PublicDoctors'));
 
 const {
     DashboardOverview,
@@ -56,11 +58,13 @@ function App() {
   return (
     <Router>
       <AuthProvider>
+        <LanguageProvider>
         <Suspense fallback={<SplashLoader />}>
           <Routes>
             <Route path="/" element={<Navigate to="/login" />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/doctors" element={<PublicDoctors />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/accept-invite/:token" element={<AcceptInvite />} />
@@ -102,6 +106,7 @@ function App() {
         </Suspense>
         <ToastContainer />
         <CustomCursor />
+        </LanguageProvider>
       </AuthProvider>
     </Router>
   );

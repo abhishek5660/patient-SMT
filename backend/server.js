@@ -37,6 +37,7 @@ app.use('/api/doctor', require('./routes/doctorRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/queue', require('./routes/queueRoutes'));
+app.use('/api/public', require('./routes/publicRoutes'));
 
 // Serve uploaded files: from the database, or from the folder for older ones
 const path = require('path');

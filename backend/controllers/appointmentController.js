@@ -3,6 +3,9 @@ const User = require('../models/User');
 const { createNotification } = require('./notificationController');
 const queue = require('../utils/queue');
 const { dayOf, today } = require('../utils/clinicTime');
+const { slotsForDay, slotProblem, isDay, addDays } = require('../utils/slots');
+const { compose } = require('../utils/messages');
+const { isValidObjectId } = require('mongoose');
 
 // @desc    Book an appointment
 // @route   POST /api/appointments
@@ -24,14 +27,24 @@ exports.bookAppointment = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Tell us the reason for your visit' });
         }
 
-        // The token follows booking order within this doctor's day
-        const appointment = await Appointment.create({
-            patient: req.user.id,
-            doctor: doctorId,
-            appointmentDate: when,
-            reason,
-            token: await queue.newToken(doctor._id, when)
+        // One patient per time slot. The check and the booking happen together, so two
+        // people choosing the same slot at once cannot both get it.
+        const booked = await queue.withLock(`slot|${doctor._id}|${dayOf(when)}`, async () => {
+            const problem = await slotProblem(doctor, when);
+            if (problem) return { problem };
+            // The token follows booking order within this doctor's day
+            return {
+                appointment: await Appointment.create({
+                    patient: req.user.id,
+                    doctor: doctorId,
+                    appointmentDate: when,
+                    reason,
+                    token: await queue.newToken(doctor._id, when)
+                })
+            };
         });
+        if (booked.problem) return res.status(409).json({ success: false, message: booked.problem });
+        const appointment = booked.appointment;
 
         // Notify Doctor
         const patient = await User.findById(req.user.id);
@@ -53,6 +66,41 @@ exports.bookAppointment = async (req, res) => {
                 token: appointment.token.number,
                 appointmentDate: appointment.appointmentDate,
                 doctorName: doctor.name
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    Free and taken time slots for a doctor on one day
+// @route   GET /api/appointments/slots?doctorId=&date=YYYY-MM-DD[&excludeId=]
+// @access  Private
+exports.getSlots = async (req, res) => {
+    try {
+        const { doctorId, date, excludeId } = req.query;
+        if (!isValidObjectId(doctorId)) return res.status(400).json({ success: false, message: 'Choose a doctor' });
+        if (!isDay(date) || date < today()) return res.status(400).json({ success: false, message: 'Choose today or a later date' });
+        if (date > addDays(today(), 120)) return res.status(400).json({ success: false, message: 'Bookings open up to 120 days ahead' });
+
+        const doctor = await User.findOne({ _id: doctorId, role: 'doctor' }).select('name availableSlots slotMinutes');
+        if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' });
+
+        // When rescheduling, the patient's own slot counts as free
+        const own = isValidObjectId(excludeId) && await Appointment.exists({ _id: excludeId, patient: req.user.id });
+        const day = await slotsForDay(doctor, date, { excludeId: own ? excludeId : undefined });
+
+        res.set('Cache-Control', 'no-store');
+        res.status(200).json({
+            success: true,
+            data: {
+                date,
+                doctor: { id: doctor._id, name: doctor.name },
+                slotMinutes: day.minutes,
+                closed: day.closed,
+                weekdays: day.weekdays,
+                slots: day.slots.filter((s) => !s.past).map((s) => ({ time: s.time, startsAt: s.start.toISOString(), available: s.available }))
             }
         });
     } catch (error) {
@@ -152,19 +200,36 @@ exports.updateAppointmentStatus = async (req, res) => {
 
         const before = appointment.toObject();
         const oldStatus = appointment.status;
-        appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, {
-            new: true,
-            runValidators: true
-        }).populate('doctor', 'name').populate('patient', 'name');
+
+        // A patient moving a visit must land on a free time slot
+        const moved = isUserPatient && req.body.appointmentDate !== undefined
+            && new Date(req.body.appointmentDate).getTime() !== appointment.appointmentDate.getTime();
+        const save = async () => {
+            if (moved) {
+                const doctor = await User.findById(appointment.doctor);
+                const problem = doctor && await slotProblem(doctor, new Date(req.body.appointmentDate), appointment._id);
+                if (problem) return problem;
+            }
+            appointment = await Appointment.findByIdAndUpdate(req.params.id, req.body, {
+                new: true,
+                runValidators: true
+            }).populate('doctor', 'name').populate('patient', 'name language');
+            return null;
+        };
+        const refused = moved
+            ? await queue.withLock(`slot|${appointment.doctor}|${dayOf(req.body.appointmentDate)}`, save)
+            : await save();
+        if (refused) return res.status(409).json({ success: false, message: refused });
 
         // Notify relevant parties
         if (req.body.status && req.body.status !== oldStatus) {
             if (isUserDoctor || isUserAdmin) {
-                // Notify Patient about status change
+                // Notify Patient about status change, in their language
+                const note = compose(appointment.patient.language, 'status', { status: req.body.status, doctor: appointment.doctor.name });
                 await createNotification(
                     appointment.patient._id,
-                    `Appointment ${req.body.status.charAt(0).toUpperCase() + req.body.status.slice(1)}`,
-                    `Your appointment with Dr. ${appointment.doctor.name} has been ${req.body.status}.`,
+                    note.title,
+                    note.message,
                     req.body.status === 'approved' ? 'success' : 'warning'
                 );
             } else if (isUserPatient && req.body.status === 'cancelled') {

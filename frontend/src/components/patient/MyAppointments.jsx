@@ -1,21 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
 import {
-    Calendar, Clock, MapPin, User, Search, Filter,
-    Plus, X, ChevronRight, AlertCircle, CheckCircle2,
+    Calendar, Clock, User, Search,
+    Plus, X, AlertCircle,
     CalendarDays, Stethoscope, MessageSquare
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { format } from 'date-fns';
 import { useLive } from '../../live';
+import { useT, uiLocale } from '../../i18n/LanguageContext';
+import { clock } from '../../i18n/format';
 import Modal from '../ui/Modal';
 import { TokenTicket, tokenLabel } from '../ui/queue';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { motion, AnimatePresence } from 'framer-motion';
 
+const EMPTY_SLOTS = { loading: false, slots: [], closed: false, weekdays: [], minutes: null, failed: false };
+
 const MyAppointments = () => {
+    const { t } = useT();
     const [appointments, setAppointments] = useState([]);
     const [doctors, setDoctors] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -31,6 +37,12 @@ const MyAppointments = () => {
     const [saving, setSaving] = useState(false);
     const [ticket, setTicket] = useState(null);
 
+    // Time slots for the chosen doctor and day
+    const [slotInfo, setSlotInfo] = useState(EMPTY_SLOTS);
+    const [slot, setSlot] = useState('');
+    const [keepSlot, setKeepSlot] = useState('');
+    const day = format(appointmentDate, 'yyyy-MM-dd');
+
     const fetchData = async () => {
         try {
             const token = localStorage.getItem('token');
@@ -45,7 +57,7 @@ const MyAppointments = () => {
             setDoctors(docRes.data.data);
         } catch (error) {
             console.error(error);
-            toast.error("Failed to fetch data");
+            toast.error(t("Failed to fetch data"));
         } finally {
             setLoading(false);
         }
@@ -56,9 +68,42 @@ const MyAppointments = () => {
     }, []);
     useLive('queue', fetchData);
 
+    const loadSlots = useCallback(async () => {
+        if (!showModal || !selectedDoctor) {
+            setSlotInfo(EMPTY_SLOTS);
+            return;
+        }
+        setSlotInfo({ ...EMPTY_SLOTS, loading: true });
+        try {
+            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+            const own = editMode && editId ? `&excludeId=${editId}` : '';
+            const { data } = await axios.get(`${API_BASE_URL}/api/appointments/slots?doctorId=${selectedDoctor}&date=${day}${own}`, config);
+            setSlotInfo({ loading: false, slots: data.data.slots, closed: data.data.closed, weekdays: data.data.weekdays, minutes: data.data.slotMinutes, failed: false });
+            // Rescheduling starts on the current time when it is still a slot
+            setSlot((chosen) => (data.data.slots.some((s) => s.startsAt === chosen && s.available) ? chosen
+                : data.data.slots.some((s) => s.startsAt === keepSlot && s.available) ? keepSlot : ''));
+        } catch (error) {
+            setSlotInfo({ ...EMPTY_SLOTS, failed: true });
+            setSlot('');
+        }
+    }, [showModal, selectedDoctor, day, editMode, editId, keepSlot]);
+
+    useEffect(() => {
+        loadSlots();
+    }, [loadSlots]);
+
+    const closeModal = () => {
+        setShowModal(false);
+        setEditMode(false);
+        setEditId(null);
+        setSlot('');
+        setKeepSlot('');
+    };
+
     const handleBookAppointment = async (e) => {
         e.preventDefault();
         if (saving) return;
+        if (!slot) return toast.error(t('Choose a time slot'));
         setSaving(true);
         try {
             const token = localStorage.getItem('token');
@@ -66,28 +111,31 @@ const MyAppointments = () => {
 
             if (editMode) {
                 await axios.put(`${API_BASE_URL}/api/appointments/${editId}`, {
-                    appointmentDate,
+                    appointmentDate: slot,
                     reason
                 }, config);
-                toast.success("Appointment Rescheduled Successfully!");
+                toast.success(t("Appointment Rescheduled Successfully!"));
             } else {
                 const res = await axios.post(`${API_BASE_URL}/api/appointments`, {
                     doctorId: selectedDoctor,
-                    appointmentDate,
+                    appointmentDate: slot,
                     reason
                 }, config);
-                toast.success("Appointment Booked Successfully!");
+                toast.success(t("Appointment Booked Successfully!"));
                 setTicket(res.data.ticket || null);
             }
 
-            setShowModal(false);
-            setEditMode(false);
-            setEditId(null);
+            closeModal();
             fetchData();
             setSelectedDoctor('');
             setReason('');
         } catch (error) {
-            toast.error(error.response?.data?.message || "Operation failed");
+            toast.error(error.response?.data?.message || t("Operation failed"));
+            // Someone may have just taken the slot: show what is free now
+            if (error.response?.status === 409) {
+                setSlot('');
+                loadSlots();
+            }
         } finally {
             setSaving(false);
         }
@@ -98,20 +146,22 @@ const MyAppointments = () => {
         setEditId(appt._id);
         setSelectedDoctor(appt.doctor?._id);
         setAppointmentDate(new Date(appt.appointmentDate));
+        setKeepSlot(new Date(appt.appointmentDate).toISOString());
+        setSlot('');
         setReason(appt.reason || '');
         setShowModal(true);
     };
 
     const handleCancel = async (id) => {
-        if (!window.confirm("Are you sure you want to cancel?")) return;
+        if (!window.confirm(t("Are you sure you want to cancel?"))) return;
         try {
             const token = localStorage.getItem('token');
             const config = { headers: { Authorization: `Bearer ${token}` } };
             await axios.put(`${API_BASE_URL}/api/appointments/${id}`, { status: 'cancelled' }, config);
-            toast.info("Appointment Cancelled");
+            toast.info(t("Appointment Cancelled"));
             fetchData();
         } catch (error) {
-            toast.error("Failed to cancel");
+            toast.error(t("Failed to cancel"));
         }
     };
 
@@ -131,12 +181,26 @@ const MyAppointments = () => {
         }
     };
 
+    const openBooking = () => {
+        setEditMode(false);
+        setEditId(null);
+        setSelectedDoctor('');
+        setReason('');
+        setSlot('');
+        setKeepSlot('');
+        setAppointmentDate(new Date());
+        setShowModal(true);
+    };
+
     if (loading) return (
         <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
             <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-            <p className="text-slate-400 font-medium animate-pulse">Synchronizing your schedule...</p>
+            <p className="text-slate-400 font-medium animate-pulse">{t('Synchronizing your schedule...')}</p>
         </div>
     );
+
+    const open = slotInfo.slots.filter((s) => s.available);
+    const doctorName = doctors.find((d) => d._id === selectedDoctor)?.name;
 
     return (
         <div className="space-y-8 pb-10">
@@ -147,26 +211,19 @@ const MyAppointments = () => {
                     animate={{ opacity: 1, x: 0 }}
                 >
                     <h1 className="text-4xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 tracking-tight">
-                        My Appointments
+                        {t('My Appointments')}
                     </h1>
-                    <p className="text-slate-500 font-medium mt-1">Manage and schedule your clinical visits.</p>
+                    <p className="text-slate-500 font-medium mt-1">{t('Manage and schedule your clinical visits.')}</p>
                 </motion.div>
 
                 <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={() => {
-                        setEditMode(false);
-                        setEditId(null);
-                        setSelectedDoctor('');
-                        setReason('');
-                        setAppointmentDate(new Date());
-                        setShowModal(true);
-                    }}
+                    onClick={openBooking}
                     className="glass-button flex items-center justify-center gap-2 group"
                 >
                     <Plus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-                    Book New Visit
+                    {t('Book New Visit')}
                 </motion.button>
             </div>
 
@@ -181,7 +238,7 @@ const MyAppointments = () => {
                                 ? 'bg-primary text-white shadow-lg shadow-primary/30'
                                 : 'bg-white/50 text-slate-500 border border-slate-200 hover:bg-white hover:border-primary/30'}`}
                     >
-                        {f}
+                        {t(f)}
                     </button>
                 ))}
             </div>
@@ -198,9 +255,9 @@ const MyAppointments = () => {
                             <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-100">
                                 <CalendarDays size={40} className="text-slate-300" />
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800">No appointments found</h3>
-                            <p className="text-slate-400 mt-1">Your health journey starts here.</p>
-                            <button onClick={() => setShowModal(true)} className="mt-6 text-primary font-bold hover:underline">Schedule your first visit</button>
+                            <h3 className="text-xl font-bold text-slate-800">{t('No appointments found')}</h3>
+                            <p className="text-slate-400 mt-1">{t('Your health journey starts here.')}</p>
+                            <button onClick={openBooking} className="mt-6 text-primary font-bold hover:underline">{t('Schedule your first visit')}</button>
                         </motion.div>
                     ) : (
                         filteredAppointments.map((appt, index) => (
@@ -223,7 +280,7 @@ const MyAppointments = () => {
                                         </div>
                                     </div>
                                     <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${getStatusStyle(appt.status)}`}>
-                                        {appt.status}
+                                        {t(appt.status)}
                                     </span>
                                 </div>
 
@@ -231,24 +288,24 @@ const MyAppointments = () => {
                                     <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 group-hover:bg-white transition-colors">
                                         <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex flex-col items-center justify-center text-primary leading-none">
                                             <span className="text-[10px] font-semibold mb-0.5 opacity-60">
-                                                {new Date(appt.appointmentDate).toLocaleString('default', { month: 'short' })}
+                                                {new Date(appt.appointmentDate).toLocaleString(uiLocale() || 'default', { month: 'short' })}
                                             </span>
                                             <span className="text-lg font-semibold">{new Date(appt.appointmentDate).getDate()}</span>
                                         </div>
                                         <div>
                                             <p className="text-sm font-bold text-slate-800">
-                                                {new Date(appt.appointmentDate).toLocaleDateString(undefined, { weekday: 'long' })}
+                                                {new Date(appt.appointmentDate).toLocaleDateString(uiLocale(), { weekday: 'long' })}
                                             </p>
                                             <p className="text-xs text-slate-400 font-medium flex items-center gap-1">
                                                 <Clock size={12} />
-                                                {new Date(appt.appointmentDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                {new Date(appt.appointmentDate).toLocaleTimeString(uiLocale() || [], { hour: '2-digit', minute: '2-digit' })}
                                             </p>
                                         </div>
                                     </div>
 
                                     {appt.token?.number && (
                                         <Link to="/patient-dashboard/token" className="flex items-center justify-between border border-slate-200 px-4 py-2.5 transition-colors hover:border-blue-500">
-                                            <span className="text-xs font-bold text-slate-500">Token number</span>
+                                            <span className="text-xs font-bold text-slate-500">{t('Token number')}</span>
                                             <span className="text-2xl font-semibold tabular-nums text-slate-900">{tokenLabel(appt.token.number)}</span>
                                         </Link>
                                     )}
@@ -268,18 +325,18 @@ const MyAppointments = () => {
                                                 onClick={() => handleCancel(appt._id)}
                                                 className="flex-1 py-3 rounded-xl border border-rose-100 text-rose-500 text-sm font-semibold hover:bg-rose-50 transition-colors"
                                             >
-                                                Cancel
+                                                {t('Cancel')}
                                             </button>
                                             <button
                                                 onClick={() => handleOpenReschedule(appt)}
                                                 className="flex-1 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-shadow"
                                             >
-                                                Reschedule
+                                                {t('Reschedule')}
                                             </button>
                                         </>
                                     ) : (
                                         <button className="w-full py-3 rounded-xl bg-slate-50 text-slate-300 text-sm font-semibold cursor-not-allowed">
-                                            {appt.status === 'completed' ? 'Visit Completed' : appt.status === 'no-show' ? 'Marked Absent' : 'Appointment Cancelled'}
+                                            {appt.status === 'completed' ? t('Visit Completed') : appt.status === 'no-show' ? t('Marked Absent') : t('Appointment Cancelled')}
                                         </button>
                                     )}
                                 </div>
@@ -289,13 +346,13 @@ const MyAppointments = () => {
                 </AnimatePresence>
             </div>
 
-            <Modal isOpen={Boolean(ticket)} onClose={() => setTicket(null)} title="Appointment confirmed" subtitle="We will notify you about 15 minutes before your turn." width="max-w-md">
+            <Modal isOpen={Boolean(ticket)} onClose={() => setTicket(null)} title={t('Appointment confirmed')} subtitle={t('We will notify you about 15 minutes before your turn.')} width="max-w-md">
                 {ticket && (
                     <div className="space-y-4">
                         <TokenTicket {...ticket} />
                         <div className="flex gap-3">
-                            <button type="button" onClick={() => setTicket(null)} className="btn-outline flex-1">Done</button>
-                            <Link to="/patient-dashboard/token" className="btn-primary flex-1 text-center">View live status</Link>
+                            <button type="button" onClick={() => setTicket(null)} className="btn-outline flex-1">{t('Done')}</button>
+                            <Link to="/patient-dashboard/token" className="btn-primary flex-1 text-center">{t('View live status')}</Link>
                         </div>
                     </div>
                 )}
@@ -320,17 +377,15 @@ const MyAppointments = () => {
 
                             <div className="p-6 sm:p-8 border-b border-slate-100 flex justify-between items-center bg-white relative">
                                 <div>
-                                    <h3 className="text-2xl font-semibold text-slate-900">{editMode ? 'Reschedule Visit' : 'Book Appointment'}</h3>
+                                    <h3 className="text-2xl font-semibold text-slate-900">{editMode ? t('Reschedule Visit') : t('Book Appointment')}</h3>
                                     <p className="text-sm text-slate-500 font-medium">
-                                        {editMode ? 'Update your clinical schedule' : 'Choose your specialist and preferred time'}
+                                        {editMode ? t('Update your clinical schedule') : t('Choose your specialist and preferred time')}
                                     </p>
                                 </div>
                                 <motion.button
                                     whileHover={{ rotate: 90 }}
-                                    onClick={() => {
-                                        setShowModal(false);
-                                        setEditMode(false);
-                                    }}
+                                    onClick={closeModal}
+                                    aria-label={t('Close')}
                                     className="p-2 bg-slate-100 text-slate-500 rounded-full hover:bg-slate-200 transition-colors"
                                 >
                                     <X size={20} />
@@ -341,19 +396,19 @@ const MyAppointments = () => {
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <Stethoscope size={14} className="text-primary" />
-                                        {editMode ? 'Assigned Specialist' : 'Select Specialist'}
+                                        {editMode ? t('Assigned Specialist') : t('Select Specialist')}
                                     </label>
                                     <div className="relative group">
                                         <select
                                             disabled={editMode}
                                             value={selectedDoctor}
-                                            onChange={(e) => setSelectedDoctor(e.target.value)}
+                                            onChange={(e) => { setSelectedDoctor(e.target.value); setSlot(''); }}
                                             className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all font-bold text-slate-800 appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
                                             required
                                         >
-                                            <option value="">Choose a specialist...</option>
+                                            <option value="">{t('Choose a specialist...')}</option>
                                             {doctors.map(doc => (
-                                                <option key={doc._id} value={doc._id}>Dr. {doc.name} • {doc.specialization || 'General Practice'}</option>
+                                                <option key={doc._id} value={doc._id}>Dr. {doc.name} • {doc.specialization || t('General Practice')}</option>
                                             ))}
                                         </select>
                                         {!editMode && (
@@ -364,52 +419,68 @@ const MyAppointments = () => {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
-                                            <Calendar size={14} className="text-primary" />
-                                            Preferred Date
-                                        </label>
-                                        <DatePicker
-                                            selected={appointmentDate}
-                                            onChange={(date) => setAppointmentDate(date)}
-                                            dateFormat="MMMM d, yyyy"
-                                            className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-primary outline-none transition-all font-bold text-slate-800"
-                                            minDate={new Date()}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
-                                            <Clock size={14} className="text-primary" />
-                                            Preferred Time
-                                        </label>
-                                        <DatePicker
-                                            selected={appointmentDate}
-                                            onChange={(date) => setAppointmentDate(date)}
-                                            showTimeSelect
-                                            showTimeSelectOnly
-                                            timeIntervals={30}
-                                            timeCaption="Time"
-                                            dateFormat="h:mm aa"
-                                            className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-primary outline-none transition-all font-bold text-slate-800"
-                                            filterTime={(time) => {
-                                                const h = time.getHours();
-                                                return h >= 9 && h <= 17;
-                                            }}
-                                        />
-                                    </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
+                                        <Calendar size={14} className="text-primary" />
+                                        {t('Preferred Date')}
+                                    </label>
+                                    <DatePicker
+                                        selected={appointmentDate}
+                                        onChange={(date) => { setAppointmentDate(date); setSlot(''); }}
+                                        dateFormat="MMMM d, yyyy"
+                                        className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-primary outline-none transition-all font-bold text-slate-800"
+                                        minDate={new Date()}
+                                    />
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="text-xs font-semibold text-slate-400 flex flex-wrap items-center gap-x-2">
+                                        <Clock size={14} className="text-primary" />
+                                        {t('Available time slots')}
+                                        {slotInfo.minutes ? <span className="font-medium opacity-70">· {t('{n} min per visit', { n: slotInfo.minutes })}</span> : null}
+                                    </label>
+
+                                    {!selectedDoctor && <p className="slot-note">{t('Choose a specialist to see their free times.')}</p>}
+                                    {selectedDoctor && slotInfo.loading && <p className="slot-note animate-pulse">{t('Checking free times...')}</p>}
+                                    {selectedDoctor && slotInfo.failed && <p className="slot-note text-red-600">{t('Could not load the time slots. Please try again.')}</p>}
+                                    {selectedDoctor && !slotInfo.loading && !slotInfo.failed && slotInfo.closed && (
+                                        <p className="slot-note">
+                                            {t('Dr. {name} does not see patients on this day.', { name: doctorName || '' })}{' '}
+                                            {slotInfo.weekdays.length > 0 && t('Available on: {days}', { days: slotInfo.weekdays.map((d) => t(d)).join(', ') })}
+                                        </p>
+                                    )}
+                                    {selectedDoctor && !slotInfo.loading && !slotInfo.failed && !slotInfo.closed && open.length === 0 && (
+                                        <p className="slot-note">{t('No free slots left on this day. Please choose another date.')}</p>
+                                    )}
+                                    {slotInfo.slots.length > 0 && !slotInfo.loading && (
+                                        <div className="slot-grid" role="radiogroup" aria-label={t('Available time slots')}>
+                                            {slotInfo.slots.map((s) => (
+                                                <button
+                                                    key={s.startsAt}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={slot === s.startsAt}
+                                                    disabled={!s.available}
+                                                    onClick={() => setSlot(s.startsAt)}
+                                                    className="slot-btn"
+                                                >
+                                                    {clock(s.time)}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <AlertCircle size={14} className="text-primary" />
-                                        Reason for Visit
+                                        {t('Reason for Visit')}
                                     </label>
                                     <textarea
                                         value={reason}
                                         onChange={(e) => setReason(e.target.value)}
                                         className="w-full p-4 rounded-2xl bg-slate-50 border border-slate-100 focus:bg-white focus:border-primary outline-none transition-all h-24 resize-none font-bold text-slate-800 placeholder:text-slate-300"
-                                        placeholder="Briefly describe your symptoms or concern..."
+                                        placeholder={t('Briefly describe your symptoms or concern...')}
                                         required
                                     />
                                 </div>
@@ -417,20 +488,17 @@ const MyAppointments = () => {
                                 <div className="pt-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            setShowModal(false);
-                                            setEditMode(false);
-                                        }}
+                                        onClick={closeModal}
                                         className="flex-1 py-4 text-slate-400 font-semibold hover:text-slate-600 transition-colors"
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </button>
                                     <button
                                         type="submit"
-                                        disabled={saving}
+                                        disabled={saving || !slot}
                                         className="disabled:opacity-60 flex-[2] py-4 bg-primary text-white rounded-[20px] font-semibold shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
                                     >
-                                        {saving ? 'Please wait...' : editMode ? 'Update Schedule' : 'Confirm Booking'}
+                                        {saving ? t('Please wait...') : editMode ? t('Update Schedule') : t('Confirm Booking')}
                                     </button>
                                 </div>
                             </form>

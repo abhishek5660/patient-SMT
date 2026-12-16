@@ -3,15 +3,18 @@ import axios from 'axios';
 import {
     User, Mail, Phone, MapPin, Save, Camera,
     ShieldAlert, Fingerprint, Calendar, Info, 
-    Droplets, CalendarDays, Lock, ShieldCheck, Trash2
+    Droplets, CalendarDays, Lock, ShieldCheck, Trash2,
+    Languages, Smartphone, MessageCircle
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { motion } from 'framer-motion';
 import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
+import { useT, LanguageSwitch } from '../../i18n/LanguageContext';
 
 const ProfileSettings = () => {
     const { setUser } = useAuth();
+    const { t } = useT();
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const [formData, setFormData] = useState({
@@ -31,6 +34,7 @@ const ProfileSettings = () => {
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
     const [deleteProfilePic, setDeleteProfilePic] = useState(false);
+    const [alerts, setAlerts] = useState({ sms: true, whatsapp: false });
 
     const fetchUser = async () => {
         try {
@@ -58,9 +62,10 @@ const ProfileSettings = () => {
             } else {
                 setPreview(null);
             }
+            setAlerts({ sms: u.alertChannels?.sms !== false, whatsapp: u.alertChannels?.whatsapp === true });
             setDeleteProfilePic(false);
         } catch (error) {
-            toast.error("Failed to load profile");
+            toast.error(t('Failed to load profile'));
         } finally {
             setFetching(false);
         }
@@ -94,7 +99,7 @@ const ProfileSettings = () => {
         
         // Password Validation
         if (formData.password && formData.password !== formData.confirmPassword) {
-            return toast.error("Passwords do not match");
+            return toast.error(t('Passwords do not match'));
         }
         
         setLoading(true);
@@ -119,6 +124,8 @@ const ProfileSettings = () => {
 
             data.append('emergencyContact[name]', formData.emergencyName);
             data.append('emergencyContact[phone]', formData.emergencyPhone);
+            data.append('alertSms', String(alerts.sms));
+            data.append('alertWhatsapp', String(alerts.whatsapp));
 
             if (deleteProfilePic) {
                 data.append('deleteProfilePicture', 'true');
@@ -126,14 +133,14 @@ const ProfileSettings = () => {
             if (image) data.append('profileImage', image);
 
             await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
-            toast.success("Profile updated successfully!");
+            toast.success(t('Profile updated successfully!'));
             
             // Clear password fields after successful update
             setFormData(prev => ({ ...prev, password: '', confirmPassword: '' }));
             fetchUser(); // Refresh server data
         } catch (error) {
             console.error(error);
-            toast.error(error.response?.data?.message || "Failed to update profile");
+            toast.error(error.response?.data?.message || t('Failed to update profile'));
         } finally {
             setLoading(false);
         }
@@ -142,7 +149,7 @@ const ProfileSettings = () => {
     if (fetching) return (
         <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
             <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-            <p className="text-slate-400 font-medium">Accessing profile data...</p>
+            <p className="text-slate-400 font-medium">{t('Accessing profile data...')}</p>
         </div>
     );
 
@@ -153,9 +160,9 @@ const ProfileSettings = () => {
                 animate={{ opacity: 1, x: 0 }}
             >
                 <h2 className="text-4xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 tracking-tight">
-                    Profile Settings
+                    {t('Profile Settings')}
                 </h2>
-                <p className="text-slate-500 font-medium mt-1">Manage your digital health identity and preferences.</p>
+                <p className="text-slate-500 font-medium mt-1">{t('Manage your digital health identity and preferences.')}</p>
             </motion.div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -218,14 +225,14 @@ const ProfileSettings = () => {
                                 <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
                                     <Info size={20} />
                                 </div>
-                                <h3 className="text-xl font-semibold text-slate-800">Essential Details</h3>
+                                <h3 className="text-xl font-semibold text-slate-800">{t('Essential Details')}</h3>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <User size={14} className="text-primary" />
-                                        Full Name
+                                        {t('Full Name')}
                                     </label>
                                     <input
                                         type="text"
@@ -239,7 +246,7 @@ const ProfileSettings = () => {
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <Mail size={14} className="text-primary" />
-                                        Email Address
+                                        {t('Email Address')}
                                     </label>
                                     <input
                                         type="email"
@@ -254,7 +261,7 @@ const ProfileSettings = () => {
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <Phone size={14} className="text-primary" />
-                                        Phone Number
+                                        {t('Phone Number')}
                                     </label>
                                     <input
                                         type="text"
@@ -268,7 +275,7 @@ const ProfileSettings = () => {
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <MapPin size={14} className="text-primary" />
-                                        Residential Address
+                                        {t('Residential Address')}
                                     </label>
                                     <input
                                         type="text"
@@ -284,7 +291,7 @@ const ProfileSettings = () => {
                                     <div className="space-y-2">
                                         <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                             <Calendar size={14} className="text-primary" />
-                                            Age
+                                            {t('Age')}
                                         </label>
                                         <input
                                             type="number"
@@ -298,7 +305,7 @@ const ProfileSettings = () => {
                                     <div className="space-y-2">
                                         <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                             <User size={14} className="text-primary" />
-                                            Gender
+                                            {t('Gender')}
                                         </label>
                                         <select
                                             name="gender"
@@ -306,9 +313,9 @@ const ProfileSettings = () => {
                                             onChange={handleChange}
                                             className="input-field appearance-none"
                                         >
-                                            <option>Male</option>
-                                            <option>Female</option>
-                                            <option>Other</option>
+                                            <option value="Male">{t('Male')}</option>
+                                            <option value="Female">{t('Female')}</option>
+                                            <option value="Other">{t('Other')}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -317,7 +324,7 @@ const ProfileSettings = () => {
                                     <div className="space-y-2">
                                         <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                             <CalendarDays size={14} className="text-primary" />
-                                            DOB
+                                            {t('DOB')}
                                         </label>
                                         <input
                                             type="date"
@@ -330,7 +337,7 @@ const ProfileSettings = () => {
                                     <div className="space-y-2">
                                         <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                             <Droplets size={14} className="text-primary" />
-                                            Blood Group
+                                            {t('Blood Group')}
                                         </label>
                                         <select
                                             name="bloodGroup"
@@ -338,7 +345,7 @@ const ProfileSettings = () => {
                                             onChange={handleChange}
                                             className="input-field appearance-none"
                                         >
-                                            <option value="">Select</option>
+                                            <option value="">{t('Select')}</option>
                                             <option value="A+">A+</option>
                                             <option value="A-">A-</option>
                                             <option value="B+">B+</option>
@@ -367,16 +374,16 @@ const ProfileSettings = () => {
                                 <div className="p-2.5 bg-rose-50 text-rose-500 rounded-xl">
                                     <ShieldAlert size={20} />
                                 </div>
-                                <h3 className="text-xl font-semibold text-slate-800">Emergency Support</h3>
+                                <h3 className="text-xl font-semibold text-slate-800">{t('Emergency Support')}</h3>
                             </div>
 
                             <p className="text-xs font-medium text-slate-500 italic">
-                                Person we should contact in case of an medical emergency.
+                                {t('Person we should contact in case of an medical emergency.')}
                             </p>
 
                             <div className="space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-rose-400">Contact Name</label>
+                                    <label className="text-xs font-semibold text-rose-400">{t('Contact Name')}</label>
                                     <input
                                         type="text"
                                         name="emergencyName"
@@ -387,7 +394,7 @@ const ProfileSettings = () => {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-semibold text-rose-400">Contact Phone</label>
+                                    <label className="text-xs font-semibold text-rose-400">{t('Contact Phone')}</label>
                                     <input
                                         type="text"
                                         name="emergencyPhone"
@@ -400,24 +407,58 @@ const ProfileSettings = () => {
                             </div>
                         </div>
 
+                        {/* Language and alerts */}
+                        <div className="glass-card p-8 space-y-6">
+                            <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
+                                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                                    <Languages size={20} />
+                                </div>
+                                <h3 className="text-xl font-semibold text-slate-800">{t('Language & Alerts')}</h3>
+                            </div>
+
+                            <div className="space-y-2">
+                                <p className="text-xs font-semibold text-slate-400">{t('App language')}</p>
+                                <LanguageSwitch />
+                            </div>
+
+                            <fieldset className="space-y-3">
+                                <legend className="mb-1 text-xs font-semibold text-slate-400">{t('Send token and appointment alerts to my phone by')}</legend>
+                                <label className="alert-choice">
+                                    <input type="checkbox" checked={alerts.sms} onChange={(e) => setAlerts({ ...alerts, sms: e.target.checked })} />
+                                    <Smartphone size={18} />
+                                    <span>{t('Text message (SMS)')}</span>
+                                </label>
+                                <label className="alert-choice">
+                                    <input type="checkbox" checked={alerts.whatsapp} onChange={(e) => setAlerts({ ...alerts, whatsapp: e.target.checked })} />
+                                    <MessageCircle size={18} />
+                                    <span>WhatsApp</span>
+                                </label>
+                                <p className="text-xs font-medium text-slate-500">
+                                    {formData.phone
+                                        ? t('Sent to {phone}. Save your profile to apply changes.', { phone: formData.phone })
+                                        : t('Add your phone number above to receive alerts.')}
+                                </p>
+                            </fieldset>
+                        </div>
+
                         {/* Security Info */}
                         <div className="glass-card p-8 space-y-6 bg-gradient-to-br from-white to-slate-50/50">
                             <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
                                 <div className="p-2.5 bg-slate-100 rounded-xl text-slate-600">
                                     <ShieldCheck size={20} />
                                 </div>
-                                <h3 className="text-xl font-semibold text-slate-800">Security Settings</h3>
+                                <h3 className="text-xl font-semibold text-slate-800">{t('Security Settings')}</h3>
                             </div>
                             
                             <p className="text-xs font-medium text-slate-500 italic">
-                                Leave fields blank to retain your current password.
+                                {t('Leave fields blank to retain your current password.')}
                             </p>
 
                             <div className="space-y-5">
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <Lock size={14} className="text-slate-500" /> 
-                                        New Password
+                                        {t('New Password')}
                                     </label>
                                     <div className="relative group">
                                         <input
@@ -433,7 +474,7 @@ const ProfileSettings = () => {
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                                         <Lock size={14} className="text-slate-500" /> 
-                                        Confirm Password
+                                        {t('Confirm Password')}
                                     </label>
                                     <div className="relative group">
                                         <input
@@ -469,7 +510,7 @@ const ProfileSettings = () => {
                             <Save size={20} />
                         )}
                         <span className="text-lg font-semibold tracking-tight">
-                            {loading ? 'Propagating Changes...' : 'Save Profile Settings'}
+                            {loading ? t('Propagating Changes...') : t('Save Profile Settings')}
                         </span>
                     </button>
                 </motion.div>

@@ -82,8 +82,8 @@ export default {
       },
       fontFamily: {
         // Trueno is the brand face; Montserrat is its closest free relative
-        sans: ['Trueno', 'Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        sans: ['Trueno', 'Montserrat', '"Noto Sans Devanagari"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', '"Noto Sans Devanagari"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         sm: '0px', DEFAULT: '0px', md: '0px', lg: '0px', xl: '0px', '2xl': '0px', '3xl': '0px',

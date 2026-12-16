@@ -2,6 +2,8 @@ const User = require('../models/User');
 const { recordSecurityEvent } = require('../utils/securityLog');
 const { passwordProblem } = require('../utils/passwordPolicy');
 const { saveFile, removeFile } = require('../utils/fileStore');
+const { LANGUAGES } = require('../utils/messages');
+const { cleanHours } = require('../utils/slots');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -81,7 +83,37 @@ exports.updateUserProfile = async (req, res) => {
         if (req.body.email !== undefined) user.email = req.body.email;
         if (req.body.phone !== undefined) user.phone = req.body.phone;
         if (req.body.address !== undefined) user.address = req.body.address;
-        if (req.body.gender !== undefined) user.gender = req.body.gender;
+        // An empty choice means "not set": keep what is stored instead of failing the whole save
+        if (req.body.gender) user.gender = req.body.gender;
+
+        // Language and where alerts are sent
+        if (req.body.language !== undefined) {
+            if (!LANGUAGES.includes(req.body.language)) return res.status(400).json({ success: false, message: 'This language is not available' });
+            user.language = req.body.language;
+        }
+        const on = (value) => value === true || value === 'true';
+        if (req.body.alertSms !== undefined) user.set('alertChannels.sms', on(req.body.alertSms));
+        if (req.body.alertWhatsapp !== undefined) user.set('alertChannels.whatsapp', on(req.body.alertWhatsapp));
+
+        // A doctor's weekly hours and visit length, used for time slot booking
+        if (user.role === 'doctor') {
+            if (req.body.slotMinutes !== undefined) {
+                const minutes = req.body.slotMinutes === '' ? null : Number(req.body.slotMinutes);
+                if (minutes !== null && !(Number.isInteger(minutes) && minutes >= 5 && minutes <= 120)) {
+                    return res.status(400).json({ success: false, message: 'A visit can last 5 to 120 minutes' });
+                }
+                user.slotMinutes = minutes;
+            }
+            if (req.body.availableSlots !== undefined) {
+                let input = req.body.availableSlots;
+                if (typeof input === 'string') {
+                    try { input = JSON.parse(input); } catch { return res.status(400).json({ success: false, message: 'Consulting hours are not valid' }); }
+                }
+                const hours = cleanHours(input);
+                if (hours.error) return res.status(400).json({ success: false, message: hours.error });
+                user.availableSlots = hours.rows;
+            }
+        }
 
         // Number fields
         if (req.body.age !== undefined) {

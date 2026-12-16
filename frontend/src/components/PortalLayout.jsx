@@ -9,6 +9,7 @@ import { Activity, User, LogOut, Menu, Bell, X, ChevronDown } from 'lucide-react
 import { useAuth } from '../context/AuthContext';
 import SignOutButton from './ui/SignOutButton';
 import BottomNav from './ui/BottomNav';
+import { useT, uiLocale, LanguageSwitch } from '../i18n/LanguageContext';
 import { profileImageUrl } from './ui/profileImage';
 
 // The frame shared by the Doctor and Patient dashboards: top bar, side menu and
@@ -22,6 +23,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useT();
 
     // Fetch real notifications
     const fetchNotifications = async () => {
@@ -82,7 +84,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
             const config = { headers: { Authorization: `Bearer ${token}` } };
             await axios.put(`${API_BASE_URL}/api/notifications/read-all`, {}, config);
             fetchNotifications();
-            toast.success('All notifications marked as read');
+            toast.success(t('All notifications marked as read'));
         } catch (error) {
             console.error('Error marking all as read:', error);
         }
@@ -104,7 +106,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                         <div className="flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-4">
                             <button
                                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                                aria-label="Menu"
+                                aria-label={t('Menu')}
                                 className="lg:hidden p-2.5 rounded-xl bg-white/50 backdrop-blur-md border border-gray-100 hover:bg-gray-50 text-gray-600 transition-colors"
                             >
                                 {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
@@ -118,7 +120,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                     <span className={`text-sm min-[400px]:text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${theme.title}`}>
                                         {brand.title}
                                     </span>
-                                    <span className={`text-[9px] min-[400px]:text-[10px] sm:text-xs font-semibold sm:tracking-wider ${theme.subtitle}`}>{brand.subtitle}</span>
+                                    <span className={`text-[9px] min-[400px]:text-[10px] sm:text-xs font-semibold sm:tracking-wider ${theme.subtitle}`}>{t(brand.subtitle)}</span>
                                 </div>
                             </div>
                         </div>
@@ -132,7 +134,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                         setShowNotifications(!showNotifications);
                                         setIsProfileMenuOpen(false);
                                     }}
-                                    aria-label="Notifications"
+                                    aria-label={t('Notifications')}
                                     className={`relative p-2.5 sm:p-3 rounded-xl backdrop-blur-md border transition-all hover:shadow-md
                                     ${showNotifications ? theme.bellActive : `bg-white/50 border-gray-100 text-gray-500 ${theme.hoverText}`}`}
                                 >
@@ -159,14 +161,14 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                                 className="fixed sm:absolute top-20 sm:top-auto left-4 right-4 sm:left-auto sm:-right-4 mt-2 sm:mt-4 w-auto sm:w-[350px] bg-white rounded-3xl shadow-2xl p-4 overflow-hidden z-50 origin-top sm:origin-top-right border border-gray-100"
                                             >
                                                 <div className="flex items-center justify-between mb-4 px-2">
-                                                    <h3 className="text-lg font-bold text-gray-900">Notifications</h3>
-                                                    <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${theme.badge}`}>Recent</span>
+                                                    <h3 className="text-lg font-bold text-gray-900">{t('Notifications')}</h3>
+                                                    <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${theme.badge}`}>{t('Recent')}</span>
                                                 </div>
                                                 <div className="space-y-2 max-h-[350px] overflow-y-auto custom-scrollbar pr-1">
                                                     {notifications.length === 0 ? (
                                                         <div className="py-10 text-center">
                                                             <Bell className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-                                                            <p className="text-gray-400 text-sm">No notifications yet</p>
+                                                            <p className="text-gray-400 text-sm">{t('No notifications yet')}</p>
                                                         </div>
                                                     ) : (
                                                         notifications.map(notif => (
@@ -183,7 +185,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                                                     <div className="flex-1">
                                                                         <p className={`text-sm font-bold transition-colors ${notif.isRead ? 'text-gray-600' : `text-gray-900 ${theme.groupHoverText}`}`}>{notif.title}</p>
                                                                         <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{notif.message}</p>
-                                                                        <p className="text-[10px] font-semibold text-gray-400 mt-2">{new Date(notif.createdAt).toLocaleString()}</p>
+                                                                        <p className="text-[10px] font-semibold text-gray-400 mt-2">{new Date(notif.createdAt).toLocaleString(uiLocale())}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -195,7 +197,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                                         onClick={markAllRead}
                                                         className={`w-full mt-4 py-3 text-xs font-bold text-gray-400 transition-colors border-t border-gray-50 pt-4 bg-transparent outline-none ${theme.hoverText}`}
                                                     >
-                                                        Mark all as read
+                                                        {t('Mark all as read')}
                                                     </button>
                                                 )}
                                             </motion.div>
@@ -211,7 +213,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                         setIsProfileMenuOpen(!isProfileMenuOpen);
                                         setShowNotifications(false);
                                     }}
-                                    aria-label="Account menu"
+                                    aria-label={t('Account menu')}
                                     className="flex items-center gap-2 p-1.5 rounded-2xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100"
                                 >
                                     <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr flex items-center justify-center shadow-inner overflow-hidden ${theme.avatar}`}>
@@ -219,7 +221,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                     </div>
                                     <div className="text-left hidden md:block mr-2">
                                         <p className="text-sm font-bold text-gray-900 leading-tight truncate max-w-[120px]">{profile.shortName}</p>
-                                        <p className={`text-[10px] font-semibold truncate max-w-[120px] ${theme.role}`}>{profile.role}</p>
+                                        <p className={`text-[10px] font-semibold truncate max-w-[120px] ${theme.role}`}>{t(profile.role)}</p>
                                     </div>
                                     <ChevronDown size={16} className={`text-gray-400 transition-transform hidden sm:block ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
                                 </button>
@@ -252,14 +254,14 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 text-sm font-semibold text-gray-700 transition-colors"
                                                 >
                                                     <User size={16} className="text-gray-400" />
-                                                    My Profile
+                                                    {t('My Profile')}
                                                 </button>
                                                 <button
                                                     onClick={logout}
                                                     className="w-full flex items-center gap-3 px-3 py-2.5 mt-1 rounded-xl hover:bg-red-50 text-sm font-semibold text-red-600 transition-colors"
                                                 >
                                                     <LogOut size={16} />
-                                                    Sign Out
+                                                    {t('Sign Out')}
                                                 </button>
                                             </motion.div>
                                         </>
@@ -292,7 +294,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                     w-72 lg:w-64 flex flex-col h-[calc(100dvh-80px)] pt-6 lg:pt-8 top-20 lg:top-0`}
                 >
                     <div className="px-6 pb-4">
-                        <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">Menu</p>
+                        <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">{t('Menu')}</p>
                     </div>
                     <nav className="flex-1 min-h-0 px-4 space-y-1.5 overflow-y-auto custom-scrollbar pb-4">
                         {navItems.map((item) => {
@@ -311,7 +313,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                                 >
                                     <Icon size={20} className={`${isActive ? 'text-white' : `text-gray-400 group-hover:scale-110 ${theme.groupHoverText}`} transition-all`} />
                                     <span className={`font-semibold text-sm ${isActive ? 'text-white' : 'text-gray-600 group-hover:text-gray-900'}`}>
-                                        {item.label}
+                                        {t(item.label)}
                                     </span>
                                 </Link>
                             );
@@ -323,12 +325,13 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                         <div className={`hidden lg:block [@media(max-height:760px)]:!hidden bg-gradient-to-br rounded-2xl p-4 border ${theme.status}`}>
                             <div className="flex items-center gap-2 mb-2">
                                 <Activity size={16} className={theme.statusIcon} />
-                                <p className={`text-xs font-bold ${theme.statusTitle}`}>System Status</p>
+                                <p className={`text-xs font-bold ${theme.statusTitle}`}>{t('System Status')}</p>
                             </div>
                             <p className={`text-[10px] font-medium leading-relaxed ${theme.statusText}`}>
-                                Portal is running smoothly. All services operational.
+                                {t('Portal is running smoothly. All services operational.')}
                             </p>
                         </div>
+                        <LanguageSwitch className="w-full [&>button]:flex-1" />
                         <SignOutButton />
                     </div>
                 </aside>

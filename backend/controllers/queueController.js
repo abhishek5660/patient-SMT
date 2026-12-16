@@ -5,7 +5,7 @@ const QueueActivity = require('../models/QueueActivity');
 const User = require('../models/User');
 const queue = require('../utils/queue');
 const { dayOf, today, readableDate, readableTime } = require('../utils/clinicTime');
-const { notifyPatient } = require('../utils/patientNotify');
+const { notifyPatient, NOTIFY_FIELDS } = require('../utils/patientNotify');
 
 const { OPEN, label, stateOf } = queue;
 
@@ -198,7 +198,7 @@ exports.getActivity = handle(async () => {
 
 // The appointment being changed; doctors may only touch their own queue
 const find = async (req) => {
-    const appointment = isId(req.params.id) && await Appointment.findById(req.params.id).populate('patient', 'name email phone');
+    const appointment = isId(req.params.id) && await Appointment.findById(req.params.id).populate('patient', NOTIFY_FIELDS);
     if (!appointment || (req.user.role === 'doctor' && String(appointment.doctor) !== req.user.id)) {
         throw new Refused(404, 'Appointment not found');
     }
@@ -273,11 +273,7 @@ const actions = {
         requireOpen(appointment);
         if (appointment.token.day > today()) throw new Refused(409, 'This appointment is on a later day');
         await set(appointment, { status: 'no-show' });
-        await notifyPatient(appointment.patient, {
-            title: `Token ${label(appointment.token.number)} marked absent`,
-            message: 'You were marked as not present when your token was called. Please contact the front desk.',
-            type: 'warning'
-        });
+        await notifyPatient(appointment.patient, { key: 'absent', params: { token: appointment.token.number }, type: 'warning' });
         return 'marked absent';
     },
     // Admin only below (see the routes)
@@ -309,11 +305,7 @@ const actions = {
     cancel: async (appointment) => {
         requireOpen(appointment);
         await set(appointment, { status: 'cancelled' });
-        await notifyPatient(appointment.patient, {
-            title: 'Appointment cancelled',
-            message: `Your appointment on ${readableDate(appointment.appointmentDate)} at ${readableTime(appointment.appointmentDate)} has been cancelled.`,
-            type: 'warning'
-        });
+        await notifyPatient(appointment.patient, { key: 'cancelled', params: { when: appointment.appointmentDate }, type: 'warning' });
         return 'cancelled';
     }
 };
@@ -388,7 +380,7 @@ exports.editAppointment = handle(async (req) => {
             await DoctorQueue.updateOne({ doctor: now.doctor, day: now.token.day }, { $max: { lastToken: number } }, { upsert: true });
             described.push(`token ${label(now.token.number)} → ${label(number)}`);
         });
-        await queue.sendBookingNotice(now._id, 'Token updated');
+        await queue.sendBookingNotice(now._id, 'token');
     }
 
     if (!described.length) throw new Refused(400, 'Nothing was changed');

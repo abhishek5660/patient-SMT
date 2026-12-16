@@ -3,6 +3,7 @@ import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
 import SlowHint from '../components/ui/SlowHint';
+import { useT } from '../i18n/LanguageContext';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ const Register = () => {
     });
     const [busy, setBusy] = useState(false);
     const { register } = useContext(AuthContext);
+    const { t } = useT();
     const { name, email, password, role, gender, phone } = formData;
 
     const handleChange = (e) => {
@@ -33,16 +35,16 @@ const Register = () => {
             <div className="w-full max-w-lg p-8 glass-card animate-slide-up shadow-2xl">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-extrabold bg-clip-text text-transparent bg-brand">
-                        Create Account
+                        {t('Create Account')}
                     </h2>
-                    <p className="text-gray-500 mt-2">Join MedCare for better health management</p>
+                    <p className="text-gray-500 mt-2">{t('Join MedCare for better health management')}</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('Full Name')}</label>
                                 <input
                                     type="text"
                                     name="name"
@@ -54,20 +56,21 @@ const Register = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('Phone')}</label>
                                 <input
-                                    type="text"
+                                    type="tel"
                                     name="phone"
                                     value={phone}
                                     onChange={handleChange}
                                     className="input-field"
-                                    placeholder="+1 (555) 000-0000"
+                                    placeholder="98765 43210"
                                 />
                             </div>
                         </div>
+                        <p className="-mt-2 text-xs text-slate-500">{t('We send token and appointment alerts to this number.')}</p>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{t('Email Address')}</label>
                             <input
                                 type="email"
                                 name="email"
@@ -80,7 +83,7 @@ const Register = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{t('Password')}</label>
                             <input
                                 type="password"
                                 name="password"
@@ -95,28 +98,28 @@ const Register = () => {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('Role')}</label>
                                 <select
                                     name="role"
                                     value={role}
                                     onChange={handleChange}
                                     className="input-field"
                                 >
-                                    <option value="patient">Patient</option>
-                                    <option value="doctor">Doctor</option>
+                                    <option value="patient">{t('Patient')}</option>
+                                    <option value="doctor">{t('Doctor')}</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('Gender')}</label>
                                 <select
                                     name="gender"
                                     value={gender}
                                     onChange={handleChange}
                                     className="input-field"
                                 >
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
+                                    <option value="Male">{t('Male')}</option>
+                                    <option value="Female">{t('Female')}</option>
+                                    <option value="Other">{t('Other')}</option>
                                 </select>
                             </div>
                         </div>
@@ -127,15 +130,15 @@ const Register = () => {
                         disabled={busy}
                         className="glass-button w-full py-3 mt-6 shadow-lg shadow-primary/30 disabled:opacity-70"
                     >
-                        {busy ? 'Creating account…' : 'Register'}
+                        {busy ? t('Creating account…') : t('Register')}
                     </button>
                     {busy && <SlowHint />}
                 </form>
 
                 <p className="text-sm text-center text-gray-600 mt-6">
-                    Already have an account?{' '}
+                    {t('Already have an account?')}{' '}
                     <Link to="/login" className="font-semibold text-primary hover:text-primary-dark transition-colors">
-                        Sign In
+                        {t('Sign In')}
                     </Link>
                 </p>
             </div>

@@ -82,6 +82,22 @@ const userSchema = new mongoose.Schema({
         type: [String], // e.g., ["Mon: 10am-2pm", "Wed: 4pm-8pm"]
         default: []
     },
+    // Minutes per visit when booking by time slot (blank = the clinic default)
+    slotMinutes: {
+        type: Number
+    },
+
+    // Language of the app and of the alerts sent to this person
+    language: {
+        type: String,
+        enum: ['en', 'hi'],
+        default: 'en'
+    },
+    // Where token and booking alerts are texted, besides the app and email
+    alertChannels: {
+        sms: { type: Boolean, default: true },
+        whatsapp: { type: Boolean, default: false }
+    },
 
     // Set only by the setup script or by accepting an admin invitation
     adminAuthorizedAt: {

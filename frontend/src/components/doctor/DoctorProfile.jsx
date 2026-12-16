@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { User, Mail, DollarSign, Clock, Save, Camera, Briefcase, Phone, MapPin, Calendar, Lock, ShieldCheck, Trash2 } from 'lucide-react';
+import { User, Mail, DollarSign, Clock, Save, Camera, Briefcase, Phone, MapPin, Calendar, Lock, ShieldCheck, Trash2, Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
@@ -25,6 +25,13 @@ const DoctorProfile = () => {
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
     const [deleteProfilePic, setDeleteProfilePic] = useState(false);
+    // Weekly hours patients can book into, and how long each visit lasts
+    const [hours, setHours] = useState([]);
+    const [slotMinutes, setSlotMinutes] = useState('');
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const changeHour = (index, change) => setHours((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
+    const addHour = () => setHours((rows) => [...rows, { day: 'Mon', startTime: '10:00', endTime: '14:00' }]);
+    const addWeek = () => setHours(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => ({ day, startTime: '10:00', endTime: '14:00' })));
 
     const fetchUser = async () => {
         try {
@@ -47,6 +54,8 @@ const DoctorProfile = () => {
                 password: '',
                 confirmPassword: ''
             });
+            setHours((u.availableSlots || []).map(({ day, startTime, endTime }) => ({ day, startTime, endTime })));
+            setSlotMinutes(u.slotMinutes || '');
             if (u.profileImage && u.profileImage !== 'default-profile.png') {
                 setPreview(`${API_BASE_URL}${u.profileImage.startsWith('/') ? '' : '/'}${u.profileImage}`);
             } else {
@@ -109,6 +118,8 @@ const DoctorProfile = () => {
                 data.append(key, formData[key]);
             });
             
+            data.append('availableSlots', JSON.stringify(hours));
+            data.append('slotMinutes', String(slotMinutes));
             if (deleteProfilePic) {
                 data.append('deleteProfilePicture', 'true');
             }
@@ -122,7 +133,7 @@ const DoctorProfile = () => {
             fetchUser(); // Refresh data from server
         } catch (error) {
             console.error("Profile update error", error);
-            const errMsg = error.response?.data?.error || "Update failed";
+            const errMsg = error.response?.data?.message || error.response?.data?.error || "Update failed";
             toast.error(errMsg);
         } finally {
             setLoading(false);
@@ -337,6 +348,73 @@ const DoctorProfile = () => {
                                         />
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        {/* Consulting hours */}
+                        <div className="bg-white/60 backdrop-blur-xl border border-white/40 shadow-sm p-8 rounded-[2.5rem]">
+                            <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center gap-3">
+                                <div className="p-2.5 bg-teal-50 rounded-xl text-teal-600">
+                                    <Clock size={20} />
+                                </div>
+                                Consulting Hours
+                            </h3>
+                            <p className="mb-6 text-sm font-medium text-gray-500">
+                                Patients book visits inside these hours. Until you add some, they can book 9:00 AM – 5:00 PM on any day.
+                            </p>
+
+                            <div className="mb-5">
+                                <label className="block text-xs font-bold text-gray-500 tracking-wider mb-2">Minutes per visit</label>
+                                <select
+                                    value={slotMinutes}
+                                    onChange={(e) => setSlotMinutes(e.target.value)}
+                                    className="w-full px-4 py-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all font-semibold text-gray-700 shadow-sm appearance-none cursor-pointer"
+                                >
+                                    <option value="">Clinic default (15 minutes)</option>
+                                    {[10, 15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} minutes</option>)}
+                                </select>
+                            </div>
+
+                            <div className="space-y-3">
+                                {hours.map((row, index) => (
+                                    <div key={index} className="flex flex-wrap items-center gap-2">
+                                        <select
+                                            value={row.day}
+                                            onChange={(e) => changeHour(index, { day: e.target.value })}
+                                            aria-label="Day"
+                                            className="min-w-[5.5rem] flex-1 px-3 py-2.5 rounded-xl bg-white border border-gray-100 outline-none focus:border-teal-500 font-semibold text-gray-700 shadow-sm"
+                                        >
+                                            {DAYS.map((d) => <option key={d}>{d}</option>)}
+                                        </select>
+                                        <input
+                                            type="time"
+                                            value={row.startTime}
+                                            onChange={(e) => changeHour(index, { startTime: e.target.value })}
+                                            aria-label="From"
+                                            className="min-w-[7rem] flex-1 px-3 py-2.5 rounded-xl bg-white border border-gray-100 outline-none focus:border-teal-500 font-semibold text-gray-700 shadow-sm"
+                                        />
+                                        <input
+                                            type="time"
+                                            value={row.endTime}
+                                            onChange={(e) => changeHour(index, { endTime: e.target.value })}
+                                            aria-label="To"
+                                            className="min-w-[7rem] flex-1 px-3 py-2.5 rounded-xl bg-white border border-gray-100 outline-none focus:border-teal-500 font-semibold text-gray-700 shadow-sm"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setHours((rows) => rows.filter((_, i) => i !== index))}
+                                            aria-label="Remove these hours"
+                                            className="p-2.5 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors"
+                                        >
+                                            <Trash2 size={18} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="mt-5 flex flex-wrap gap-3">
+                                <button type="button" onClick={addHour} className="btn-outline !py-2 text-sm flex items-center gap-2"><Plus size={16} /> Add hours</button>
+                                <button type="button" onClick={addWeek} className="btn-outline !py-2 text-sm">Mon–Sat, 10:00 – 14:00</button>
                             </div>
                         </div>
 

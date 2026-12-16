@@ -4,8 +4,8 @@ const Appointment = require('../models/Appointment');
 const DoctorQueue = require('../models/DoctorQueue');
 const QueueActivity = require('../models/QueueActivity');
 const User = require('../models/User');
-const { dayOf, today, readableDate, readableTime } = require('./clinicTime');
-const { notifyPatient } = require('./patientNotify');
+const { dayOf, today } = require('./clinicTime');
+const { notifyPatient, NOTIFY_FIELDS } = require('./patientNotify');
 const { publishQueue } = require('./realtime');
 
 const OPEN = ['pending', 'scheduled']; // appointment statuses that still need a visit
@@ -73,7 +73,7 @@ const averageMinutes = async (doctorId) => {
 const snapshot = async (doctorId, day) => {
     const [rows, queue, average] = await Promise.all([
         Appointment.find({ doctor: doctorId, 'token.day': day })
-            .populate('patient', 'name email phone age gender')
+            .populate('patient', `${NOTIFY_FIELDS} age gender`)
             .lean(),
         DoctorQueue.findOne({ doctor: doctorId, day }).lean(),
         averageMinutes(doctorId)
@@ -119,26 +119,24 @@ const patientStatus = (item, queue) => {
     return !queue.paused && item.waitMinutes <= ALERT_MINUTES ? 'approaching' : 'waiting';
 };
 
-const visitLines = (appointment, doctorName) => [
-    ['Doctor', `Dr. ${doctorName}`],
-    ['Date', readableDate(appointment.appointmentDate)],
-    ['Expected time', readableTime(appointment.appointmentDate)],
-    ['Token number', label(appointment.token.number)]
-];
-
 // Booking confirmation, and the same details again after a change
-const sendBookingNotice = async (appointmentId, heading = 'Appointment confirmed') => {
+// kind: 'confirmed' (new booking), 'updated' (date or doctor changed) or 'token' (number changed)
+const sendBookingNotice = async (appointmentId, kind = 'confirmed') => {
     const appointment = await Appointment.findById(appointmentId)
-        .populate('patient', 'name email phone')
+        .populate('patient', NOTIFY_FIELDS)
         .populate('doctor', 'name')
         .lean();
     if (!appointment?.patient || !appointment.doctor) return;
-    const lines = visitLines(appointment, appointment.doctor.name);
     await notifyPatient(appointment.patient, {
-        title: `${heading}: Token ${label(appointment.token.number)}`,
-        message: `${appointment.patient.name}, your appointment with Dr. ${appointment.doctor.name} is on ${readableDate(appointment.appointmentDate)} at ${readableTime(appointment.appointmentDate)}. Your token number is ${label(appointment.token.number)}.`,
-        type: 'success',
-        lines
+        key: 'booking',
+        params: {
+            kind,
+            name: appointment.patient.name,
+            doctor: appointment.doctor.name,
+            when: appointment.appointmentDate,
+            token: appointment.token.number
+        },
+        type: 'success'
     });
 };
 
@@ -153,8 +151,8 @@ const sendOnce = async (item, kind, notice) => {
 };
 
 const sendTurnAlert = (item) => sendOnce(item, 'turn', {
-    title: `Token ${label(item.token.number)}: it is your turn`,
-    message: 'Your token number is now active. Please proceed for your consultation.',
+    key: 'turn',
+    params: { token: item.token.number },
     type: 'success'
 });
 
@@ -166,8 +164,8 @@ const sendApproachingAlerts = async (doctorId, day) => {
     for (const item of queue.waiting) {
         if (item.waitMinutes <= ALERT_MINUTES && !item.token.alerts?.approaching) {
             await sendOnce(item, 'approaching', {
-                title: `Token ${label(item.token.number)} is approaching`,
-                message: 'Your token number is approaching. Your turn is expected in approximately 15 minutes. Please be ready.',
+                key: 'approaching',
+                params: { token: item.token.number },
                 type: 'warning'
             });
         }
@@ -220,7 +218,7 @@ const afterEdit = async (before, appointmentId) => {
     if (open && (doctorChanged || dayChanged || !after.token?.number)) {
         const token = await newToken(after.doctor, after.appointmentDate);
         await Appointment.updateOne({ _id: after._id }, { $set: { token } });
-        await sendBookingNotice(after._id, 'Appointment updated');
+        await sendBookingNotice(after._id, 'updated');
     } else if (reopened) {
         await Appointment.updateOne({ _id: after._id }, {
             $set: { 'token.state': 'waiting' },
