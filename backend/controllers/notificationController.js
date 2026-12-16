@@ -1,4 +1,5 @@
 const Notification = require('../models/Notification');
+const User = require('../models/User');
 
 // Get all notifications for a user
 exports.getNotifications = async (req, res) => {
@@ -52,9 +53,10 @@ exports.markAllRead = async (req, res) => {
 // Function for other controllers to use to create notifications
 exports.createNotification = async (userId, title, message, type = 'info') => {
     try {
+        const person = await User.findById(userId).select('name managedBy').lean();
         const newNotification = new Notification({
-            user: userId,
-            title,
+            user: person?.managedBy || userId,
+            title: person?.managedBy ? `${person.name}: ${title}` : title,
             message,
             type
         });

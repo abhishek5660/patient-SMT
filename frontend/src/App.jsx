@@ -36,6 +36,7 @@ const {
     BillingPayments,
     ProfileSettings,
     BloodDonors,
+    FamilyMembers,
     MyEmergencyCard,
 } = patientPages;
 
@@ -90,6 +91,7 @@ function App() {
               <Route path="billing" element={<BillingPayments />} />
               <Route path="profile" element={<ProfileSettings />} />
               <Route path="donors" element={<BloodDonors />} />
+              <Route path="family" element={<FamilyMembers />} />
               <Route path="emergency" element={<MyEmergencyCard />} />
               <Route path="health" element={<HealthCamps embedded />} />
             </Route>

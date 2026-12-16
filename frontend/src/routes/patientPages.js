@@ -8,6 +8,7 @@ export const patientPages = {
     MedicalReports: lazyPage(() => import('../components/patient/MedicalReports')),
     BillingPayments: lazyPage(() => import('../components/patient/BillingPayments')),
     ProfileSettings: lazyPage(() => import('../components/patient/ProfileSettings')),
+    FamilyMembers: lazyPage(() => import('../components/patient/FamilyMembers')),
     BloodDonors: lazyPage(() => import('../components/patient/BloodDonors')),
     MyEmergencyCard: lazyPage(() => import('../components/patient/MyEmergencyCard')),
 };

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './member.js'
 import App from './App.jsx'
 
 // After a new deployment an open tab may ask for old files: reload once.

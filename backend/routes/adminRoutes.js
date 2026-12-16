@@ -14,6 +14,7 @@ const {
 
 const { listAdmins, inviteAdmin, revokeInvitation } = require('../controllers/adminInviteController');
 const health = require('../controllers/healthController');
+const { createWalkIn } = require('../controllers/walkInController');
 
 const router = express.Router();
 
@@ -35,6 +36,7 @@ router.get('/payments', getAllPayments);
 router.post('/doctors', addDoctor);
 router.put('/doctors/:id', updateDoctor);
 router.put('/doctors/:id/approval', setDoctorApproval);
+router.post('/walk-in', createWalkIn);
 router.get('/health-posts', health.listAll);
 router.post('/health-posts', health.create);
 router.delete('/health-posts/:id', health.remove);

@@ -854,20 +854,18 @@ header h1, main h1, main h2.text-3xl, main h2.bg-clip-text {
   accent-color: var(--tangerine);
 }
 
-/* Printing the emergency card: only the card goes on paper */
+/* Printing a card or token slip: only its copy goes on paper (see ui/print.js) */
+#print-root {
+  display: none;
+}
+
 @media print {
-  body:has(.print-card) * {
-    visibility: hidden;
+  body:has(#print-root) > :not(#print-root) {
+    display: none !important;
   }
 
-  body:has(.print-card) .print-card,
-  body:has(.print-card) .print-card * {
-    visibility: visible;
-  }
-
-  body:has(.print-card) .print-card {
-    position: fixed;
-    inset: 0 auto auto 0;
+  #print-root {
+    display: block;
     width: 8.5cm;
     text-align: center;
   }

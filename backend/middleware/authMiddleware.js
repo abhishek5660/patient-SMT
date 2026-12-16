@@ -1,6 +1,15 @@
 const jwt = require('jsonwebtoken');
+const { isValidObjectId } = require('mongoose');
 const User = require('../models/User');
 const { isAuthorizedAdmin } = require('../utils/auth');
+
+// The only places where a patient may act for a family member: that member's own
+// medical data. Sign-in, profile, alerts and donor settings stay with the account.
+const MEMBER_PATHS = ['/api/appointments', '/api/prescriptions', '/api/queue/mine', '/api/reports', '/api/invoices', '/api/payments', '/api/reviews', '/api/emergency', '/api/medical-records'];
+const memberPath = (req) => {
+    const path = `${req.baseUrl}${req.path}`.replace(/\/$/, '').toLowerCase();
+    return MEMBER_PATHS.some((allowed) => path === allowed || path.startsWith(`${allowed}/`));
+};
 
 const protect = async (req, res, next) => {
     let token;
@@ -25,6 +34,16 @@ const protect = async (req, res, next) => {
             }
             user.adminSessionKey = undefined;
             req.user = user;
+
+            const wanted = req.headers['x-member'];
+            if (wanted && user.role === 'patient' && memberPath(req)) {
+                const member = isValidObjectId(wanted)
+                    && await User.findOne({ _id: wanted, managedBy: user._id, familyRemoved: { $ne: true } });
+                // Never fall back to the account: a booking must not go to the wrong person
+                if (!member) return res.status(403).json({ message: 'That family member is not on your account', code: 'NOT_FAMILY' });
+                req.account = user;
+                req.user = member;
+            }
 
             next();
         } catch (error) {

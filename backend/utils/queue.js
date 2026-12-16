@@ -178,7 +178,9 @@ const queueChanged = async (doctorId, day, extraPatients = []) => {
     if (!day) return;
     try {
         const patients = await Appointment.find({ doctor: doctorId, 'token.day': day }).distinct('patient');
-        publishQueue(doctorId, [...patients, ...extraPatients]);
+        const everyone = [...patients, ...extraPatients];
+        const managers = await User.find({ _id: { $in: everyone }, managedBy: { $ne: null } }).distinct('managedBy');
+        publishQueue(doctorId, [...everyone, ...managers]);
         await sendApproachingAlerts(doctorId, day);
     } catch (error) {
         console.error('Queue refresh failed:', error.message);

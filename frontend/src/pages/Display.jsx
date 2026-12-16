@@ -1,14 +1,18 @@
 // Waiting room screen: which token each doctor is seeing now. Numbers only.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { Maximize } from 'lucide-react';
+import { Maximize, Volume2, VolumeX } from 'lucide-react';
+import { announceReady, announceToken, canSpeak, hasHindiVoice, stopSpeaking } from '../components/ui/announce';
 import API_BASE_URL from '../config';
 import { useT, uiLocale, LanguageSwitch } from '../i18n/LanguageContext';
 
 const REFRESH_MS = 8000;
 
 const Display = () => {
-    const { t } = useT();
+    const { t, lang } = useT();
+    const [sound, setSound] = useState(false);
+    // The token last seen for each doctor, to know when a new one is called
+    const seen = useRef(null);
     const [rows, setRows] = useState(null);
     const [offline, setOffline] = useState(false);
     const [now, setNow] = useState(() => new Date());
@@ -19,6 +23,22 @@ const Display = () => {
             .then(({ data }) => { setRows(data.data); setOffline(false); })
             .catch(() => setOffline(true));
     }, []);
+
+    useEffect(() => {
+        if (!rows) return;
+        const before = seen.current;
+        seen.current = new Map(rows.map((row) => [row.id, row.nowServing]));
+        if (!sound || !before) return;
+        rows.filter((row) => row.nowServing && before.get(row.id) !== row.nowServing)
+            .forEach((row) => announceToken(Number(row.nowServing), row.name, lang));
+    }, [rows, sound, lang]);
+
+    // Browsers allow sound only after a tap
+    const toggleSound = () => {
+        if (sound) stopSpeaking();
+        else announceReady(lang);
+        setSound(!sound);
+    };
 
     useEffect(() => {
         load();
@@ -35,12 +55,18 @@ const Display = () => {
                 </div>
                 <div className="flex items-center gap-3">
                     <LanguageSwitch />
+                    {canSpeak() && (
+                        <button type="button" onClick={toggleSound} aria-pressed={sound} className={`flex items-center gap-2 border-2 border-white px-3 py-2 text-sm font-bold ${sound ? 'bg-white text-slate-900' : ''}`}>
+                            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} {sound ? t('Sound on') : t('Sound off')}
+                        </button>
+                    )}
                     <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} className="flex items-center gap-2 border-2 border-white px-3 py-2 text-sm font-bold">
                         <Maximize size={16} /> {t('Full screen')}
                     </button>
                 </div>
             </header>
 
+            {sound && lang === 'hi' && !hasHindiVoice() && <p className="mb-4 text-sm font-semibold text-amber-400">{t('This device has no Hindi voice, so numbers are spoken in English.')}</p>}
             {offline && <p className="mb-4 text-sm font-semibold text-red-400">{t('Connection problem. Showing the last known status.')}</p>}
             {!rows && !offline && <p className="animate-pulse text-xl">{t('Please wait...')}</p>}
             {rows?.length === 0 && <p className="text-2xl font-semibold opacity-80">{t('No queue right now')}</p>}

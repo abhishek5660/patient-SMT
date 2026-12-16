@@ -1,5 +1,6 @@
 // Signed-in features: blood donors, the patient's emergency card and visit ratings
 const express = require('express');
+const family = require('../controllers/familyController');
 const rateLimit = require('../utils/rateLimit');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const { searchDonors } = require('../controllers/donorController');
@@ -16,5 +17,11 @@ router.route('/emergency/mine')
 router.post('/reviews', protect, authorize('patient'), saveReview);
 router.get('/reviews/mine', protect, authorize('patient'), myReviews);
 router.get('/reviews/doctor', protect, authorize('doctor'), doctorReviews);
+
+// Family members: always the signed-in account itself
+router.get('/family', protect, authorize('patient'), family.list);
+router.post('/family', protect, authorize('patient'), family.add);
+router.put('/family/:id', protect, authorize('patient'), family.update);
+router.delete('/family/:id', protect, authorize('patient'), family.remove);
 
 module.exports = router;

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { Copy, Printer, RefreshCw, Siren } from 'lucide-react';
 import API_BASE_URL from '../../config';
 import { useT } from '../../i18n/LanguageContext';
 import { QrCode } from '../ui/qr';
+import { printCard } from '../ui/print';
 import { PageSkeleton } from '../ui/Loaders';
 
 const GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -16,6 +17,7 @@ const MyEmergencyCard = () => {
     const { t } = useT();
     const [card, setCard] = useState(null);
     const [busy, setBusy] = useState(false);
+    const cardRef = useRef(null);
 
     useEffect(() => {
         axios.get(`${API_BASE_URL}/api/emergency/mine`, auth())
@@ -82,7 +84,7 @@ const MyEmergencyCard = () => {
                         </>
                     ) : (
                         <>
-                            <div className="print-card mx-auto max-w-xs border-2 border-slate-900 bg-white p-4">
+                            <div ref={cardRef} className="mx-auto max-w-xs border-2 border-slate-900 bg-white p-4">
                                 <p className="font-bold text-red-600">{t('Emergency card')}</p>
                                 <p className="text-lg font-semibold text-slate-900">{card.name}</p>
                                 <p className="text-2xl font-bold text-slate-900">{card.bloodGroup || '—'}</p>
@@ -91,7 +93,7 @@ const MyEmergencyCard = () => {
                             </div>
                             <p className="text-xs font-medium text-slate-500">{t('Print it for your wallet, or keep a screenshot on your phone’s lock screen.')}</p>
                             <div className="grid gap-2 sm:grid-cols-2">
-                                <button type="button" onClick={() => window.print()} className="btn-outline flex items-center justify-center gap-2"><Printer size={16} /> {t('Print')}</button>
+                                <button type="button" onClick={() => printCard(cardRef.current)} className="btn-outline flex items-center justify-center gap-2"><Printer size={16} /> {t('Print')}</button>
                                 <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => toast.success(t('Link copied')))} className="btn-outline flex items-center justify-center gap-2"><Copy size={16} /> {t('Copy link')}</button>
                                 <button type="button" disabled={busy} onClick={() => window.confirm(t('Make a new code? Old printed cards will stop working.')) && save({ enabled: true, newCode: true }, t('New code made'))} className="btn-outline flex items-center justify-center gap-2"><RefreshCw size={16} /> {t('New code')}</button>
                                 <button type="button" disabled={busy} onClick={() => save({ enabled: false }, t('Emergency card is off'))} className="btn-outline">{t('Turn off')}</button>

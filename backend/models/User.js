@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { newSessionKey } = require('../utils/auth');
+const { isNoLogin } = require('../utils/noLogin');
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -11,10 +12,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Please add an email'],
         unique: true,
-        match: [
-            /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-            'Please add a valid email'
-        ]
+        validate: {
+            validator: (value) => isNoLogin(value) || /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value),
+            message: 'Please add a valid email'
+        }
     },
     password: {
         type: String,
@@ -87,6 +88,13 @@ const userSchema = new mongoose.Schema({
         type: Number
     },
 
+    // Set on a family member's record: the account that manages it
+    managedBy: { type: mongoose.Schema.ObjectId, ref: 'User', index: true },
+    relation: { type: String },
+    familyRemoved: { type: Boolean },
+    // Created at the reception counter for a patient without an account
+    walkIn: { type: Boolean },
+
     // Blood donor finder: only patients who switch this on are listed
     city: { type: String, maxlength: 60 },
     donor: {
@@ -157,6 +165,14 @@ const userSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now
+    }
+});
+
+// Records without a sign-in have no real email address to show
+userSchema.set('toJSON', {
+    transform: (doc, ret) => {
+        if (isNoLogin(ret.email)) ret.email = '';
+        return ret;
     }
 });
 

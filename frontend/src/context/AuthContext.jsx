@@ -4,6 +4,7 @@ import API_BASE_URL from '../config';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { SplashLoader } from '../components/ui/Loaders';
+import { setMember } from '../member';
 
 const AuthContext = createContext();
 
@@ -49,6 +50,7 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, { email, password });
             localStorage.setItem('token', data.token);
+            setMember(null);
             setUser(data);
             toast.success('Login successful');
 
@@ -66,6 +68,7 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data } = await axios.post(`${API_BASE_URL}/api/auth/register`, userData);
             localStorage.setItem('token', data.token);
+            setMember(null);
             setUser(data);
             toast.success('Registration successful');
 
@@ -81,6 +84,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = () => {
         localStorage.removeItem('token');
+        setMember(null);
         setUser(null);
         navigate('/login');
         toast.info('Logged out');

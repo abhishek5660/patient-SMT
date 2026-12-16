@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { Pause, PhoneCall, Play, Search, Ticket } from 'lucide-react';
+import { MonitorPlay, Pause, PhoneCall, Play, Search, Ticket, UserPlus } from 'lucide-react';
+import WalkInModal from './WalkInModal';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import API_BASE_URL from '../../config';
 import { auth, useQueueData } from '../../live';
@@ -113,6 +114,7 @@ const TokenManagement = () => {
     const [search, setSearch] = useState('');
     const [editing, setEditing] = useState(null);
     const [busy, setBusy] = useState(false);
+    const [walkIn, setWalkIn] = useState(false);
 
     useEffect(() => {
         const timer = setTimeout(() => setSearch(typed.trim()), 300);
@@ -184,8 +186,13 @@ const TokenManagement = () => {
                     <h2 className="text-3xl font-semibold tracking-tight text-slate-800">Token Management</h2>
                     <p className="mt-1 font-medium text-slate-500">Live queues for every doctor.</p>
                 </div>
-                <LiveDot />
+                <div className="flex flex-wrap items-center gap-3">
+                    <LiveDot />
+                    <a href="/display" target="_blank" rel="noreferrer" className="btn-outline flex items-center gap-2 !px-3 !py-2 text-sm"><MonitorPlay size={16} /> Waiting room screen</a>
+                    <button type="button" onClick={() => setWalkIn(true)} className="btn-primary flex items-center gap-2 !px-4 !py-2 text-sm"><UserPlus size={16} /> Walk-in token</button>
+                </div>
             </div>
+            <WalkInModal isOpen={walkIn} onClose={() => setWalkIn(false)} doctors={data.doctors} onDone={reload} />
             {error && <p className="text-sm font-semibold text-red-600">Connection problem. Showing the last known queue.</p>}
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

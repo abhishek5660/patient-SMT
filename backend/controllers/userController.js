@@ -210,6 +210,7 @@ exports.updateUserProfile = async (req, res) => {
             throw error;
         }
         if (updatedUser.profileImage !== previousImage) await removeFile(previousImage, user._id);
+        if (updatedUser.role === 'patient') await User.updateMany({ managedBy: updatedUser._id }, { phone: updatedUser.phone });
         if (passwordChanged) await recordSecurityEvent(user._id, 'password_changed', req);
 
         // Do not return password
