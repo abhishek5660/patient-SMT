@@ -3,10 +3,12 @@ const mongoose = require('mongoose');
 const HealthPost = require('../models/HealthPost');
 const { today } = require('../utils/clinicTime');
 const { isDay } = require('../utils/slots');
+const { readPoint } = require('../utils/geo');
 
 const view = (post) => ({
     id: post._id, kind: post.kind, title: post.title, details: post.details,
-    date: post.date || '', time: post.time || '', place: post.place || '', city: post.city || ''
+    date: post.date || '', time: post.time || '', place: post.place || '', city: post.city || '',
+    lat: post.lat ?? null, lng: post.lng ?? null
 });
 
 const handleError = (res, error) => {
@@ -53,6 +55,9 @@ exports.create = async (req, res) => {
         if (post.kind !== 'tip') {
             post.date = clean('date');
             if (!isDay(post.date) || post.date < today()) return refuse('Choose today or a later date');
+            const point = readPoint(req.body?.lat, req.body?.lng);
+            if (point === false) return refuse('The map location is not valid');
+            Object.assign(post, point);
         }
 
         const saved = await HealthPost.create({ ...post, createdBy: req.user._id });

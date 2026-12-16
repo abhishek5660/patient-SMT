@@ -6,6 +6,7 @@ import { Droplet, Phone, Search } from 'lucide-react';
 import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
 import { useT, uiLocale } from '../../i18n/LanguageContext';
+import MapView from '../ui/MapView';
 
 const GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
@@ -21,6 +22,9 @@ const BloodDonors = () => {
     const [results, setResults] = useState(null);
     const [saving, setSaving] = useState(false);
     const [searching, setSearching] = useState(false);
+    // The town that was searched, and its place on the map once asked for
+    const [town, setTown] = useState('');
+    const [area, setArea] = useState(null);
 
     const show = (u) => {
         const bloodGroup = u.bloodGroup || '';
@@ -56,11 +60,23 @@ const BloodDonors = () => {
         try {
             const { data } = await axios.get(`${API_BASE_URL}/api/donors`, { ...auth(), params: query });
             setResults(data.data);
+            setTown(query.city.trim());
+            setArea(null);
         } catch (error) {
             setResults(null);
             toast.error(error.response?.data?.message || t('Could not check right now. Please try again.'));
         } finally {
             setSearching(false);
+        }
+    };
+
+    const showArea = async () => {
+        try {
+            const { data } = await axios.get(`${API_BASE_URL}/api/places/find`, { ...auth(), params: { q: town } });
+            if (data.data) setArea(data.data);
+            else toast.info(t('This town was not found on the map'));
+        } catch {
+            toast.error(t('The map is not available right now'));
         }
     };
 
@@ -104,6 +120,15 @@ const BloodDonors = () => {
                             <a href={`tel:${donor.phone}`} className="btn-outline flex items-center gap-2 !py-2 text-sm"><Phone size={16} /> {donor.phone}</a>
                         </div>
                     ))}
+                    {results && town && !area && (
+                        <button type="button" onClick={showArea} className="btn-outline w-full !py-2 text-sm">{t('Show a map of {city}', { city: town })}</button>
+                    )}
+                    {area && (
+                        <div className="space-y-1">
+                            <MapView lat={area.lat} lng={area.lng} span={0.06} marker={false} title={t('Map of {name}', { name: town })} />
+                            <p className="text-xs font-medium text-slate-500">{t('This is only a map of the town. No donor’s location is shown.')}</p>
+                        </div>
+                    )}
                 </section>
 
                 <section className="glass-card space-y-4 p-5">

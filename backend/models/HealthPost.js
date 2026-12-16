@@ -9,6 +9,9 @@ const healthPostSchema = new mongoose.Schema({
     time: { type: String, maxlength: 40 },
     place: { type: String, maxlength: 160 },
     city: { type: String, maxlength: 60 },
+    // Pin on the map (optional)
+    lat: { type: Number },
+    lng: { type: Number },
     createdBy: { type: mongoose.Schema.ObjectId, ref: 'User' },
     createdAt: { type: Date, default: Date.now }
 });

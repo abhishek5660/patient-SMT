@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { CalendarDays, Lightbulb, MapPin, Syringe, Tent } from 'lucide-react';
+import { CalendarDays, Lightbulb, MapPin, Navigation, Syringe, Tent } from 'lucide-react';
+import MapView from '../components/ui/MapView';
+import { directionsUrl, hasPoint } from '../components/ui/geo';
 import API_BASE_URL from '../config';
 import { useT, uiLocale } from '../i18n/LanguageContext';
 import PublicShell, { PublicLinks } from '../components/ui/PublicShell';
@@ -11,10 +13,13 @@ const dateText = (day) => new Date(`${day}T00:00:00`).toLocaleDateString(uiLocal
 const Event = ({ post }) => {
     const { t } = useT();
     const Icon = post.kind === 'camp' ? Tent : Syringe;
+    // The map is loaded only when asked for, to save mobile data
+    const [open, setOpen] = useState(false);
+    const words = [post.place, post.city].filter(Boolean).join(', ');
     return (
         <article className="glass-card flex gap-4 p-4 sm:p-5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-slate-900 text-blue-500"><Icon size={22} /></span>
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-xs font-bold text-slate-500">{post.kind === 'camp' ? t('Health camp') : t('Vaccination day')}</p>
                 <h3 className="text-lg font-semibold text-slate-800">{post.title}</h3>
                 <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-slate-700">
@@ -24,6 +29,19 @@ const Event = ({ post }) => {
                     <p className="flex items-center gap-2 text-sm text-slate-600"><MapPin size={15} /> {[post.place, post.city].filter(Boolean).join(', ')}</p>
                 )}
                 <p className="whitespace-pre-line text-sm text-slate-600">{post.details}</p>
+                {(words || hasPoint(post)) && (
+                    <div className="flex flex-wrap gap-2 pt-2">
+                        {hasPoint(post) && (
+                            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="btn-outline flex items-center gap-2 !px-3 !py-1.5 text-sm">
+                                <MapPin size={15} /> {open ? t('Hide map') : t('Show map')}
+                            </button>
+                        )}
+                        <a href={directionsUrl(post, words)} target="_blank" rel="noreferrer" className="btn-outline flex items-center gap-2 !px-3 !py-1.5 text-sm">
+                            <Navigation size={15} /> {t('Get directions')}
+                        </a>
+                    </div>
+                )}
+                {open && hasPoint(post) && <MapView lat={post.lat} lng={post.lng} title={t('Map of {name}', { name: post.title })} className="h-56" />}
             </div>
         </article>
     );

@@ -26,6 +26,7 @@ const HealthCamps = lazyPage(() => import('./pages/HealthCamps'));
 const EmergencyView = lazyPage(() => import('./pages/EmergencyView'));
 const VerifyPrescription = lazyPage(() => import('./pages/VerifyPrescription'));
 const Display = lazyPage(() => import('./pages/Display'));
+const ClinicMap = lazyPage(() => import('./pages/ClinicMap'));
 
 const {
     DashboardOverview,
@@ -60,6 +61,7 @@ const {
     FinancialManagement,
     AdminProfile,
     HealthPosts,
+    ClinicLocation,
 } = adminPages;
 
 function App() {
@@ -77,6 +79,7 @@ function App() {
             <Route path="/emergency/:code" element={<EmergencyView />} />
             <Route path="/verify/:code" element={<VerifyPrescription />} />
             <Route path="/display" element={<Display />} />
+            <Route path="/map" element={<ClinicMap />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/accept-invite/:token" element={<AcceptInvite />} />
@@ -94,6 +97,7 @@ function App() {
               <Route path="family" element={<FamilyMembers />} />
               <Route path="emergency" element={<MyEmergencyCard />} />
               <Route path="health" element={<HealthCamps embedded />} />
+              <Route path="map" element={<ClinicMap embedded />} />
             </Route>
 
             {/* Doctor Routes */}
@@ -118,6 +122,7 @@ function App() {
               <Route path="financials" element={<FinancialManagement />} />
               <Route path="settings" element={<AdminProfile />} />
               <Route path="health" element={<HealthPosts />} />
+              <Route path="clinic" element={<ClinicLocation />} />
             </Route>
           </Routes>
         </Suspense>

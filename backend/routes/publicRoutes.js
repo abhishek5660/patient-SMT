@@ -3,6 +3,7 @@ const rateLimit = require('../utils/rateLimit');
 const { listDoctors, tokenStatus, display } = require('../controllers/publicController');
 const { listPublic } = require('../controllers/healthController');
 const { showCard } = require('../controllers/emergencyController');
+const { getClinic } = require('../controllers/placeController');
 const { verify } = require('../controllers/prescriptionController');
 
 const router = express.Router();
@@ -18,6 +19,7 @@ router.post('/token-status',
 
 // A waiting room screen asks every few seconds
 router.get('/display', rateLimit({ max: 400, minutes: 10 }), display);
+router.get('/clinic', rateLimit({ max: 120, minutes: 10 }), getClinic);
 router.get('/health-posts', rateLimit({ max: 120, minutes: 10 }), listPublic);
 router.get('/emergency/:code', rateLimit({ max: 60, minutes: 10 }), showCard);
 router.get('/verify/:code', rateLimit({ max: 60, minutes: 10 }), verify);

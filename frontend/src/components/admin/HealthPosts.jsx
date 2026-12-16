@@ -3,9 +3,11 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { Trash2 } from 'lucide-react';
 import API_BASE_URL from '../../config';
+import LocationPicker from './LocationPicker';
+import { hasPoint } from '../ui/geo';
 
 const KINDS = { camp: 'Health camp', vaccination: 'Vaccination day', tip: 'Health tip' };
-const EMPTY = { kind: 'camp', title: '', details: '', date: '', time: '', place: '', city: '' };
+const EMPTY = { kind: 'camp', title: '', details: '', date: '', time: '', place: '', city: '', lat: null, lng: null };
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const label = 'mb-1 block text-xs font-bold text-slate-500';
 
@@ -81,6 +83,11 @@ const HealthPosts = () => {
                             {input('time', 'Time (for example 10 am to 2 pm)', { maxLength: 40 })}
                             {input('place', 'Place', { maxLength: 160 })}
                             {input('city', 'City or town', { maxLength: 60 })}
+                            <LocationPicker
+                                value={hasPoint(form) ? { lat: form.lat, lng: form.lng } : null}
+                                onChange={(point) => setForm((old) => ({ ...old, lat: point?.lat ?? null, lng: point?.lng ?? null }))}
+                                suggestion={[form.place, form.city].filter(Boolean).join(', ')}
+                            />
                         </>
                     )}
                     <button type="submit" disabled={saving} className="btn-primary w-full">{saving ? 'Publishing...' : 'Publish'}</button>

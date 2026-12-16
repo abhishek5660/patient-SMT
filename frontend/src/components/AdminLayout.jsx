@@ -9,7 +9,7 @@ import BottomNav from './ui/BottomNav';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
-    Settings, Menu, Bell, Shield, ChevronRight, X, Ticket, HeartPulse } from 'lucide-react';
+    Settings, Menu, Bell, Shield, ChevronRight, X, Ticket, HeartPulse, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GlobalSearch from './admin/GlobalSearch';
 import { profileImageUrl } from './ui/profileImage';
@@ -104,6 +104,7 @@ const AdminLayout = ({ children }) => {
         { path: '/admin-dashboard/queue', label: 'Token Queue', short: 'Tokens', icon: Ticket, dock: true },
         { path: '/admin-dashboard/financials', label: 'Financials', icon: CreditCard },
         { path: '/admin-dashboard/health', label: 'Health Camps', icon: HeartPulse },
+        { path: '/admin-dashboard/clinic', label: 'Clinic Location', icon: MapPin },
         { path: '/admin-dashboard/settings', label: 'Settings', icon: Settings },
     ];
 

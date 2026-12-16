@@ -8,7 +8,7 @@ export const PublicLinks = () => {
     const { pathname } = useLocation();
     return (
         <nav className="flex flex-wrap gap-2">
-            {[['/doctors', 'Find a doctor'], ['/health', 'Health camps']].map(([to, label]) => (
+            {[['/doctors', 'Find a doctor'], ['/health', 'Health camps'], ['/map', 'Map']].map(([to, label]) => (
                 <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}
                     className={`border-2 border-slate-900 px-3 py-2 text-sm font-bold ${pathname === to ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}`}>
                     {t(label)}
