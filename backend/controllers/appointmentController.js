@@ -6,6 +6,8 @@ const { dayOf, today } = require('../utils/clinicTime');
 const { slotsForDay, slotProblem, isDay, addDays } = require('../utils/slots');
 const { compose } = require('../utils/messages');
 const { isValidObjectId } = require('mongoose');
+const { newCode } = require('../utils/codes');
+const { joinLink } = require('../utils/video');
 
 // @desc    Book an appointment
 // @route   POST /api/appointments
@@ -13,6 +15,7 @@ const { isValidObjectId } = require('mongoose');
 exports.bookAppointment = async (req, res) => {
     try {
         const { doctorId, appointmentDate, reason } = req.body;
+        const video = req.body.mode === 'video';
 
         const doctor = await User.findById(doctorId);
         if (!doctor || doctor.role !== 'doctor') {
@@ -39,6 +42,8 @@ exports.bookAppointment = async (req, res) => {
                     doctor: doctorId,
                     appointmentDate: when,
                     reason,
+                    mode: video ? 'video' : 'in_person',
+                    videoRoom: video ? newCode() : undefined,
                     token: await queue.newToken(doctor._id, when)
                 })
             };
@@ -58,6 +63,7 @@ exports.bookAppointment = async (req, res) => {
         await queue.sendBookingNotice(appointment._id);
         await queue.queueChanged(doctor._id, appointment.token.day);
 
+        appointment.videoRoom = undefined;
         res.status(201).json({
             success: true,
             data: appointment,
@@ -103,6 +109,25 @@ exports.getSlots = async (req, res) => {
                 slots: day.slots.filter((s) => !s.past).map((s) => ({ time: s.time, startsAt: s.start.toISOString(), available: s.available }))
             }
         });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    The video call link for one visit
+// @route   GET /api/appointments/:id/join
+// @access  Private (that visit's patient or doctor)
+exports.getJoinLink = async (req, res) => {
+    try {
+        const mine = req.user.role === 'doctor' ? 'doctor' : 'patient';
+        const appointment = isValidObjectId(req.params.id)
+            && await Appointment.findOne({ _id: req.params.id, [mine]: req.user.id }).select('+videoRoom');
+        if (!appointment || appointment.mode !== 'video') return res.status(404).json({ success: false, message: 'Video visit not found' });
+        if (!queue.OPEN.includes(appointment.status)) return res.status(400).json({ success: false, message: 'This visit is closed' });
+
+        res.set('Cache-Control', 'no-store');
+        res.status(200).json({ success: true, data: { url: await joinLink(appointment) } });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });

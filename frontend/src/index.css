@@ -853,3 +853,22 @@ header h1, main h1, main h2.text-3xl, main h2.bg-clip-text {
   height: 1.15rem;
   accent-color: var(--tangerine);
 }
+
+/* Printing the emergency card: only the card goes on paper */
+@media print {
+  body:has(.print-card) * {
+    visibility: hidden;
+  }
+
+  body:has(.print-card) .print-card,
+  body:has(.print-card) .print-card * {
+    visibility: visible;
+  }
+
+  body:has(.print-card) .print-card {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 8.5cm;
+    text-align: center;
+  }
+}

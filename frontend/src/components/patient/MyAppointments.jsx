@@ -12,7 +12,9 @@ import { format } from 'date-fns';
 import { useLive } from '../../live';
 import { useT, uiLocale } from '../../i18n/LanguageContext';
 import { clock } from '../../i18n/format';
+import JoinVideo from '../ui/JoinVideo';
 import Modal from '../ui/Modal';
+import { Stars, StarInput } from '../ui/Stars';
 import { TokenTicket, tokenLabel } from '../ui/queue';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
@@ -42,6 +44,30 @@ const MyAppointments = () => {
     const [slot, setSlot] = useState('');
     const [keepSlot, setKeepSlot] = useState('');
     const day = format(appointmentDate, 'yyyy-MM-dd');
+
+    const [mode, setMode] = useState('in_person');
+    // Ratings already given, by appointment, and the one being written
+    const [ratings, setRatings] = useState({});
+    const [rating, setRating] = useState(null);
+
+    const fetchRatings = () => axios.get(`${API_BASE_URL}/api/reviews/mine`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+        .then(({ data }) => setRatings(Object.fromEntries(data.data.map((r) => [r.appointment, r]))))
+        .catch(() => {});
+    useEffect(() => { fetchRatings(); }, []);
+
+    const saveRating = async (event) => {
+        event.preventDefault();
+        if (!rating.stars) return toast.error(t('Choose 1 to 5 stars'));
+        try {
+            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+            await axios.post(`${API_BASE_URL}/api/reviews`, { appointmentId: rating.id, rating: rating.stars, comment: rating.comment }, config);
+            toast.success(t('Thank you for your feedback!'));
+            setRating(null);
+            fetchRatings();
+        } catch (error) {
+            toast.error(error.response?.data?.message || t('Operation failed'));
+        }
+    };
 
     const fetchData = async () => {
         try {
@@ -119,7 +145,8 @@ const MyAppointments = () => {
                 const res = await axios.post(`${API_BASE_URL}/api/appointments`, {
                     doctorId: selectedDoctor,
                     appointmentDate: slot,
-                    reason
+                    reason,
+                    mode
                 }, config);
                 toast.success(t("Appointment Booked Successfully!"));
                 setTicket(res.data.ticket || null);
@@ -188,6 +215,7 @@ const MyAppointments = () => {
         setReason('');
         setSlot('');
         setKeepSlot('');
+        setMode('in_person');
         setAppointmentDate(new Date());
         setShowModal(true);
     };
@@ -318,6 +346,17 @@ const MyAppointments = () => {
                                     )}
                                 </div>
 
+                                {appt.mode === 'video' && !['cancelled', 'completed', 'no-show'].includes(appt.status) && (
+                                    <JoinVideo appointmentId={appt._id} className="btn-primary mb-3 w-full" />
+                                )}
+                                {appt.status === 'completed' && (
+                                    <button type="button"
+                                        onClick={() => setRating({ id: appt._id, doctor: appt.doctor?.name, stars: ratings[appt._id]?.rating || 0, comment: ratings[appt._id]?.comment || '' })}
+                                        className="btn-outline mb-3 flex w-full items-center justify-center gap-2">
+                                        {ratings[appt._id] ? <><Stars value={ratings[appt._id].rating} /> {t('Change rating')}</> : t('Rate this visit')}
+                                    </button>
+                                )}
+
                                 <div className="flex gap-3">
                                     {!['cancelled', 'completed', 'no-show'].includes(appt.status) ? (
                                         <>
@@ -355,6 +394,23 @@ const MyAppointments = () => {
                             <Link to="/patient-dashboard/token" className="btn-primary flex-1 text-center">{t('View live status')}</Link>
                         </div>
                     </div>
+                )}
+            </Modal>
+
+            <Modal isOpen={Boolean(rating)} onClose={() => setRating(null)} title={t('Rate this visit')} subtitle={rating ? `Dr. ${rating.doctor}` : ''} width="max-w-md">
+                {rating && (
+                    <form onSubmit={saveRating} className="space-y-4">
+                        <StarInput value={rating.stars} onChange={(stars) => setRating({ ...rating, stars })} label={t('Rate this visit')} />
+                        <textarea
+                            value={rating.comment}
+                            onChange={(e) => setRating({ ...rating, comment: e.target.value })}
+                            maxLength={500}
+                            className="input-field h-28 w-full resize-none"
+                            placeholder={t('Tell the doctor how it went (optional)')}
+                        />
+                        <p className="text-xs font-medium text-slate-500">{t('Your stars count in the public average. Your words are shown only to the doctor, without your name.')}</p>
+                        <button type="submit" className="btn-primary w-full">{t('Send rating')}</button>
+                    </form>
                 )}
             </Modal>
 
@@ -418,6 +474,20 @@ const MyAppointments = () => {
                                         )}
                                     </div>
                                 </div>
+
+                                {!editMode && (
+                                    <fieldset className="space-y-2">
+                                        <legend className="mb-2 text-xs font-semibold text-slate-400">{t('Type of visit')}</legend>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {[['in_person', 'Clinic visit'], ['video', 'Video call']].map(([value, text]) => (
+                                                <label key={value} className="alert-choice">
+                                                    <input type="radio" name="visit-mode" checked={mode === value} onChange={() => setMode(value)} />
+                                                    <span>{t(text)}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </fieldset>
+                                )}
 
                                 <div className="space-y-2">
                                     <label className="text-xs font-semibold text-slate-400 flex items-center gap-2">

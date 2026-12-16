@@ -6,6 +6,7 @@ const queue = require('../utils/queue');
 const { today } = require('../utils/clinicTime');
 const { weeklyHours, slotLength } = require('../utils/slots');
 const { lastTen, matchingPhone } = require('../utils/phone');
+const { ratingsFor } = require('./reviewController');
 
 // @route GET /api/public/doctors
 exports.listDoctors = async (req, res) => {
@@ -27,6 +28,7 @@ exports.listDoctors = async (req, res) => {
             }
         ]);
         const live = new Map(rows.map((row) => [String(row._id), row]));
+        const ratings = await ratingsFor(doctors.map((d) => d._id));
 
         res.set('Cache-Control', 'public, max-age=15');
         res.json({
@@ -45,10 +47,41 @@ exports.listDoctors = async (req, res) => {
                     defaultTimings: hours.isDefault,
                     slotMinutes: slotLength(doctor),
                     nowServing: now?.serving ?? null,
-                    waiting: now?.waiting ?? 0
+                    waiting: now?.waiting ?? 0,
+                    rating: ratings.get(String(doctor._id)) || null
                 };
             })
         });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @route GET /api/public/display
+// For a waiting room screen: token numbers only, never names
+exports.display = async (req, res) => {
+    try {
+        const day = today();
+        const busy = await Appointment.distinct('doctor', { 'token.day': day, status: { $ne: 'cancelled' } });
+        const doctors = await User.find({ _id: { $in: busy }, role: 'doctor', isApproved: true })
+            .select('name specialization').sort({ name: 1 }).lean();
+
+        const data = [];
+        for (const doctor of doctors) {
+            const snap = await queue.snapshot(doctor._id, day);
+            data.push({
+                id: doctor._id,
+                name: doctor.name,
+                specialization: doctor.specialization || '',
+                nowServing: snap.current ? queue.label(snap.current.token.number) : null,
+                next: snap.waiting.slice(0, 4).map((item) => queue.label(item.token.number)),
+                waiting: snap.waiting.length,
+                paused: snap.paused
+            });
+        }
+        res.set('Cache-Control', 'public, max-age=5');
+        res.json({ success: true, data });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });

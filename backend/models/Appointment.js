@@ -27,6 +27,16 @@ const appointmentSchema = new mongoose.Schema({
     notes: {
         type: String
     },
+    mode: {
+        type: String,
+        enum: ['in_person', 'video'],
+        default: 'in_person'
+    },
+    // Name of the video room for this visit; handed out only to its patient and doctor
+    videoRoom: {
+        type: String,
+        select: false
+    },
     // Place in the doctor's queue for the day. Only the server writes this.
     token: {
         number: Number,

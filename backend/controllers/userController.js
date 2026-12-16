@@ -4,6 +4,8 @@ const { passwordProblem } = require('../utils/passwordPolicy');
 const { saveFile, removeFile } = require('../utils/fileStore');
 const { LANGUAGES } = require('../utils/messages');
 const { cleanHours } = require('../utils/slots');
+const { cleanLink } = require('../utils/video');
+const { BLOOD_GROUPS } = require('./donorController');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -23,6 +25,19 @@ exports.getUserProfile = async (req, res) => {
             success: true,
             data: user
         });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    A doctor's saved video link
+// @route   GET /api/users/meeting-link
+// @access  Private/Doctor
+exports.getMeetingLink = async (req, res) => {
+    try {
+        const doctor = await User.findById(req.user.id).select('+meetingLink').lean();
+        res.status(200).json({ success: true, data: { meetingLink: doctor?.meetingLink || '' } });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });
@@ -97,6 +112,11 @@ exports.updateUserProfile = async (req, res) => {
 
         // A doctor's weekly hours and visit length, used for time slot booking
         if (user.role === 'doctor') {
+            if (req.body.meetingLink !== undefined) {
+                const link = cleanLink(req.body.meetingLink);
+                if (link === null) return res.status(400).json({ success: false, message: 'Use an https link from Google Meet, Zoom, Teams or Jitsi' });
+                user.meetingLink = link || undefined;
+            }
             if (req.body.slotMinutes !== undefined) {
                 const minutes = req.body.slotMinutes === '' ? null : Number(req.body.slotMinutes);
                 if (minutes !== null && !(Number.isInteger(minutes) && minutes >= 5 && minutes <= 120)) {
@@ -136,6 +156,23 @@ exports.updateUserProfile = async (req, res) => {
         if (req.body.bloodGroup !== undefined) user.bloodGroup = req.body.bloodGroup;
         if (req.body.dob !== undefined) {
             user.dob = req.body.dob === '' ? null : req.body.dob;
+        }
+
+        // Blood donor finder
+        if (req.body.city !== undefined) user.city = String(req.body.city).trim().slice(0, 60);
+        if (user.role === 'patient') {
+            if (req.body.lastDonated !== undefined) {
+                const last = req.body.lastDonated ? new Date(req.body.lastDonated) : null;
+                if (last && (Number.isNaN(last.getTime()) || last > new Date())) return res.status(400).json({ success: false, message: 'The last donation date cannot be in the future' });
+                user.set('donor.lastDonated', last);
+            }
+            if (req.body.donorAvailable !== undefined) {
+                const wants = on(req.body.donorAvailable);
+                if (wants && !(BLOOD_GROUPS.includes(user.bloodGroup) && user.city && String(user.phone || '').replace(/\D/g, '').length >= 10)) {
+                    return res.status(400).json({ success: false, message: 'Add your blood group, city and phone number to become a donor' });
+                }
+                user.set('donor.available', wants);
+            }
         }
 
         // Handle nested object
@@ -178,6 +215,7 @@ exports.updateUserProfile = async (req, res) => {
         // Do not return password
         const userResponse = updatedUser.toObject();
         delete userResponse.password;
+        delete userResponse.emergencyCode;
 
         res.status(200).json({
             success: true,

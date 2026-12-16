@@ -3,6 +3,7 @@ import axios from 'axios';
 import { User, Mail, DollarSign, Clock, Save, Camera, Briefcase, Phone, MapPin, Calendar, Lock, ShieldCheck, Trash2, Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
+import MyFeedback from './MyFeedback';
 import { useAuth } from '../../context/AuthContext';
 
 const DoctorProfile = () => {
@@ -29,6 +30,7 @@ const DoctorProfile = () => {
     const [hours, setHours] = useState([]);
     const [slotMinutes, setSlotMinutes] = useState('');
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const [meetingLink, setMeetingLink] = useState('');
     const changeHour = (index, change) => setHours((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
     const addHour = () => setHours((rows) => [...rows, { day: 'Mon', startTime: '10:00', endTime: '14:00' }]);
     const addWeek = () => setHours(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => ({ day, startTime: '10:00', endTime: '14:00' })));
@@ -56,6 +58,8 @@ const DoctorProfile = () => {
             });
             setHours((u.availableSlots || []).map(({ day, startTime, endTime }) => ({ day, startTime, endTime })));
             setSlotMinutes(u.slotMinutes || '');
+            const link = await axios.get(`${API_BASE_URL}/api/users/meeting-link`, config);
+            setMeetingLink(link.data.data.meetingLink);
             if (u.profileImage && u.profileImage !== 'default-profile.png') {
                 setPreview(`${API_BASE_URL}${u.profileImage.startsWith('/') ? '' : '/'}${u.profileImage}`);
             } else {
@@ -120,6 +124,7 @@ const DoctorProfile = () => {
             
             data.append('availableSlots', JSON.stringify(hours));
             data.append('slotMinutes', String(slotMinutes));
+            data.append('meetingLink', meetingLink);
             if (deleteProfilePic) {
                 data.append('deleteProfilePicture', 'true');
             }
@@ -418,6 +423,23 @@ const DoctorProfile = () => {
                             </div>
                         </div>
 
+                        {/* Video visits */}
+                        <div className="bg-white/60 backdrop-blur-xl border border-white/40 shadow-sm p-8 rounded-[2.5rem]">
+                            <h3 className="text-lg font-bold text-gray-900 mb-2">Video Visits</h3>
+                            <p className="mb-4 text-sm font-medium text-gray-500">
+                                Leave this empty to use a private Jitsi room for each visit (Jitsi may ask you to sign in to start the call). Or paste your own Google Meet, Zoom or Teams link.
+                            </p>
+                            <label className="block text-xs font-bold text-gray-500 tracking-wider mb-2" htmlFor="meeting-link">Your meeting link (optional)</label>
+                            <input
+                                id="meeting-link"
+                                type="url"
+                                value={meetingLink}
+                                onChange={(e) => setMeetingLink(e.target.value)}
+                                placeholder="https://meet.google.com/..."
+                                className="w-full px-4 py-3 rounded-xl bg-white border border-gray-100 outline-none focus:border-teal-500 font-semibold text-gray-700 shadow-sm"
+                            />
+                        </div>
+
                         {/* Security Info */}
                         <div className="bg-white/60 backdrop-blur-xl border border-white/40 shadow-sm p-8 rounded-[2.5rem]">
                             <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-3">
@@ -472,6 +494,10 @@ const DoctorProfile = () => {
                     </button>
                 </div>
             </form>
+
+            <div className="mt-8">
+                <MyFeedback />
+            </div>
         </div>
     );
 };

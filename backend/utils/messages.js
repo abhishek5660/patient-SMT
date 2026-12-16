@@ -63,6 +63,20 @@ const templates = {
             message: `${p.date} को ${p.time} पर आपकी अपॉइंटमेंट रद्द कर दी गई है।`
         })
     },
+    medicine: {
+        en: (p) => ({ title: 'Medicine reminder', message: `Time to take your medicine: ${p.list}.` }),
+        hi: (p) => ({ title: 'दवा लेने का समय', message: `अपनी दवा लेने का समय हो गया है: ${p.list}।` })
+    },
+    followup: {
+        en: (p) => ({
+            title: p.today ? 'Follow-up visit today' : 'Follow-up visit tomorrow',
+            message: `Dr. ${p.doctor} asked you to come for a follow-up on ${p.date}. Book your visit if you have not already.`
+        }),
+        hi: (p) => ({
+            title: p.today ? 'आज फ़ॉलो-अप विज़िट है' : 'कल फ़ॉलो-अप विज़िट है',
+            message: `Dr. ${p.doctor} ने आपको ${p.date} को दोबारा दिखाने के लिए कहा है। अगर अपॉइंटमेंट नहीं ली है तो बुक कर लें।`
+        })
+    },
     // A doctor or admin changed the status of a visit
     status: {
         en: (p) => ({

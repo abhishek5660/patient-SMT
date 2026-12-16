@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import AppointmentModal from './AppointmentModal';
 import API_BASE_URL from '../../config';
 import { useLive } from '../../live';
+import JoinVideo from '../ui/JoinVideo';
 
 const SummaryCard = ({ title, value, icon: Icon, color, trend }) => (
     <motion.div
@@ -272,6 +273,9 @@ const DoctorAppointments = () => {
                                     </span>
 
                                     <div className="flex items-center gap-2">
+                                        {appt.mode === 'video' && ['pending', 'scheduled'].includes(appt.status) && (
+                                            <JoinVideo appointmentId={appt._id} className="btn-primary !py-2 text-sm" />
+                                        )}
                                         {appt.status === 'scheduled' ? (
                                             <>
                                                 <button

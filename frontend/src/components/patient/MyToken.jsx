@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useQueueData } from '../../live';
 import { useT } from '../../i18n/LanguageContext';
 import { PageSkeleton } from '../ui/Loaders';
+import JoinVideo from '../ui/JoinVideo';
 import { LiveDot, QueueMessage, StatusPill, tokenLabel, visitDate, visitTime, waitText } from '../ui/queue';
 
 const NOTE = {
@@ -53,6 +54,10 @@ const TodayCard = ({ visit }) => {
                         <Figure label={t('Approx. wait')} value={waiting ? waitText(visit.waitMinutes, t) : '—'} />
                     </div>
 
+                    {visit.mode === 'video' && !['completed', 'cancelled', 'no_show'].includes(visit.status) && (
+                        <JoinVideo appointmentId={visit.id} className="btn-primary w-full" />
+                    )}
+
                     <p role="status" className={`border-l-4 px-4 py-3 text-sm font-semibold ${urgent ? 'border-blue-500 bg-blue-50 text-slate-800' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
                         {visit.paused && waiting ? t('The doctor’s queue is paused for a short while. Your token is safe.') : t(NOTE[visit.status] || '')}
                     </p>
@@ -99,6 +104,9 @@ const MyToken = () => {
                                     <p className="text-sm text-slate-500">{t('{date} at {time}', { date: visitDate(visit.appointmentDate), time: visitTime(visit.appointmentDate) })}</p>
                                 </div>
                                 <StatusPill status={visit.status} />
+                                {visit.mode === 'video' && visit.status !== 'cancelled' && (
+                                    <JoinVideo appointmentId={visit.id} className="btn-outline !py-2 text-sm" />
+                                )}
                             </li>
                         ))}
                     </ul>

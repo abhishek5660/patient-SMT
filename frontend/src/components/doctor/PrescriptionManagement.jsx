@@ -14,6 +14,7 @@ const PrescriptionManagement = () => {
         { name: '', dosage: '', frequency: '', duration: '' }
     ]);
     const [notes, setNotes] = useState('');
+    const [followUpDate, setFollowUpDate] = useState('');
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -53,7 +54,8 @@ const PrescriptionManagement = () => {
             await axios.post(`${API_BASE_URL}/api/prescriptions`, {
                 patientId: selectedPatient,
                 medicines,
-                notes
+                notes,
+                followUpDate
             }, config);
 
             toast.success("Prescription Sent to Patient!");
@@ -61,9 +63,10 @@ const PrescriptionManagement = () => {
             setSelectedPatient('');
             setMedicines([{ name: '', dosage: '', frequency: '', duration: '' }]);
             setNotes('');
+            setFollowUpDate('');
         } catch (error) {
             console.error(error);
-            toast.error("Failed to send prescription");
+            toast.error(error.response?.data?.message || "Failed to send prescription");
         } finally {
             setLoading(false);
         }
@@ -190,6 +193,21 @@ const PrescriptionManagement = () => {
                             className="w-full p-4 rounded-xl bg-white/50 border border-gray-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 outline-none transition-all h-32 resize-none"
                             placeholder="Dietary advice, precautions, next visit..."
                         />
+                    </div>
+
+                    <div className="max-w-md">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2" htmlFor="follow-up">Follow-up date (optional)</label>
+                        <input
+                            id="follow-up"
+                            type="date"
+                            value={followUpDate}
+                            min={new Intl.DateTimeFormat('en-CA').format(new Date())}
+                            onChange={(e) => setFollowUpDate(e.target.value)}
+                            className="input-field w-full"
+                        />
+                        <p className="mt-2 text-xs font-medium text-gray-500">
+                            The patient is reminded the day before and on the day. Medicine reminders work with frequencies like 1-0-1, “twice a day” or “night”, and durations like “5 days” or “2 weeks”.
+                        </p>
                     </div>
 
                     <div className="flex justify-end pt-4">

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User, Ticket } from 'lucide-react';
+import { LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User, Ticket, Droplet, Siren, HeartPulse } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
@@ -9,6 +9,9 @@ const navItems = [
     { path: '/patient-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
     { path: '/patient-dashboard/reports', label: 'Reports', icon: FileBarChart },
     { path: '/patient-dashboard/billing', label: 'Billing', icon: CreditCard, dock: true },
+    { path: '/patient-dashboard/donors', label: 'Blood Donors', icon: Droplet },
+    { path: '/patient-dashboard/emergency', label: 'Emergency Card', icon: Siren },
+    { path: '/patient-dashboard/health', label: 'Health Camps', icon: HeartPulse },
     { path: '/patient-dashboard/profile', label: 'Profile Settings', icon: User },
 ];
 

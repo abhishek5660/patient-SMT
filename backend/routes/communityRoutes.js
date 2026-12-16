@@ -1,0 +1,20 @@
+// Signed-in features: blood donors, the patient's emergency card and visit ratings
+const express = require('express');
+const rateLimit = require('../utils/rateLimit');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const { searchDonors } = require('../controllers/donorController');
+const { getMyCard, saveMyCard } = require('../controllers/emergencyController');
+const { saveReview, myReviews, doctorReviews } = require('../controllers/reviewController');
+
+const router = express.Router();
+
+// Limited per account, so the donor list cannot be copied out
+router.get('/donors', protect, rateLimit({ max: 30, minutes: 10, key: (req) => String(req.user._id) }), searchDonors);
+router.route('/emergency/mine')
+    .get(protect, authorize('patient'), getMyCard)
+    .put(protect, authorize('patient'), saveMyCard);
+router.post('/reviews', protect, authorize('patient'), saveReview);
+router.get('/reviews/mine', protect, authorize('patient'), myReviews);
+router.get('/reviews/doctor', protect, authorize('doctor'), doctorReviews);
+
+module.exports = router;

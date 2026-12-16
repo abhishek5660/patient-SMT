@@ -3,6 +3,7 @@ const {
     bookAppointment,
     getAppointments,
     getSlots,
+    getJoinLink,
     updateAppointmentStatus,
     deleteAppointment
 } = require('../controllers/appointmentController');
@@ -16,6 +17,7 @@ router.route('/')
     .get(protect, getAppointments);
 
 router.get('/slots', protect, getSlots);
+router.get('/:id/join', protect, authorize('patient', 'doctor'), getJoinLink);
 
 router.route('/:id')
     .put(protect, authorize('doctor', 'admin', 'patient'), updateAppointmentStatus)

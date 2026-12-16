@@ -22,6 +22,10 @@ const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
 const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'));
 const PublicDoctors = lazyPage(() => import('./pages/PublicDoctors'));
+const HealthCamps = lazyPage(() => import('./pages/HealthCamps'));
+const EmergencyView = lazyPage(() => import('./pages/EmergencyView'));
+const VerifyPrescription = lazyPage(() => import('./pages/VerifyPrescription'));
+const Display = lazyPage(() => import('./pages/Display'));
 
 const {
     DashboardOverview,
@@ -31,6 +35,8 @@ const {
     MedicalReports,
     BillingPayments,
     ProfileSettings,
+    BloodDonors,
+    MyEmergencyCard,
 } = patientPages;
 
 const {
@@ -52,6 +58,7 @@ const {
     TokenManagement,
     FinancialManagement,
     AdminProfile,
+    HealthPosts,
 } = adminPages;
 
 function App() {
@@ -65,6 +72,10 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/doctors" element={<PublicDoctors />} />
+            <Route path="/health" element={<HealthCamps />} />
+            <Route path="/emergency/:code" element={<EmergencyView />} />
+            <Route path="/verify/:code" element={<VerifyPrescription />} />
+            <Route path="/display" element={<Display />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/accept-invite/:token" element={<AcceptInvite />} />
@@ -78,6 +89,9 @@ function App() {
               <Route path="reports" element={<MedicalReports />} />
               <Route path="billing" element={<BillingPayments />} />
               <Route path="profile" element={<ProfileSettings />} />
+              <Route path="donors" element={<BloodDonors />} />
+              <Route path="emergency" element={<MyEmergencyCard />} />
+              <Route path="health" element={<HealthCamps embedded />} />
             </Route>
 
             {/* Doctor Routes */}
@@ -101,6 +115,7 @@ function App() {
               <Route path="queue" element={<TokenManagement />} />
               <Route path="financials" element={<FinancialManagement />} />
               <Route path="settings" element={<AdminProfile />} />
+              <Route path="health" element={<HealthPosts />} />
             </Route>
           </Routes>
         </Suspense>

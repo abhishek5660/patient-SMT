@@ -38,6 +38,7 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/queue', require('./routes/queueRoutes'));
 app.use('/api/public', require('./routes/publicRoutes'));
+app.use('/api', require('./routes/communityRoutes'));
 
 // Serve uploaded files: from the database, or from the folder for older ones
 const path = require('path');
@@ -51,6 +52,8 @@ app.get('/', (req, res) => {
 
 // Token alerts and tokens for older bookings
 require('./utils/queue').startQueueWatcher();
+// Medicine and follow-up reminders
+require('./utils/reminders').startReminderWatcher();
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

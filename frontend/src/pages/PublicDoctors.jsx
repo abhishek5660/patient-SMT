@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext';
 import { useT, LanguageSwitch } from '../i18n/LanguageContext';
 import { timingLines } from '../i18n/format';
 import SlowHint from '../components/ui/SlowHint';
+import { PublicLinks } from '../components/ui/PublicShell';
+import { Stars } from '../components/ui/Stars';
 import { StatusPill, tokenLabel, visitTime, waitText } from '../components/ui/queue';
 
 const Figure = ({ label, value }) => (
@@ -131,6 +133,11 @@ const DoctorCard = ({ doctor, user }) => {
                     <h3 className="font-semibold text-slate-900">Dr. {doctor.name}</h3>
                     <p className="text-sm font-bold text-primary">{doctor.specialization || t('General Practice')}</p>
                     {doctor.qualifications && <p className="text-xs text-slate-500">{doctor.qualifications}</p>}
+                    {doctor.rating && (
+                        <p className="mt-1 flex items-center gap-2 text-xs font-bold text-slate-600">
+                            <Stars value={doctor.rating.average} size={14} /> {doctor.rating.average} ({doctor.rating.count})
+                        </p>
+                    )}
                 </div>
             </div>
 
@@ -218,6 +225,8 @@ const PublicDoctors = () => {
                     <h1 className="text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">{t('Find a doctor')}</h1>
                     <p className="mt-1 font-medium text-slate-500">{t('See who is available, their timings and fees. No sign-in needed.')}</p>
                 </div>
+
+                <PublicLinks />
 
                 <TokenLookup />
 

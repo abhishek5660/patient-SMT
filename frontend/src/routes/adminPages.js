@@ -8,4 +8,5 @@ export const adminPages = {
     AdminAppointments: lazyPage(() => import('../components/admin/AdminAppointments')),
     FinancialManagement: lazyPage(() => import('../components/admin/FinancialManagement')),
     AdminProfile: lazyPage(() => import('../components/admin/AdminProfile')),
+    HealthPosts: lazyPage(() => import('../components/admin/HealthPosts')),
 };

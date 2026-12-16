@@ -5,6 +5,7 @@ import { PhoneCall, UserRound } from 'lucide-react';
 import API_BASE_URL from '../../config';
 import { auth, useQueueData } from '../../live';
 import Modal from '../ui/Modal';
+import JoinVideo from '../ui/JoinVideo';
 import { PageSkeleton } from '../ui/Loaders';
 import { LiveDot, QueueMessage, StatTile, StatusPill, tokenLabel, visitDate, visitTime, waitText } from '../ui/queue';
 
@@ -76,6 +77,7 @@ const DoctorQueue = () => {
                                 <p className="mt-1 text-sm text-slate-600">{current.reason}</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
+                                {current.mode === 'video' && <JoinVideo appointmentId={current.id} />}
                                 {current.state === 'called' && <button type="button" disabled={busy} onClick={() => act(current, 'start', 'Consultation started')} className="btn-primary">Start consultation</button>}
                                 <button type="button" disabled={busy} onClick={() => act(current, 'complete', 'Marked as completed')} className={current.state === 'serving' ? 'btn-primary' : 'btn-outline'}>Mark completed</button>
                                 <button type="button" disabled={busy} onClick={() => act(current, 'absent', 'Marked as absent')} className="btn-outline">Absent</button>
@@ -114,7 +116,7 @@ const DoctorQueue = () => {
                                 <tr key={item.id} className={`transition-colors hover:bg-blue-50/40 ${item.id === current?.id ? 'bg-blue-50' : ''}`}>
                                     <td className="px-5 py-3 text-lg font-semibold tabular-nums text-slate-800">{tokenLabel(item.token)}</td>
                                     <td className="px-5 py-3">
-                                        <p className="font-semibold text-slate-800">{item.patient.name}</p>
+                                        <p className="font-semibold text-slate-800">{item.patient.name}{item.mode === 'video' && <span className="badge badge-primary ml-2">Video</span>}</p>
                                         <p className="max-w-xs truncate text-xs text-slate-500">{item.reason}</p>
                                     </td>
                                     <td className="px-5 py-3 text-slate-600">

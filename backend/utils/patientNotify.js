@@ -14,14 +14,14 @@ const NOTIFY_FIELDS = 'name email phone language alertChannels';
 // booking or a call. Give either ready text ({ title, message }) or a template name
 // ({ key, params }) to have the text written in the patient's language.
 const notifyPatient = async (patient, notice) => {
-    const { type = 'info' } = notice;
+    const { type = 'info', email = true } = notice;
     const written = notice.key ? compose(patient.language, notice.key, notice.params) : notice;
     const { title, message } = written;
     const lines = written.lines || notice.lines || [];
     await createNotification(patient._id, title, message, type);
     publishNotification(patient._id);
 
-    if (isEmailConfigured() && patient.email) {
+    if (email && isEmailConfigured() && patient.email) {
         const details = lines.map(([label, value]) => `<tr><td style="padding:4px 16px 4px 0">${escapeHtml(label)}</td><td><b>${escapeHtml(value)}</b></td></tr>`).join('');
         sendEmail({
             to: patient.email,

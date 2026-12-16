@@ -87,6 +87,21 @@ const userSchema = new mongoose.Schema({
         type: Number
     },
 
+    // Blood donor finder: only patients who switch this on are listed
+    city: { type: String, maxlength: 60 },
+    donor: {
+        available: { type: Boolean, default: false },
+        lastDonated: Date
+    },
+
+    // Emergency card, shown to whoever scans the patient's QR code
+    allergies: { type: String, maxlength: 300 },
+    medicalConditions: { type: String, maxlength: 300 },
+    emergencyCode: { type: String, select: false, index: { unique: true, sparse: true } },
+
+    // A doctor's own video call room, if they prefer it over the built-in one
+    meetingLink: { type: String, select: false },
+
     // Language of the app and of the alerts sent to this person
     language: {
         type: String,

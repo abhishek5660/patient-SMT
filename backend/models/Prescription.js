@@ -34,6 +34,12 @@ const prescriptionSchema = new mongoose.Schema({
     notes: {
         type: String
     },
+    followUpDate: { type: String }, // 'YYYY-MM-DD'
+    // Medicine reminders: on for new prescriptions, the patient can switch them off
+    reminders: { type: Boolean, default: false },
+    remindersSent: { type: [String], select: false },
+    // Lets a pharmacist check a printed copy is genuine
+    verifyCode: { type: String, select: false, index: { unique: true, sparse: true } },
     date: {
         type: Date,
         default: Date.now
