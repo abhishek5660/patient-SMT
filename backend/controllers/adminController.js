@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Appointment = require('../models/Appointment');
 const Payment = require('../models/Payment');
@@ -184,6 +185,31 @@ exports.addDoctor = async (req, res) => {
         });
 
         res.status(201).json({ success: true, data: user });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    Show or hide a doctor on the public doctor list
+// @route   PUT /api/admin/doctors/:id/approval
+// @access  Private/Admin
+exports.setDoctorApproval = async (req, res) => {
+    try {
+        const { isApproved } = req.body;
+        if (typeof isApproved !== 'boolean') {
+            return res.status(400).json({ success: false, message: 'isApproved must be true or false' });
+        }
+
+        // Only this one field changes, so an incomplete older profile cannot block it
+        const doctor = mongoose.isValidObjectId(req.params.id) && await User.findOneAndUpdate(
+            { _id: req.params.id, role: 'doctor' },
+            { $set: { isApproved } },
+            { new: true }
+        ).select('name isApproved');
+        if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' });
+
+        res.status(200).json({ success: true, data: doctor });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });

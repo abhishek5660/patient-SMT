@@ -8,6 +8,7 @@ const {
     getAllPayments,
     addDoctor,
     updateDoctor,
+    setDoctorApproval,
     getPatientHistory
 } = require('../controllers/adminController');
 
@@ -32,5 +33,6 @@ router.get('/appointments', getAllAppointments);
 router.get('/payments', getAllPayments);
 router.post('/doctors', addDoctor);
 router.put('/doctors/:id', updateDoctor);
+router.put('/doctors/:id/approval', setDoctorApproval);
 
 module.exports = router;

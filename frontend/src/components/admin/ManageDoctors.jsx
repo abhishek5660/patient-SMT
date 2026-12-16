@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UserPlus, Trash2, Search, User, X, Mail, Navigation, HeartPulse, Edit2 } from 'lucide-react';
+import { UserPlus, Trash2, Search, User, X, Mail, Navigation, HeartPulse, Edit2, Eye, EyeOff } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import API_BASE_URL from '../../config';
 
@@ -64,6 +64,25 @@ const ManageDoctors = () => {
         } catch (error) {
             console.error(error);
             toast.error("Failed to delete doctor");
+        }
+    };
+
+    // Approved doctors appear on the public /doctors page
+    const [savingId, setSavingId] = useState(null);
+    const handleApproval = async (doc) => {
+        const isApproved = !doc.isApproved;
+        setSavingId(doc._id);
+        try {
+            const token = localStorage.getItem('token');
+            const config = { headers: { Authorization: `Bearer ${token}` } };
+            await axios.put(`${API_BASE_URL}/api/admin/doctors/${doc._id}/approval`, { isApproved }, config);
+            toast.success(isApproved ? "Doctor is now on the public list" : "Doctor is hidden from the public list");
+            setDoctors((list) => list.map((d) => (d._id === doc._id ? { ...d, isApproved } : d)));
+        } catch (error) {
+            console.error(error);
+            toast.error(error.response?.data?.message || "Failed to change approval");
+        } finally {
+            setSavingId(null);
         }
     };
 
@@ -214,10 +233,22 @@ const ManageDoctors = () => {
                                         <span className={`badge mx-auto ${doc.specialization ? 'badge-primary' : 'badge-neutral'}`}>
                                             {doc.specialization || 'General Practice'}
                                         </span>
+                                        <span className={`badge mx-auto mt-2 flex w-fit whitespace-nowrap ${doc.isApproved ? 'badge-success' : 'badge-warning'}`}>
+                                            {doc.isApproved ? 'On public list' : 'Not on public list'}
+                                        </span>
                                     </td>
                                     
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex justify-end gap-2">
+                                            <button
+                                                onClick={() => handleApproval(doc)}
+                                                disabled={savingId === doc._id}
+                                                className="btn-outline !py-1.5 !px-3 text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                                                title={doc.isApproved ? "Hide from the public doctor list" : "Show on the public doctor list"}
+                                            >
+                                                {doc.isApproved ? <EyeOff size={16} /> : <Eye size={16} />}
+                                                {doc.isApproved ? 'Hide' : 'Approve'}
+                                            </button>
                                             <button
                                                 onClick={() => openEditModal(doc)}
                                                 className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary hover:border-primary/20 hover:bg-blue-50 hover:shadow-sm rounded-xl transition-all inline-flex items-center justify-center transform hover:-translate-y-0.5"
