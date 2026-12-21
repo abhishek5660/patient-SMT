@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -9,6 +9,8 @@ import Register from './pages/Register';
 import { lazyPage } from './lazyPage';
 import { SplashLoader } from './components/ui/Loaders';
 import CustomCursor from './components/ui/CustomCursor';
+import IntroSplash from './components/ui/IntroSplash';
+import { shouldShowIntro } from './components/ui/introState';
 import RequireRole from './components/ui/RequireRole';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import { patientPages } from './routes/patientPages';
@@ -77,8 +79,10 @@ const Guarded = ({ children }) => {
 };
 
 function App() {
+  const [intro, setIntro] = useState(shouldShowIntro);
   return (
     <Router>
+      {intro && <IntroSplash onDone={() => setIntro(false)} />}
       <AuthProvider>
         <LanguageProvider>
         <Guarded>
