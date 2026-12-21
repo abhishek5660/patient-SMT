@@ -40,6 +40,25 @@ exports.changePassword = async (req, res) => {
     }
 };
 
+// @desc    Sign out of every device (all older logins stop working)
+// @route   POST /api/auth/logout-all
+// @access  Private/Patient or Doctor
+exports.logoutEverywhere = async (req, res) => {
+    try {
+        if (req.user.role === 'admin') {
+            return res.status(403).json({ message: 'Admin sessions end when the admin password is changed' });
+        }
+        await User.updateOne({ _id: req.user._id }, { $set: { tokensValidFrom: new Date() } });
+        await recordSecurityEvent(req.user._id, 'signed_out_everywhere', req);
+        const user = await User.findById(req.user._id);
+        // This device gets a fresh login so it stays signed in
+        res.json({ success: true, token: generateToken(user) });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
 // @desc    Recent account activity of the signed-in user
 // @route   GET /api/auth/security-log
 // @access  Private

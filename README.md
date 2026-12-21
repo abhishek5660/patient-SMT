@@ -53,6 +53,22 @@ A full-stack MERN application for managing hospital patients, doctors, and appoi
 3. System will redirect to the appropriate Dashboard.
 4. Logout using the Navbar button.
 
+## Tests
+
+The API has automated tests (about 500 checks: sign-in and sessions, queue, family members, maps,
+health readings, earnings and more). They start the real server on a throwaway database, so a
+MongoDB must be running (set `MONGO_TEST_URI` if it is not on `localhost:27017`).
+
+```bash
+cd backend
+npm test              # everything
+node tests/run.js map # only files with "map" in the name
+cd ../frontend
+npm run i18n          # every screen text must have a Hindi translation
+```
+
+GitHub runs both on every push (`.github/workflows/tests.yml`).
+
 ## Admin Accounts
 **First admin** (needs database access; run inside `backend`, the password is asked without being shown):
 ```bash

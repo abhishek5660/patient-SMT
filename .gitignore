@@ -67,3 +67,10 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Uploaded files live in the database now; never commit them
+backend/uploads/
+# Scratch output and the stray root build folder
+out.txt
+*_out.txt
+/dist/

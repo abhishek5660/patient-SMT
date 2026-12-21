@@ -142,6 +142,10 @@ const userSchema = new mongoose.Schema({
     passwordChangedAt: {
         type: Date
     },
+    // Patient and doctor logins issued before this time stop working ("sign out of all devices")
+    tokensValidFrom: {
+        type: Date
+    },
     resetPasswordToken: {
         type: String,
         select: false

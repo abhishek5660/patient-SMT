@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { recordSecurityEvent } = require('../utils/securityLog');
+const { generateToken } = require('../utils/auth');
 const { passwordProblem } = require('../utils/passwordPolicy');
 const { saveFile, removeFile } = require('../utils/fileStore');
 const { LANGUAGES } = require('../utils/messages');
@@ -220,7 +221,9 @@ exports.updateUserProfile = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            data: userResponse
+            data: userResponse,
+            // Older logins stopped working with the new password; this keeps this device signed in
+            ...(passwordChanged && updatedUser.role !== 'admin' ? { token: generateToken(updatedUser) } : {})
         });
     } catch (error) {
         console.error("Profile Update Error:", error);

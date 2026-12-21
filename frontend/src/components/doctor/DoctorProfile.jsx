@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
 import MyFeedback from './MyFeedback';
 import { useAuth } from '../../context/AuthContext';
+import SignOutEverywhere from '../ui/SignOutEverywhere';
 
 const DoctorProfile = () => {
     const { setUser } = useAuth();
@@ -130,7 +131,9 @@ const DoctorProfile = () => {
             }
             if (image) data.append('profileImage', image);
 
-            await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
+            const saved = await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
+            // A new password ends older logins; the server sends a fresh one for this device
+            if (saved.data?.token) localStorage.setItem('token', saved.data.token);
             toast.success("Profile Updated Successfully!");
             
             // Clear password fields after successful update
@@ -448,6 +451,8 @@ const DoctorProfile = () => {
                                 </div>
                                 Security Settings
                             </h3>
+
+                            <div className="mb-5"><SignOutEverywhere /></div>
 
                             <div className="space-y-5">
                                 <div>

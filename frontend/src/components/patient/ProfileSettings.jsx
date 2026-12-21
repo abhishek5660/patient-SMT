@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 import API_BASE_URL from '../../config';
 import { useAuth } from '../../context/AuthContext';
 import { useT, LanguageSwitch } from '../../i18n/LanguageContext';
+import SignOutEverywhere from '../ui/SignOutEverywhere';
 
 const ProfileSettings = () => {
     const { setUser } = useAuth();
@@ -132,7 +133,9 @@ const ProfileSettings = () => {
             }
             if (image) data.append('profileImage', image);
 
-            await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
+            const saved = await axios.put(`${API_BASE_URL}/api/users/profile`, data, config);
+            // A new password ends older logins; the server sends a fresh one for this device
+            if (saved.data?.token) localStorage.setItem('token', saved.data.token);
             toast.success(t('Profile updated successfully!'));
             
             // Clear password fields after successful update
@@ -453,6 +456,7 @@ const ProfileSettings = () => {
                             <p className="text-xs font-medium text-slate-500 italic">
                                 {t('Leave fields blank to retain your current password.')}
                             </p>
+                            <SignOutEverywhere />
 
                             <div className="space-y-5">
                                 <div className="space-y-2">

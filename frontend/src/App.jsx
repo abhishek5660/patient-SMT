@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from './context/AuthContext';
@@ -10,6 +10,7 @@ import { lazyPage } from './lazyPage';
 import { SplashLoader } from './components/ui/Loaders';
 import CustomCursor from './components/ui/CustomCursor';
 import RequireRole from './components/ui/RequireRole';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 import { patientPages } from './routes/patientPages';
 import { doctorPages } from './routes/doctorPages';
 import { adminPages } from './routes/adminPages';
@@ -27,6 +28,7 @@ const EmergencyView = lazyPage(() => import('./pages/EmergencyView'));
 const VerifyPrescription = lazyPage(() => import('./pages/VerifyPrescription'));
 const Display = lazyPage(() => import('./pages/Display'));
 const ClinicMap = lazyPage(() => import('./pages/ClinicMap'));
+const NotFound = lazyPage(() => import('./pages/NotFound'));
 
 const {
     DashboardOverview,
@@ -65,11 +67,18 @@ const {
     ClinicLocation,
 } = adminPages;
 
+// One crashed screen should not blank the whole app; going to another page clears it
+const Guarded = ({ children }) => {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+};
+
 function App() {
   return (
     <Router>
       <AuthProvider>
         <LanguageProvider>
+        <Guarded>
         <Suspense fallback={<SplashLoader />}>
           <Routes>
             <Route path="/" element={<Navigate to="/login" />} />
@@ -126,8 +135,11 @@ function App() {
               <Route path="health" element={<HealthPosts />} />
               <Route path="clinic" element={<ClinicLocation />} />
             </Route>
+
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </Guarded>
         <ToastContainer />
         <CustomCursor />
         </LanguageProvider>

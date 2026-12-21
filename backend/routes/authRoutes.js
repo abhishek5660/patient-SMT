@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { register, login, getMe } = require('../controllers/authController');
-const { changePassword, getSecurityLog, forgotPassword, resetPassword } = require('../controllers/securityController');
+const { changePassword, logoutEverywhere, getSecurityLog, forgotPassword, resetPassword } = require('../controllers/securityController');
 const { getInvitation, acceptInvitation } = require('../controllers/adminInviteController');
 const { protect } = require('../middleware/authMiddleware');
 const rateLimit = require('../utils/rateLimit');
@@ -15,6 +15,7 @@ router.post('/login', signInLimit, login);
 router.get('/profile', protect, getMe); // Using middleware to protect route
 router.get('/security-log', protect, getSecurityLog);
 router.put('/change-password', protect, changePassword);
+router.post('/logout-all', protect, logoutEverywhere);
 router.post('/forgot-password', linkRequestLimit, forgotPassword);
 router.put('/reset-password/:token', linkUseLimit, resetPassword);
 router.get('/invitations/:token', linkUseLimit, getInvitation);

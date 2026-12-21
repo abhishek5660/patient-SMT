@@ -21,7 +21,8 @@
       <p>MedCare needs the internet to show your token, visits and prescriptions. Please check your connection and try again.</p>
       <h1 style="margin-top:1.25rem">आप ऑफ़लाइन हैं</h1>
       <p>टोकन, विज़िट और पर्चे देखने के लिए MedCare को इंटरनेट चाहिए। कृपया कनेक्शन जाँचें और फिर कोशिश करें।</p>
-      <button type="button" onclick="location.reload()">Try again / फिर कोशिश करें</button>
+      <!-- A plain form reloads the page without any script, so the strict security policy stays on -->
+      <form method="get"><button type="submit">Try again / फिर कोशिश करें</button></form>
     </main>
   </body>
 </html>

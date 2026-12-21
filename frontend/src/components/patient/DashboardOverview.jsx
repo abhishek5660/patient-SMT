@@ -174,11 +174,16 @@ const DashboardOverview = () => {
         </button>
     );
 
+    // Real events from the patient's own records, newest first (nothing is made up)
     const activityTimeline = [
-        { type: 'report', title: 'New Lab report uploaded', time: '2 hours ago', icon: Activity, color: 'blue' },
-        { type: 'payment', title: `Payment of $${bills.find(b => b.status === 'paid')?.amount || 50} successful`, time: 'Yesterday', icon: CheckCircle2, color: 'emerald' },
-        { type: 'appointment', title: 'Health checkup completed', time: '2 days ago', icon: Calendar, color: 'purple' },
-    ];
+        ...reports.map((r) => ({ type: 'report', title: `Report added: ${r.title || r.reportType || 'Medical report'}`, at: r.uploadedAt, icon: Activity, color: 'blue' })),
+        ...prescriptions.map((p) => ({ type: 'prescription', title: `Prescription from Dr. ${p.doctor?.name || 'your doctor'}`, at: p.date || p.createdAt, icon: FileText, color: 'emerald' })),
+        ...bills.filter((b) => b.status === 'completed').map((b) => ({ type: 'payment', title: `Payment of $${b.amount} received`, at: b.paidAt || b.createdAt, icon: CheckCircle2, color: 'emerald' })),
+        ...appointments.filter((a) => a.status === 'completed').map((a) => ({ type: 'appointment', title: `Visit with Dr. ${a.doctor?.name || 'your doctor'} completed`, at: a.appointmentDate, icon: Calendar, color: 'purple' })),
+    ]
+        .filter((item) => item.at && !Number.isNaN(new Date(item.at).getTime()))
+        .sort((a, b) => new Date(b.at) - new Date(a.at))
+        .slice(0, 4);
 
     if (loading) return (
         <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
@@ -228,7 +233,6 @@ const DashboardOverview = () => {
                     color="bg-blue-500"
                     subtext={upcomingAppts > 0 ? "Next visit scheduled" : "No visits scheduled"}
                     delay={100}
-                    trend={+12}
                     onClick={() => navigate('/patient-dashboard/appointments')}
                 />
                 <StatCard
@@ -247,7 +251,6 @@ const DashboardOverview = () => {
                     color="bg-purple-500"
                     subtext="View latest results"
                     delay={300}
-                    trend={-2}
                     onClick={() => navigate('/patient-dashboard/reports')}
                 />
                 <StatCard
@@ -452,10 +455,13 @@ const DashboardOverview = () => {
                             </button>
                         </h4>
                         <div className="space-y-6">
+                            {activityTimeline.length === 0 && (
+                                <p className="text-sm font-medium text-slate-400">{t('Nothing yet. Reports, prescriptions, payments and visits will show here.')}</p>
+                            )}
                             {activityTimeline.map((item, i) => (
                                 <div
                                     key={i}
-                                    onClick={() => navigate(`/patient-dashboard/${item.type === 'report' ? 'reports' : item.type === 'payment' ? 'billing' : 'appointments'}`)}
+                                    onClick={() => navigate(`/patient-dashboard/${{ report: 'reports', payment: 'billing', prescription: 'prescriptions' }[item.type] || 'appointments'}`)}
                                     className="flex gap-4 group cursor-pointer"
                                 >
                                     <div className={`relative z-10 w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-${item.color}-50 text-${item.color}-600 border border-${item.color}-100 group-hover:bg-${item.color}-600 group-hover:text-white transition-all duration-300`}>
@@ -466,7 +472,7 @@ const DashboardOverview = () => {
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors">{item.title}</p>
-                                        <p className="text-xs text-slate-400 font-medium">{item.time}</p>
+                                        <p className="text-xs text-slate-400 font-medium">{formatWhen(item.at)}</p>
                                     </div>
                                 </div>
                             ))}

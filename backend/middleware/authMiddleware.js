@@ -32,6 +32,14 @@ const protect = async (req, res, next) => {
             if (user.role === 'admin' && (!isAuthorizedAdmin(user) || !user.adminSessionKey || decoded.sk !== user.adminSessionKey)) {
                 return res.status(401).json({ message: 'Admin session is not valid. Please sign in again.' });
             }
+            // Patient and doctor logins end when the password changes or the person signs out
+            // of all devices. (Admins have their own session key above.)
+            if (user.role !== 'admin') {
+                const since = Math.max(user.passwordChangedAt?.getTime() || 0, user.tokensValidFrom?.getTime() || 0);
+                if (since && decoded.iat < Math.floor(since / 1000)) {
+                    return res.status(401).json({ message: 'Your session has ended. Please sign in again.' });
+                }
+            }
             user.adminSessionKey = undefined;
             req.user = user;
 

@@ -119,26 +119,22 @@ const AdminOverview = () => {
         doc.save(`medicare-report-${date.replace(/\//g, '-')}.pdf`);
     };
 
-    // Mock data for beautiful charts
-    const revenueDataThisYear = [
-        { name: 'Jan', revenue: 4000 }, { name: 'Feb', revenue: 5200 },
-        { name: 'Mar', revenue: 3800 }, { name: 'Apr', revenue: 6780 },
-        { name: 'May', revenue: 5890 }, { name: 'Jun', revenue: 8390 },
-        { name: 'Jul', revenue: 10490 },
-    ];
-    
-    const revenueDataLastYear = [
-        { name: 'Jan', revenue: 2000 }, { name: 'Feb', revenue: 2800 },
-        { name: 'Mar', revenue: 2500 }, { name: 'Apr', revenue: 4100 },
-        { name: 'May', revenue: 3950 }, { name: 'Jun', revenue: 4800 },
-        { name: 'Jul', revenue: 6500 },
-    ];
-
-    const revenueComparison = revenueDataThisYear.map((month, i) => ({
-        name: month.name,
-        thisYear: month.revenue,
-        lastYear: revenueDataLastYear[i].revenue
+    // Real payments, month by month (the server adds up completed payments)
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const byMonth = stats.revenueByMonth || { year: new Date().getFullYear(), thisYear: [], lastYear: [] };
+    const monthsShown = revenueFilter === 'This Year' ? new Date().getMonth() + 1 : 12;
+    const pick = (list, count) => MONTHS.slice(0, count).map((name, i) => ({ name, revenue: list?.[i] || 0 }));
+    const revenueSeries = pick(revenueFilter === 'This Year' ? byMonth.thisYear : byMonth.lastYear, monthsShown);
+    const revenueComparison = MONTHS.map((name, i) => ({
+        name,
+        thisYear: i <= new Date().getMonth() ? (byMonth.thisYear?.[i] || 0) : null,
+        lastYear: byMonth.lastYear?.[i] || 0
     }));
+    const hasRevenue = [...(byMonth.thisYear || []), ...(byMonth.lastYear || [])].some((v) => v > 0);
+    const shortMoney = (v) => (v >= 1000 ? `$${Math.round(v / 100) / 10}k` : `$${v}`);
+    const trendOf = (key) => stats.trends?.[key]?.change ?? undefined;
+    const newIn30 = (key) => stats.trends?.[key]?.last30 ?? 0;
+    const trendNote = (key) => (trendOf(key) === undefined ? `${newIn30(key)} new in 30 days` : 'vs previous 30 days');
 
     if (loading) return (
         <div className="flex items-center justify-center h-[70vh]">
@@ -187,8 +183,8 @@ const AdminOverview = () => {
                     icon={Users}
                     colorClass="bg-gradient-to-br from-blue-500 to-indigo-600"
                     gradientClass="bg-blue-500"
-                    trend={12.5}
-                    subtext="vs last month"
+                    trend={trendOf('patients')}
+                    subtext={trendNote('patients')}
                     onClick={() => navigate('/admin-dashboard/patients')}
                 />
                 <StatCard
@@ -197,8 +193,8 @@ const AdminOverview = () => {
                     icon={UserPlus}
                     colorClass="bg-gradient-to-br from-teal-400 to-emerald-500"
                     gradientClass="bg-teal-500"
-                    trend={2.1}
-                    subtext="vs last month"
+                    trend={trendOf('doctors')}
+                    subtext={trendNote('doctors')}
                     onClick={() => navigate('/admin-dashboard/doctors')}
                 />
                 <StatCard
@@ -207,7 +203,7 @@ const AdminOverview = () => {
                     icon={CreditCard}
                     colorClass="bg-gradient-to-br from-violet-500 to-purple-600"
                     gradientClass="bg-violet-500"
-                    trend={18.2}
+                    trend={trendOf('revenue')}
                     subtext={`${stats.pendingPayments} pending`}
                     onClick={() => navigate('/admin-dashboard/financials')}
                 />
@@ -217,8 +213,8 @@ const AdminOverview = () => {
                     icon={Calendar}
                     colorClass="bg-gradient-to-br from-amber-400 to-orange-500"
                     gradientClass="bg-amber-500"
-                    trend={-2.4}
-                    subtext="vs last month"
+                    trend={trendOf('appointments')}
+                    subtext={trendNote('appointments')}
                     onClick={() => navigate('/admin-dashboard/appointments')}
                 />
             </div>
@@ -230,7 +226,7 @@ const AdminOverview = () => {
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 pb-4 border-b border-slate-100">
                         <div>
                             <h3 className="text-xl font-bold text-slate-800">Revenue Analytics</h3>
-                            <p className="text-sm text-slate-500 font-medium">Monthly revenue growth</p>
+                            <p className="text-sm text-slate-500 font-medium">Completed payments, month by month ({revenueFilter === 'This Year' ? byMonth.year : byMonth.year - 1})</p>
                         </div>
                         <div className="mt-4 sm:mt-0 p-1 bg-slate-100 rounded-xl flex items-center">
                             {['This Year', 'Last Year'].map(filter => (
@@ -245,15 +241,16 @@ const AdminOverview = () => {
                         </div>
                     </div>
                     
+                    {!hasRevenue && <p className="mb-2 text-sm font-medium text-slate-400">No completed payments yet. Real figures appear here as patients pay.</p>}
                     <div className="flex-1 min-h-[300px] sm:min-h-[350px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <ComposedChart data={revenueFilter === 'This Year' ? revenueDataThisYear : revenueDataLastYear} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
+                            <ComposedChart data={revenueSeries} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                                 <defs>
                                     {verticalGradient('adminRevenueBar', CHART_COLORS.iris, CHART_COLORS.lagoon, 0.95, 0.45)}
                                 </defs>
                                 <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} />
-                                <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
+                                <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={shortMoney} />
                                 <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
                                 <Bar dataKey="revenue" name="Revenue" fill="url(#adminRevenueBar)" radius={0} maxBarSize={38} animationDuration={900} />
                                 <Line
@@ -318,7 +315,7 @@ const AdminOverview = () => {
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h3 className="text-xl font-bold text-slate-800">Year-over-Year Revenue</h3>
-                        <p className="text-sm text-slate-500 font-medium">Monthly comparison, this year and last year</p>
+                        <p className="text-sm text-slate-500 font-medium">Completed payments, {byMonth.year} against {byMonth.year - 1}</p>
                     </div>
                     <div className="flex gap-4 text-xs font-bold text-slate-500">
                         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-blue-500" />This Year</span>
@@ -334,7 +331,7 @@ const AdminOverview = () => {
                             </defs>
                             <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
                             <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={8} />
-                            <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={(val) => `$${val/1000}k`} />
+                            <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} tickFormatter={shortMoney} />
                             <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip format={(v) => `$${v.toLocaleString()}`} />} />
                             <Bar dataKey="thisYear" name="This Year" fill="url(#yoyCurrent)" color={CHART_COLORS.iris} radius={0} maxBarSize={22} />
                             <Bar dataKey="lastYear" name="Last Year" fill="url(#yoyPrevious)" color="#BCC3C1" radius={0} maxBarSize={22} animationBegin={150} />

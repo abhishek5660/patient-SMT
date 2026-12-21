@@ -13,7 +13,7 @@ const newSessionKey = () => crypto.randomBytes(24).toString('hex');
 const generateToken = (user) => {
     const payload = { id: user._id };
     if (isAuthorizedAdmin(user)) payload.sk = user.adminSessionKey;
-    return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: user.role === 'admin' ? '1d' : '30d' });
+    return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: { admin: '1d', doctor: '7d' }[user.role] || '30d' });
 };
 
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');

@@ -7,11 +7,64 @@ const Prescription = require('../models/Prescription');
 const MedicalRecord = require('../models/MedicalRecord');
 const Invoice = require('../models/Invoice');
 
+const DAY = 24 * 60 * 60 * 1000;
+const clinicZone = () => process.env.CLINIC_TIMEZONE || 'Asia/Kolkata';
+
+// Change from the 30 days before to the last 30 days, in percent. Null when there was nothing
+// before to compare with, so the screen shows no percentage instead of an invented one.
+const percentChange = (now, before) => (before > 0 ? Math.round(((now - before) / before) * 1000) / 10 : null);
+
+// Completed payments added up per calendar month for one year (12 numbers, Jan..Dec)
+const monthlyRevenue = async (year) => {
+    const rows = await Payment.aggregate([
+        { $match: { status: 'completed' } },
+        { $addFields: { when: { $ifNull: ['$paidAt', '$createdAt'] } } },
+        { $addFields: { y: { $year: { date: '$when', timezone: clinicZone() } }, m: { $month: { date: '$when', timezone: clinicZone() } } } },
+        { $match: { y: year } },
+        { $group: { _id: '$m', total: { $sum: '$amount' } } }
+    ]);
+    const months = Array(12).fill(0);
+    rows.forEach((row) => { months[row._id - 1] = row.total; });
+    return months;
+};
+
 // @desc    Get Admin Dashboard Stats
 // @route   GET /api/admin/stats
 // @access  Private/Admin
 exports.getAdminStats = async (req, res) => {
     try {
+        const now = Date.now();
+        const last30 = new Date(now - 30 * DAY);
+        const before30 = new Date(now - 60 * DAY);
+        const year = Number(new Intl.DateTimeFormat('en-CA', { year: 'numeric', timeZone: clinicZone() }).format(now));
+        const inWindow = (field) => ({ [field]: { $gte: last30 } });
+        const inPrevious = (field) => ({ [field]: { $gte: before30, $lt: last30 } });
+        const paidSum = async (range) => {
+            const rows = await Payment.aggregate([
+                { $match: { status: 'completed' } },
+                { $addFields: { when: { $ifNull: ['$paidAt', '$createdAt'] } } },
+                { $match: { when: range } },
+                { $group: { _id: null, total: { $sum: '$amount' } } }
+            ]);
+            return rows[0]?.total || 0;
+        };
+
+        const [
+            patientsNow, patientsBefore, doctorsNow, doctorsBefore, apptsNow, apptsBefore, revenueNow, revenueBefore,
+            thisYear, lastYear
+        ] = await Promise.all([
+            User.countDocuments({ role: 'patient', ...inWindow('createdAt') }),
+            User.countDocuments({ role: 'patient', ...inPrevious('createdAt') }),
+            User.countDocuments({ role: 'doctor', ...inWindow('createdAt') }),
+            User.countDocuments({ role: 'doctor', ...inPrevious('createdAt') }),
+            Appointment.countDocuments(inWindow('createdAt')),
+            Appointment.countDocuments(inPrevious('createdAt')),
+            paidSum({ $gte: last30 }),
+            paidSum({ $gte: before30, $lt: last30 }),
+            monthlyRevenue(year),
+            monthlyRevenue(year - 1)
+        ]);
+
         const [totalPatients, totalDoctors, totalAppointments, pendingPayments, payments, recentActivity] = await Promise.all([
             User.countDocuments({ role: 'patient' }),
             User.countDocuments({ role: 'doctor' }),
@@ -37,7 +90,15 @@ exports.getAdminStats = async (req, res) => {
                 totalAppointments,
                 totalRevenue,
                 pendingPayments,
-                recentActivity
+                recentActivity,
+                // Real figures for the overview: new in the last 30 days and the change against the 30 days before
+                trends: {
+                    patients: { last30: patientsNow, change: percentChange(patientsNow, patientsBefore) },
+                    doctors: { last30: doctorsNow, change: percentChange(doctorsNow, doctorsBefore) },
+                    appointments: { last30: apptsNow, change: percentChange(apptsNow, apptsBefore) },
+                    revenue: { last30: revenueNow, change: percentChange(revenueNow, revenueBefore) }
+                },
+                revenueByMonth: { year, thisYear, lastYear }
             }
         });
     } catch (error) {

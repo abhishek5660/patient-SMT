@@ -37,6 +37,21 @@ services:
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      # Safety headers for every page. The policy lists exactly what the app loads:
+      # its own files, Google Fonts, Razorpay checkout, the OpenStreetMap embed,
+      # and the backend on onrender.com.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://*.razorpay.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.onrender.com https://*.razorpay.com; frame-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://*.razorpay.com; frame-ancestors 'none'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(self), geolocation=(self), payment=(self "https://api.razorpay.com")
     routes:
       - type: rewrite
         source: /*

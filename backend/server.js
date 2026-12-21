@@ -3,6 +3,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
+const { corsOptions } = require('./utils/corsPolicy');
 const connectDB = require('./config/db');
 
 // Load env vars
@@ -18,8 +19,8 @@ app.set('trust proxy', 1);
 
 // Middleware
 app.use(express.json());
-// The browser remembers the CORS permission, so it does not ask again before every request
-app.use(cors({ maxAge: 7200 }));
+// Only the MedCare frontend (and localhost while developing) may call the API from a browser
+app.use(cors(corsOptions()));
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
 // Routes

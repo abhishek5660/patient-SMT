@@ -73,6 +73,28 @@ exports.getDoctorStats = async (req, res) => {
 
         const totalEarnings = payments.reduce((acc, curr) => acc + curr.amount, 0);
 
+        // This month and last month (clinic time), plus the latest payments for the table
+        const zone = process.env.CLINIC_TIMEZONE || 'Asia/Kolkata';
+        const monthKey = (date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: zone }).format(date);
+        const thisMonth = monthKey(new Date());
+        const lastMonthDate = new Date();
+        lastMonthDate.setDate(1);
+        lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
+        const lastMonth = monthKey(lastMonthDate);
+        const mine = await Payment.find({ appointment: { $in: appointments.map(a => a._id) }, status: 'completed' })
+            .select('amount method paidAt createdAt patient')
+            .populate('patient', 'name')
+            .sort('-createdAt')
+            .lean();
+        const paidOn = (p) => new Date(p.paidAt || p.createdAt);
+        const sumFor = (key) => mine.filter(p => monthKey(paidOn(p)) === key).reduce((acc, p) => acc + p.amount, 0);
+        const monthEarnings = sumFor(thisMonth);
+        const lastMonthEarnings = sumFor(lastMonth);
+        const recentPayments = mine
+            .sort((x, y) => paidOn(y) - paidOn(x))
+            .slice(0, 10)
+            .map(p => ({ _id: p._id, amount: p.amount, method: p.method || '', patient: p.patient?.name || '', paidAt: paidOn(p) }));
+
         res.status(200).json({
             success: true,
             data: {
@@ -80,7 +102,11 @@ exports.getDoctorStats = async (req, res) => {
                 totalAppointments,
                 pendingAppointments,
                 completedAppointments,
-                totalEarnings
+                totalEarnings,
+                monthEarnings,
+                // Null when last month had nothing to compare with
+                monthChange: lastMonthEarnings > 0 ? Math.round(((monthEarnings - lastMonthEarnings) / lastMonthEarnings) * 1000) / 10 : null,
+                recentPayments
             }
         });
     } catch (error) {
