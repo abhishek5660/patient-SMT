@@ -2,6 +2,7 @@
 const express = require('express');
 const family = require('../controllers/familyController');
 const places = require('../controllers/placeController');
+const vitals = require('../controllers/vitalController');
 const rateLimit = require('../utils/rateLimit');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const { searchDonors } = require('../controllers/donorController');
@@ -18,6 +19,11 @@ router.route('/emergency/mine')
 router.post('/reviews', protect, authorize('patient'), saveReview);
 router.get('/reviews/mine', protect, authorize('patient'), myReviews);
 router.get('/reviews/doctor', protect, authorize('doctor'), doctorReviews);
+
+// Health readings (blood pressure, heart rate, sugar): the account itself or a family member
+router.get('/vitals', protect, authorize('patient'), vitals.list);
+router.post('/vitals', protect, authorize('patient'), rateLimit({ max: 60, minutes: 10, key: (req) => String(req.user._id) }), vitals.add);
+router.delete('/vitals/:id', protect, authorize('patient'), vitals.remove);
 
 // Finding a place by name, for the map
 router.get('/places/find', protect, rateLimit({ max: 30, minutes: 10, key: (req) => String(req.user._id) }), places.find);

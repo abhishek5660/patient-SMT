@@ -7,6 +7,7 @@ const Prescription = require('../models/Prescription');
 const Report = require('../models/Report');
 const MedicalRecord = require('../models/MedicalRecord');
 const Invoice = require('../models/Invoice');
+const Vital = require('../models/Vital');
 const { credentials } = require('../utils/noLogin');
 const { OPEN } = require('../utils/queue');
 const { BLOOD_GROUPS } = require('./donorController');
@@ -102,7 +103,7 @@ exports.remove = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Cancel their upcoming visits first' });
         }
 
-        const history = await Promise.all([Appointment, Prescription, Report, MedicalRecord, Invoice]
+        const history = await Promise.all([Appointment, Prescription, Report, MedicalRecord, Invoice, Vital]
             .map((Model) => Model.exists({ patient: member._id })));
         if (history.some(Boolean)) {
             member.familyRemoved = true;

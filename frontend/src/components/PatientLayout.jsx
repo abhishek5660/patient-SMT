@@ -1,5 +1,6 @@
-import { LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User, Ticket, Droplet, Siren, HeartPulse, Users, MapPin } from 'lucide-react';
+import { Activity, LayoutDashboard, Calendar, FileText, FileBarChart, CreditCard, User, Ticket, Droplet, Siren, HeartPulse, Users, MapPin } from 'lucide-react';
 import MemberBar, { useMember } from './patient/MemberBar';
+import InstallApp from './ui/InstallApp';
 import { useAuth } from '../context/AuthContext';
 import PortalLayout from './PortalLayout';
 
@@ -9,6 +10,7 @@ const navItems = [
     { path: '/patient-dashboard/appointments', label: 'Appointments', short: 'Visits', icon: Calendar, dock: true },
     { path: '/patient-dashboard/prescriptions', label: 'Prescriptions', icon: FileText },
     { path: '/patient-dashboard/reports', label: 'Reports', icon: FileBarChart },
+    { path: '/patient-dashboard/vitals', label: 'Health Readings', icon: Activity },
     { path: '/patient-dashboard/billing', label: 'Billing', icon: CreditCard, dock: true },
     { path: '/patient-dashboard/family', label: 'Family Members', icon: Users },
     { path: '/patient-dashboard/donors', label: 'Blood Donors', icon: Droplet },
@@ -50,6 +52,7 @@ const PatientLayout = ({ children }) => {
 
     return (
         <PortalLayout navItems={navItems} brand={brand} theme={theme} profile={profile} profilePath="/patient-dashboard/profile">
+            <InstallApp />
             <MemberBar />
             {/* Switching person reloads the page's records */}
             <div key={member?.id || 'self'}>{children}</div>

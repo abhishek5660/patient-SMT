@@ -11,4 +11,5 @@ export const patientPages = {
     FamilyMembers: lazyPage(() => import('../components/patient/FamilyMembers')),
     BloodDonors: lazyPage(() => import('../components/patient/BloodDonors')),
     MyEmergencyCard: lazyPage(() => import('../components/patient/MyEmergencyCard')),
+    MyVitals: lazyPage(() => import('../components/patient/MyVitals')),
 };

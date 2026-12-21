@@ -8,7 +8,7 @@ import { getMember, setMember } from '../../member';
 import { useT } from '../../i18n/LanguageContext';
 
 // Pages that show one person's records
-export const MEMBER_PAGES = ['', 'token', 'appointments', 'prescriptions', 'reports', 'billing', 'emergency'];
+export const MEMBER_PAGES = ['', 'token', 'appointments', 'prescriptions', 'reports', 'billing', 'emergency', 'vitals'];
 
 export const useMember = () => {
     const [member, update] = useState(getMember);

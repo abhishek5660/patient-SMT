@@ -5,7 +5,7 @@ import API_BASE_URL from './config';
 
 const KEY = 'member';
 // The same places the server accepts it
-const PATHS = ['/api/appointments', '/api/prescriptions', '/api/queue/mine', '/api/reports', '/api/invoices', '/api/payments', '/api/reviews', '/api/emergency', '/api/medical-records'];
+const PATHS = ['/api/appointments', '/api/prescriptions', '/api/queue/mine', '/api/reports', '/api/invoices', '/api/payments', '/api/reviews', '/api/emergency', '/api/medical-records', '/api/vitals'];
 
 export const getMember = () => {
     try {

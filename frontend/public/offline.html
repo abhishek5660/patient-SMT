@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#232929" />
+    <title>MedCare | Offline</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F9FFF6; color: #232929; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif; }
+      main { max-width: 26rem; margin: 1.5rem; padding: 1.75rem; border: 2px solid #232929; background: #fff; text-align: center; }
+      .mark { width: 56px; height: 56px; margin: 0 auto 1rem; background: #F58F05; display: grid; place-items: center; font-size: 2rem; font-weight: 800; }
+      h1 { margin: 0 0 .5rem; font-size: 1.4rem; }
+      p { margin: .4rem 0; line-height: 1.5; font-weight: 600; color: #4b5557; }
+      button { margin-top: 1.25rem; width: 100%; padding: .85rem 1rem; border: 2px solid #232929; background: #232929; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">+</div>
+      <h1>You are offline</h1>
+      <p>MedCare needs the internet to show your token, visits and prescriptions. Please check your connection and try again.</p>
+      <h1 style="margin-top:1.25rem">आप ऑफ़लाइन हैं</h1>
+      <p>टोकन, विज़िट और पर्चे देखने के लिए MedCare को इंटरनेट चाहिए। कृपया कनेक्शन जाँचें और फिर कोशिश करें।</p>
+      <button type="button" onclick="location.reload()">Try again / फिर कोशिश करें</button>
+    </main>
+  </body>
+</html>

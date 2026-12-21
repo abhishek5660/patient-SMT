@@ -15,16 +15,10 @@ import API_BASE_URL from '../../config';
 import AnimatedNumber from '../ui/AnimatedNumber';
 import { ChartTooltip, verticalGradient } from '../ui/Charts';
 import { CHART_COLORS, AXIS_TICK, GRID_STROKE, BAR_CURSOR, LINE_CURSOR } from '../ui/chartTheme';
-
-const vitalsData = [
-    { name: 'Mon', heartRate: 72, glucose: 95, bp: 120 },
-    { name: 'Tue', heartRate: 75, glucose: 98, bp: 122 },
-    { name: 'Wed', heartRate: 70, glucose: 92, bp: 118 },
-    { name: 'Thu', heartRate: 68, glucose: 90, bp: 115 },
-    { name: 'Fri', heartRate: 74, glucose: 102, bp: 125 },
-    { name: 'Sat', heartRate: 71, glucose: 94, bp: 119 },
-    { name: 'Sun', heartRate: 72, glucose: 96, bp: 121 },
-];
+import { auth } from '../../live';
+import { useT } from '../../i18n/LanguageContext';
+import { bpTone, sugarTone, formatDay, formatWhen } from '../ui/vitals';
+import { ToneBadge } from './MyVitals';
 
 const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onClick }) => (
     <motion.div
@@ -64,7 +58,7 @@ const StatCard = ({ title, value, icon: Icon, color, subtext, delay, trend, onCl
     </motion.div>
 );
 
-const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => {
+const HealthChart = ({ data, dataKey, color, title, icon: Icon, action }) => {
     const stroke = color.includes('blue') ? CHART_COLORS.iris : color.includes('emerald') ? CHART_COLORS.mint : CHART_COLORS.orchid;
 
     return (
@@ -76,10 +70,7 @@ const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => {
                 </div>
                 <h4 className="font-bold text-gray-800">{title}</h4>
             </div>
-            <select className="text-[10px] font-bold bg-slate-100 border-none rounded-md px-2 py-1 outline-none">
-                <option>Last 7 Days</option>
-                <option>Last Month</option>
-            </select>
+            {action}
         </div>
         <div className="flex-grow min-h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -88,8 +79,8 @@ const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => {
                         {verticalGradient(`color-${dataKey}`, stroke, stroke, 0.38, 0)}
                     </defs>
                     <CartesianGrid strokeDasharray="4 6" vertical={false} stroke={GRID_STROKE} />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} />
-                    <Tooltip cursor={LINE_CURSOR} content={<ChartTooltip />} />
+                    <XAxis dataKey="ts" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={formatDay} axisLine={false} tickLine={false} tick={AXIS_TICK} dy={10} minTickGap={28} padding={{ left: 12, right: 12 }} />
+                    <Tooltip cursor={LINE_CURSOR} content={(p) => <ChartTooltip {...p} label={p.label ? formatWhen(p.label) : ''} />} />
                     <Area
                         type="monotone"
                         dataKey={dataKey}
@@ -111,6 +102,7 @@ const HealthChart = ({ data, dataKey, color, title, icon: Icon }) => {
 
 const DashboardOverview = () => {
     const navigate = useNavigate();
+    const { t } = useT();
     const [data, setData] = useState({
         appointments: [],
         prescriptions: [],
@@ -118,6 +110,14 @@ const DashboardOverview = () => {
         bills: []
     });
     const [loading, setLoading] = useState(true);
+    // The patient's own readings of the last week; the page works without them
+    const [vitals, setVitals] = useState(null);
+
+    useEffect(() => {
+        axios.get(`${API_BASE_URL}/api/vitals?days=7`, auth())
+            .then(({ data: res }) => setVitals(res.data))
+            .catch(() => setVitals({ readings: [], summary: null }));
+    }, []);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -159,6 +159,20 @@ const DashboardOverview = () => {
     const upcomingAppts = upcoming.length;
     const pendingBills = bills.filter(b => b.status === 'pending');
     const totalPending = pendingBills.reduce((sum, b) => sum + (b.totalAmount || b.amount || 0), 0);
+
+    // Real readings, oldest first, for the charts
+    const readings = (vitals?.readings || []).map((r) => ({ ...r, ts: new Date(r.takenAt).getTime() })).sort((a, b) => a.ts - b.ts);
+    const heartRows = readings.filter((r) => r.heartRate !== null);
+    const sugarBpRows = readings
+        .filter((r) => r.glucose !== null || r.systolic !== null)
+        .map((r) => ({ name: formatDay(r.takenAt), glucose: r.glucose, bp: r.systolic }));
+    const latestBp = vitals?.summary?.bloodPressure?.latest;
+    const latestSugar = vitals?.summary?.glucose?.latest;
+    const addReading = (
+        <button type="button" onClick={() => navigate('/patient-dashboard/vitals')} className="shrink-0 whitespace-nowrap text-xs font-bold text-primary underline">
+            {t('Add a reading')}
+        </button>
+    );
 
     const activityTimeline = [
         { type: 'report', title: 'New Lab report uploaded', time: '2 hours ago', icon: Activity, color: 'blue' },
@@ -258,33 +272,47 @@ const DashboardOverview = () => {
                 >
                     <div className="flex flex-col md:flex-row gap-8">
                         <div className="flex-1">
-                            <HealthChart
-                                data={vitalsData}
-                                dataKey="heartRate"
-                                color="bg-blue-500"
-                                title="Heart Rate Vitals"
-                                icon={Heart}
-                            />
+                            {heartRows.length > 0 ? (
+                                <HealthChart
+                                    data={heartRows}
+                                    dataKey="heartRate"
+                                    color="bg-blue-500"
+                                    title={t('Heart rate')}
+                                    icon={Heart}
+                                    action={addReading}
+                                />
+                            ) : (
+                                <div className="flex flex-col h-full">
+                                    <div className="flex items-center gap-2 mb-6">
+                                        <div className="p-2 rounded-lg bg-blue-500 bg-opacity-10 text-blue-500"><Heart size={18} /></div>
+                                        <h4 className="font-bold text-gray-800">{t('Heart rate')}</h4>
+                                    </div>
+                                    <div className="flex flex-grow min-h-[180px] flex-col items-center justify-center gap-3 border-2 border-dashed border-slate-300 p-4 text-center">
+                                        <p className="text-sm font-semibold text-slate-500">{t('No readings this week yet. Add your heart rate, blood pressure or sugar to see your chart here.')}</p>
+                                        <button type="button" onClick={() => navigate('/patient-dashboard/vitals')} className="btn-primary">{t('Add a reading')}</button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                         <div className="w-px bg-slate-100 hidden md:block"></div>
                         <div className="w-full md:w-64 space-y-6">
-                            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 group cursor-pointer hover:bg-white transition-all">
+                            <div onClick={() => navigate('/patient-dashboard/vitals')} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 group cursor-pointer hover:bg-white transition-all">
                                 <div className="flex justify-between items-center mb-1">
-                                    <span className="text-[10px] font-bold text-slate-400">Avg. Glucose</span>
-                                    <TrendingUp size={12} className="text-rose-500" />
+                                    <span className="text-[10px] font-bold text-slate-400">{t('Latest blood sugar')}</span>
+                                    {latestSugar && <ToneBadge tone={sugarTone(latestSugar.value, latestSugar.timing)} />}
                                 </div>
                                 <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-bold text-slate-800">96</span>
+                                    <span className="text-2xl font-bold text-slate-800">{latestSugar ? latestSugar.value : '--'}</span>
                                     <span className="text-xs text-slate-400">mg/dL</span>
                                 </div>
                             </div>
-                            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 group cursor-pointer hover:bg-white transition-all">
+                            <div onClick={() => navigate('/patient-dashboard/vitals')} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 group cursor-pointer hover:bg-white transition-all">
                                 <div className="flex justify-between items-center mb-1">
-                                    <span className="text-[10px] font-bold text-slate-400">Blood Pressure</span>
-                                    <CheckCircle2 size={12} className="text-emerald-500" />
+                                    <span className="text-[10px] font-bold text-slate-400">{t('Latest blood pressure')}</span>
+                                    {latestBp && <ToneBadge tone={bpTone(latestBp.systolic, latestBp.diastolic)} />}
                                 </div>
                                 <div className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-bold text-slate-800">120/80</span>
+                                    <span className="text-2xl font-bold text-slate-800">{latestBp ? `${latestBp.systolic}/${latestBp.diastolic}` : '--'}</span>
                                     <span className="text-xs text-slate-400">mmHg</span>
                                 </div>
                             </div>
@@ -311,16 +339,19 @@ const DashboardOverview = () => {
                             <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
                                 <Droplets size={18} />
                             </div>
-                            <h4 className="font-bold text-gray-800">Glucose &amp; Blood Pressure (Systolic)</h4>
+                            <h4 className="font-bold text-gray-800">{t('Blood sugar and upper blood pressure')}</h4>
                         </div>
                         <div className="flex gap-4 text-xs font-bold text-slate-500">
-                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-purple-500" />Glucose</span>
-                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-teal-500" />BP</span>
+                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-purple-500" />{t('Blood sugar')}</span>
+                            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-teal-500" />{t('Upper BP')}</span>
                         </div>
                     </div>
+                    {sugarBpRows.length === 0 ? (
+                        <p className="flex h-40 items-center justify-center border-2 border-dashed border-slate-300 px-4 text-center text-sm font-semibold text-slate-500">{t('No readings this week yet.')}</p>
+                    ) : (
                     <div className="h-56">
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={vitalsData} barGap={5} margin={{ top: 6, right: 6, left: -20, bottom: 0 }}>
+                            <BarChart data={sugarBpRows} barGap={5} margin={{ top: 6, right: 6, left: -20, bottom: 0 }}>
                                 <defs>
                                     {verticalGradient('vitalGlucose', CHART_COLORS.orchid, CHART_COLORS.iris, 1, 0.6)}
                                     {verticalGradient('vitalBp', CHART_COLORS.iris, CHART_COLORS.iris, 1, 0.7)}
@@ -329,11 +360,12 @@ const DashboardOverview = () => {
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={AXIS_TICK} />
                                 <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} />
                                 <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip />} />
-                                <Bar dataKey="glucose" name="Glucose" fill="url(#vitalGlucose)" color={CHART_COLORS.orchid} radius={0} maxBarSize={18} />
-                                <Bar dataKey="bp" name="BP" fill="url(#vitalBp)" color={CHART_COLORS.iris} radius={0} maxBarSize={18} animationBegin={150} />
+                                <Bar dataKey="glucose" name={t('Blood sugar')} fill="url(#vitalGlucose)" color={CHART_COLORS.orchid} radius={0} maxBarSize={18} />
+                                <Bar dataKey="bp" name={t('Upper BP')} fill="url(#vitalBp)" color={CHART_COLORS.iris} radius={0} maxBarSize={18} animationBegin={150} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
+                    )}
                 </motion.div>
                 </div>
 

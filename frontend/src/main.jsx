@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './member.js'
 import App from './App.jsx'
+import { registerWorker } from './pwa.js'
+
+registerWorker()
 
 // After a new deployment an open tab may ask for old files: reload once.
 window.addEventListener('vite:preloadError', () => {

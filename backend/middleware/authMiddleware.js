@@ -5,7 +5,7 @@ const { isAuthorizedAdmin } = require('../utils/auth');
 
 // The only places where a patient may act for a family member: that member's own
 // medical data. Sign-in, profile, alerts and donor settings stay with the account.
-const MEMBER_PATHS = ['/api/appointments', '/api/prescriptions', '/api/queue/mine', '/api/reports', '/api/invoices', '/api/payments', '/api/reviews', '/api/emergency', '/api/medical-records'];
+const MEMBER_PATHS = ['/api/appointments', '/api/prescriptions', '/api/queue/mine', '/api/reports', '/api/invoices', '/api/payments', '/api/reviews', '/api/emergency', '/api/medical-records', '/api/vitals'];
 const memberPath = (req) => {
     const path = `${req.baseUrl}${req.path}`.replace(/\/$/, '').toLowerCase();
     return MEMBER_PATHS.some((allowed) => path === allowed || path.startsWith(`${allowed}/`));
