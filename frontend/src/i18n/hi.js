@@ -288,6 +288,8 @@ export default {
     'Call {phone}': '{phone} पर कॉल करें',
     'Shared by the patient. In an emergency, also call your local ambulance service.': 'यह जानकारी मरीज़ ने साझा की है। इमरजेंसी में एम्बुलेंस को भी कॉल करें।',
     'Failed to load prescriptions': 'पर्चे नहीं खुल सके',
+    'Explain in simple words': 'आसान भाषा में समझाएँ',
+    'Hide the explanation': 'समझाना छिपाएँ',
     'Medicine reminders are on': 'दवा के रिमाइंडर चालू हैं',
     'Medicine reminders are off': 'दवा के रिमाइंडर बंद हैं',
     'Prescription downloaded!': 'पर्चा डाउनलोड हो गया!',

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
     FileText, Download, Pill, Calendar, Search,
-    User, Clipboard, Clock, CheckCircle2, Bell, BellOff
+    User, Clipboard, Clock, CheckCircle2, Bell, BellOff, Languages
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { jsPDF } from 'jspdf';
@@ -11,6 +11,7 @@ import API_BASE_URL from '../../config';
 import { useT, uiLocale } from '../../i18n/LanguageContext';
 import { clock } from '../../i18n/format';
 import { drawQr } from '../ui/qr';
+import { explainMedicine } from '../ui/explain';
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const shortDate = (value) => new Date(value).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
@@ -21,6 +22,7 @@ const MyPrescriptions = () => {
     const [prescriptions, setPrescriptions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
+    const [explained, setExplained] = useState({}); // prescription id -> panel open
 
     useEffect(() => {
         const fetchPrescriptions = async () => {
@@ -237,6 +239,35 @@ const MyPrescriptions = () => {
                                             </div>
                                         ))}
                                     </div>
+
+                                    <button type="button" onClick={() => setExplained((open) => ({ ...open, [script._id]: !open[script._id] }))}
+                                        aria-expanded={Boolean(explained[script._id])}
+                                        className="btn-outline flex w-full items-center justify-center gap-2 !px-3 !py-2 text-sm">
+                                        <Languages size={16} />
+                                        {explained[script._id] ? t('Hide the explanation') : t('Explain in simple words')}
+                                    </button>
+
+                                    {explained[script._id] && (
+                                        <div className="space-y-3 border border-slate-100 bg-white p-3" lang="en">
+                                            <p className="text-xs font-bold text-slate-500">In simple words · आसान भाषा में</p>
+                                            {script.medicines.map((med, idx) => {
+                                                const say = explainMedicine(med);
+                                                return (
+                                                    <div key={idx} className={`space-y-1 border-l-4 pl-3 ${say.clear ? 'border-primary' : 'border-warning'}`}>
+                                                        <p className="text-sm font-bold text-gray-900">{med.name}</p>
+                                                        <p className="text-sm text-slate-700" lang="en">{say.en}</p>
+                                                        <p className="text-sm text-slate-700" lang="hi">{say.hi}</p>
+                                                    </div>
+                                                );
+                                            })}
+                                            <p className="slot-note" lang="en">
+                                                This only explains what your doctor wrote. It does not give any diagnosis or advice. If anything is unclear, ask your doctor or pharmacist.
+                                            </p>
+                                            <p className="slot-note" lang="hi">
+                                                यह सिर्फ़ वही समझाता है जो डॉक्टर ने लिखा है। इसमें कोई जाँच-नतीजा या सलाह नहीं है। कुछ भी साफ़ न हो तो अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।
+                                            </p>
+                                        </div>
+                                    )}
 
                                     {script.notes && (
                                         <div className="relative mt-4 p-4 bg-warning/5 rounded-2xl border border-warning/10 overflow-hidden">
