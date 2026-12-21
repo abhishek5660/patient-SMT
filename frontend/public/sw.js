@@ -2,7 +2,7 @@
 //  1. when there is no internet, a page opens as a short "you are offline" message
 //  2. the app's own files (/assets/, named by content, so they never change) load from the phone
 // It never touches the server (API), other websites, or anything that is not a plain GET.
-const CACHE = 'medcare-v4';
+const CACHE = 'medcare-v5';
 const OFFLINE = '/offline.html';
 const MAX_FILES = 80;
 
