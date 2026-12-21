@@ -1011,5 +1011,21 @@ main, .glass-card { min-width: 0; }
   table.rtable td[data-label=""]::before { display: none; }
   table.rtable td[data-label=""] { justify-content: flex-start; text-align: left; }
   table.rtable td > * { min-width: 0; max-width: 100%; }
+  /* the first cell is the person: shown in full width, without a label */
+  table.rtable.first-head td:first-child { justify-content: flex-start; text-align: left; }
+  table.rtable.first-head td:first-child::before { display: none; }
+  table.rtable td { flex-wrap: wrap; }
+  table.rtable td .badge { white-space: normal; text-align: right; }
+  table.rtable td > .flex.justify-end { flex: 1 1 auto; }
   table.rtable td .justify-end { justify-content: flex-end; flex-wrap: wrap; }
+}
+
+/* ---------- Pop-ups on phones: never taller than the screen without scrolling ---------- */
+body > .fixed.inset-0 {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 639px) {
+  body > .fixed.inset-0:not([class*='items-end']) { align-items: flex-start; }
+  body > .fixed.inset-0 > *:not(.absolute) { margin-block: auto; max-width: 100%; }
 }

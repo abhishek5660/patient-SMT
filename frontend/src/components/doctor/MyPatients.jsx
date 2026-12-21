@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Portal from '../ui/Portal';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Search, User, FileText, Phone, MapPin, Mail, Calendar, ChevronRight, CalendarPlus, X, Activity } from 'lucide-react';
@@ -6,7 +7,7 @@ import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
 
-const PatientDetailModal = ({ patient, onClose, navigate }) => {
+const PatientDetailModalInner = ({ patient, onClose, navigate }) => {
     if (!patient) return null;
 
     return (
@@ -196,6 +197,8 @@ const PatientCard = ({ patient, navigate, onSelect }) => (
         </div>
     </motion.div>
 );
+
+const PatientDetailModal = (props) => <Portal><PatientDetailModalInner {...props} /></Portal>;
 
 const MyPatients = () => {
     const location = useLocation();

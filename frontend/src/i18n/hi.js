@@ -60,6 +60,8 @@ export default {
     'Register': 'रजिस्टर करें',
     'Creating account…': 'खाता बन रहा है…',
     'Already have an account?': 'पहले से खाता है?',
+    'Waking up the server…': 'सर्वर चालू हो रहा है…',
+    'This takes up to a minute after a quiet spell. You can sign in as soon as this message goes away.': 'कुछ देर इस्तेमाल न होने के बाद एक मिनट तक लग सकता है। यह संदेश हटते ही आप साइन इन कर सकते हैं।',
     'Server is starting up. The first visit can take up to a minute.': 'सर्वर चालू हो रहा है। पहली बार में एक मिनट तक लग सकता है।',
 
     // Token screen

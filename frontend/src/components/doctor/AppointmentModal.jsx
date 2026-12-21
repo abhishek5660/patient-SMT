@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { X, Calendar, Clock, User, FileText, Search } from 'lucide-react';
@@ -6,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../../config';
 import { tokenLabel } from '../ui/queue';
 
-const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
+const AppointmentModalInner = ({ isOpen, onClose, onSuccess }) => {
     const [patients, setPatients] = useState([]);
     const [loading, setLoading] = useState(false);
     const [fetchingPatients, setFetchingPatients] = useState(false);
@@ -193,5 +194,7 @@ const AppointmentModal = ({ isOpen, onClose, onSuccess }) => {
         </AnimatePresence>
     );
 };
+
+const AppointmentModal = (props) => <Portal><AppointmentModalInner {...props} /></Portal>;
 
 export default AppointmentModal;

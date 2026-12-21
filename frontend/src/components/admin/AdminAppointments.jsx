@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import {
@@ -314,7 +315,7 @@ const AdminAppointments = () => {
                 </div>
             </motion.div>
             {/* Details Modal */}
-            <AnimatePresence>
+            <Portal><AnimatePresence>
                 {isModalOpen && selectedAppt && (
                     <motion.div 
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -408,7 +409,7 @@ const AdminAppointments = () => {
                         </motion.div>
                     </motion.div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence></Portal>
         </motion.div>
     );
 };

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -182,9 +183,9 @@ const ManageDoctors = () => {
                 animate="show"
                 className="glass-card overflow-hidden border-none sm:border"
             >
-                <div className="overflow-x-auto custom-scrollbar -mx-4 sm:mx-0">
+                <div className="min-[900px]:overflow-x-auto custom-scrollbar">
                     <div className="min-w-0 sm:min-w-full">
-                    <table className="rtable w-full text-left border-collapse">
+                    <table className="rtable first-head w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50/80 border-b border-slate-200">
                                 <th className="px-6 py-5 text-xs font-bold text-slate-500 w-[35%]">Practitioner</th>
@@ -298,7 +299,7 @@ const ManageDoctors = () => {
             </motion.div>
 
             {/* Stylish Modal */}
-            <AnimatePresence>
+            <Portal><AnimatePresence>
                 {isModalOpen && (
                     <motion.div 
                         initial={{ opacity: 0 }}
@@ -406,7 +407,7 @@ const ManageDoctors = () => {
                         </motion.div>
                     </motion.div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence></Portal>
 
             <Modal isOpen={Boolean(leaveDoctor)} onClose={() => setLeaveDoctor(null)} title="Days off" subtitle={leaveDoctor ? `Dr. ${leaveDoctor.name}` : ''} icon={CalendarOff} width="max-w-2xl">
                 {leaveDoctor && <DaysOff base={`/api/admin/doctors/${leaveDoctor._id}/leave`} who={`Dr. ${leaveDoctor.name}`} />}

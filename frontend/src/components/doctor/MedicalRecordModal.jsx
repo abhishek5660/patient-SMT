@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Portal from '../ui/Portal';
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
-const MedicalRecordModal = ({ patient, onClose, onRecordAdded }) => {
+const MedicalRecordModalInner = ({ patient, onClose, onRecordAdded }) => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     diagnosis: "",
@@ -258,4 +259,6 @@ const MedicalRecordModal = ({ patient, onClose, onRecordAdded }) => {
     </div>
   );
 };
+const MedicalRecordModal = (props) => <Portal><MedicalRecordModalInner {...props} /></Portal>;
+
 export default MedicalRecordModal;

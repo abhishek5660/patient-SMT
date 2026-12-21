@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import {
@@ -358,7 +359,7 @@ const FinancialManagement = () => {
             </motion.div>
 
             {/* Create Invoice Modal */}
-            <AnimatePresence>
+            <Portal><AnimatePresence>
                 {isModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
                         <motion.div
@@ -478,7 +479,7 @@ const FinancialManagement = () => {
                         </motion.div>
                     </div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence></Portal>
         </motion.div>
     );
 };

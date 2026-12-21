@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import API_BASE_URL from '../../config';
@@ -417,7 +418,7 @@ const MyAppointments = () => {
             </Modal>
 
             {/* Booking Modal Upgrade */}
-            <AnimatePresence>
+            <Portal><AnimatePresence>
                 {showModal && (
                     <motion.div
                         initial={{ opacity: 0 }}
@@ -581,7 +582,7 @@ const MyAppointments = () => {
                         </motion.div>
                     </motion.div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence></Portal>
         </div>
     );
 };

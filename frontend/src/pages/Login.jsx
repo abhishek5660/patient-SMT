@@ -3,6 +3,7 @@ import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
 import SlowHint from '../components/ui/SlowHint';
+import ServerWake from '../components/ui/ServerWake';
 import InstallButton from '../components/ui/InstallButton';
 import { useT } from '../i18n/LanguageContext';
 
@@ -29,6 +30,8 @@ const Login = () => {
                     </h2>
                     <p className="text-gray-500 mt-2">{t('Sign in to continue your journey')}</p>
                 </div>
+
+                <ServerWake />
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>

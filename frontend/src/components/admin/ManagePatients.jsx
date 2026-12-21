@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Portal from '../ui/Portal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import {
@@ -203,7 +204,7 @@ const ManagePatients = () => {
             {/* Patients Table */}
             <motion.div variants={itemVariants} className="glass-card overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="rtable w-full text-left border-collapse">
+                    <table className="rtable first-head w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50/80 border-b border-slate-200">
                                 <th className="px-6 py-5 text-xs font-bold text-slate-500 w-[35%]">Patient Details</th>
@@ -298,7 +299,7 @@ const ManagePatients = () => {
             </motion.div>
 
             {/* Premium Patient Details Modal */}
-            <AnimatePresence>
+            <Portal><AnimatePresence>
                 {isModalOpen && selectedPatient && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
                         <motion.div
@@ -408,7 +409,7 @@ const ManagePatients = () => {
                         </motion.div>
                     </div>
                 )}
-            </AnimatePresence>
+            </AnimatePresence></Portal>
 
             <PatientHistoryModal patient={historyPatient} isOpen={Boolean(historyPatient)} onClose={() => setHistoryPatient(null)} />
         </motion.div>
