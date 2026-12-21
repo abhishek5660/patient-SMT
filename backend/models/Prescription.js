@@ -38,6 +38,8 @@ const prescriptionSchema = new mongoose.Schema({
     // Medicine reminders: on for new prescriptions, the patient can switch them off
     reminders: { type: Boolean, default: false },
     remindersSent: { type: [String], select: false },
+    // When the patient last asked for a refill, so the doctor is not asked again and again
+    refillAskedAt: { type: Date, select: false },
     // Lets a pharmacist check a printed copy is genuine
     verifyCode: { type: String, select: false, index: { unique: true, sparse: true } },
     date: {

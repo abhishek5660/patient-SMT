@@ -4,6 +4,7 @@ import { useQueueData } from '../../live';
 import { useT } from '../../i18n/LanguageContext';
 import { PageSkeleton } from '../ui/Loaders';
 import JoinVideo from '../ui/JoinVideo';
+import LeaveAlert from './LeaveAlert';
 import { LiveDot, QueueMessage, StatusPill, tokenLabel, visitDate, visitTime, waitText } from '../ui/queue';
 
 const NOTE = {
@@ -57,6 +58,8 @@ const TodayCard = ({ visit }) => {
                     {visit.mode === 'video' && !['completed', 'cancelled', 'no_show'].includes(visit.status) && (
                         <JoinVideo appointmentId={visit.id} className="btn-primary w-full" />
                     )}
+
+                    {waiting && visit.mode !== 'video' && <LeaveAlert visit={visit} />}
 
                     <p role="status" className={`border-l-4 px-4 py-3 text-sm font-semibold ${urgent ? 'border-blue-500 bg-blue-50 text-slate-800' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
                         {visit.paused && waiting ? t('The doctor’s queue is paused for a short while. Your token is safe.') : t(NOTE[visit.status] || '')}

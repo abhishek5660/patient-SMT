@@ -10,6 +10,7 @@ router.get('/stream', openStream);
 
 router.get('/mine', authorize('patient'), queue.getMyQueue);
 router.get('/doctor', authorize('doctor'), queue.getDoctorQueue);
+router.get('/appointments/:id/summary', authorize('doctor'), queue.getSummary);
 router.get('/admin', authorize('admin'), queue.getAdminQueue);
 router.get('/admin/log', authorize('admin'), queue.getActivity);
 

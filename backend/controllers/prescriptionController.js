@@ -3,7 +3,8 @@ const { createNotification } = require('./notificationController');
 const User = require('../models/User');
 const { newCode, isCode } = require('../utils/codes');
 const { today } = require('../utils/clinicTime');
-const { isDay } = require('../utils/slots');
+const { isDay, addDays } = require('../utils/slots');
+const { publishNotification } = require('../utils/realtime');
 const { scheduleOf } = require('../utils/reminders');
 
 // @desc    Get my prescriptions
@@ -91,6 +92,48 @@ exports.setReminders = async (req, res) => {
         );
         if (!done || !done.matchedCount) return res.status(404).json({ success: false, message: 'Prescription not found' });
         res.status(200).json({ success: true, data: { reminders: req.body.on } });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'Server Error' });
+    }
+};
+
+// @desc    Tell the prescribing doctor that medicines are ending and more are needed
+// @route   POST /api/prescriptions/:id/refill
+// @access  Private/Patient
+const REFILL_WAIT_MS = 24 * 60 * 60 * 1000;
+exports.askRefill = async (req, res) => {
+    try {
+        const script = /^[a-f\d]{24}$/i.test(req.params.id)
+            && await Prescription.findOne({ _id: req.params.id, patient: req.user.id }).select('+refillAskedAt').populate('doctor', 'name');
+        if (!script) return res.status(404).json({ success: false, message: 'Prescription not found' });
+        if (!script.doctor) return res.status(409).json({ success: false, message: 'This doctor account no longer exists' });
+        if (script.refillAskedAt && Date.now() - script.refillAskedAt.getTime() < REFILL_WAIT_MS) {
+            return res.status(429).json({ success: false, message: 'You already asked for a refill today. The doctor has been told.' });
+        }
+
+        // Only medicines that end within 3 days (or ended in the last 2 weeks) count
+        const day = today();
+        const soon = addDays(day, 3);
+        const recent = addDays(day, -14);
+        const ending = scheduleOf(script).filter((m) => m.until && m.until <= soon && m.until >= recent).map((m) => m.name);
+        if (!ending.length) return res.status(400).json({ success: false, message: 'None of these medicines is ending soon' });
+
+        // Mark first, so two quick taps cannot tell the doctor twice
+        const marked = await Prescription.updateOne(
+            { _id: script._id, $or: [{ refillAskedAt: { $exists: false } }, { refillAskedAt: { $lt: new Date(Date.now() - REFILL_WAIT_MS) } }] },
+            { $set: { refillAskedAt: new Date() } }
+        );
+        if (!marked.modifiedCount) return res.status(429).json({ success: false, message: 'You already asked for a refill today. The doctor has been told.' });
+
+        await createNotification(
+            script.doctor._id,
+            'Refill request',
+            `${req.user.name} has asked for a refill of ${ending.join(', ')} (prescription of ${new Date(script.date).toLocaleDateString('en-IN')}).`,
+            'warning'
+        );
+        publishNotification(script.doctor._id);
+        res.status(200).json({ success: true, data: { asked: true } });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'Server Error' });

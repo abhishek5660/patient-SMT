@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import {
     FileText, Download, Pill, Calendar, Search,
-    User, Clipboard, Clock, CheckCircle2, Bell, BellOff, Languages
+    User, Clipboard, Clock, CheckCircle2, Bell, BellOff, Languages, Volume2, VolumeX, RefreshCw
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { jsPDF } from 'jspdf';
@@ -12,10 +12,12 @@ import { useT, uiLocale } from '../../i18n/LanguageContext';
 import { clock } from '../../i18n/format';
 import { drawQr } from '../ui/qr';
 import { explainMedicine } from '../ui/explain';
+import { canSpeak, hasHindiVoice, onVoicesChange, speakLines, stopSpeaking } from '../ui/announce';
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const shortDate = (value) => new Date(value).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const today = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+const addDays = (day, count) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86400000).toISOString().slice(0, 10);
 
 const MyPrescriptions = () => {
     const { t } = useT();
@@ -23,6 +25,40 @@ const MyPrescriptions = () => {
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [explained, setExplained] = useState({}); // prescription id -> panel open
+    const [reading, setReading] = useState(null); // `${id}:${lang}` while being read aloud
+    const [hindiVoice, setHindiVoice] = useState(() => hasHindiVoice());
+    const [asked, setAsked] = useState({}); // prescription id -> refill asked
+    const [asking, setAsking] = useState(null);
+
+    useEffect(() => {
+        const update = () => setHindiVoice(hasHindiVoice());
+        update();
+        const off = onVoicesChange(update);
+        return () => { off(); stopSpeaking(); };
+    }, []);
+
+    // Reads the explanation of every medicine in one prescription, in one language
+    const listen = useCallback((script, lang) => {
+        const key = `${script._id}:${lang}`;
+        if (reading === key) { stopSpeaking(); setReading(null); return; }
+        const lines = script.medicines.map((med) => `${med.name}. ${explainMedicine(med)[lang]}`);
+        if (speakLines(lines, lang, () => setReading(null))) setReading(key);
+    }, [reading]);
+
+    const askRefill = async (script) => {
+        setAsking(script._id);
+        try {
+            await axios.post(`${API_BASE_URL}/api/prescriptions/${script._id}/refill`, {}, auth());
+            setAsked((list) => ({ ...list, [script._id]: true }));
+            toast.success(t('Your doctor has been told'));
+        } catch (error) {
+            const message = error.response?.data?.message;
+            if (error.response?.status === 429) setAsked((list) => ({ ...list, [script._id]: true }));
+            toast.error(message ? t(message) : t('Operation failed'));
+        } finally {
+            setAsking(null);
+        }
+    };
 
     useEffect(() => {
         const fetchPrescriptions = async () => {
@@ -188,6 +224,8 @@ const MyPrescriptions = () => {
                 ) : (
                     filteredPrescriptions.map((script) => {
                         const running = (script.schedule || []).filter((m) => m.times.length && m.until && m.until >= today());
+                        // Last day within 3 days, or finished in the last 2 weeks
+                        const ending = (script.schedule || []).filter((m) => m.until && m.until <= addDays(today(), 3) && m.until >= addDays(today(), -14));
                         return (
                             <div key={script._id} className="glass-card group hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 overflow-hidden flex flex-col">
                                 {/* Card Header */}
@@ -260,12 +298,42 @@ const MyPrescriptions = () => {
                                                     </div>
                                                 );
                                             })}
+                                            {canSpeak() && (
+                                                <div className="flex flex-wrap gap-2">
+                                                    {[['hi', 'सुनें (हिन्दी)', !hindiVoice], ['en', 'Listen (English)', false]].map(([lang, label, off]) => (
+                                                        <button key={lang} type="button" disabled={off} onClick={() => listen(script, lang)}
+                                                            aria-pressed={reading === `${script._id}:${lang}`}
+                                                            className={`${reading === `${script._id}:${lang}` ? 'btn-primary' : 'btn-outline'} flex items-center gap-2 !px-3 !py-1.5 text-xs disabled:opacity-40`}>
+                                                            {reading === `${script._id}:${lang}` ? <VolumeX size={14} /> : <Volume2 size={14} />} {label}
+                                                        </button>
+                                                    ))}
+                                                    {!hindiVoice && <p className="slot-note" lang="en">This device has no Hindi voice. Install one in the phone's language settings, or listen in English. / इस फ़ोन में हिन्दी आवाज़ नहीं है।</p>}
+                                                </div>
+                                            )}
                                             <p className="slot-note" lang="en">
                                                 This only explains what your doctor wrote. It does not give any diagnosis or advice. If anything is unclear, ask your doctor or pharmacist.
                                             </p>
                                             <p className="slot-note" lang="hi">
                                                 यह सिर्फ़ वही समझाता है जो डॉक्टर ने लिखा है। इसमें कोई जाँच-नतीजा या सलाह नहीं है। कुछ भी साफ़ न हो तो अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।
                                             </p>
+                                        </div>
+                                    )}
+
+                                    {ending.length > 0 && (
+                                        <div className="space-y-2 border border-amber-300 bg-amber-50 p-3">
+                                            <p className="text-sm font-bold text-slate-800">{t('Medicine ending soon')}</p>
+                                            {ending.map((m, idx) => (
+                                                <p key={idx} className="text-sm text-slate-700">
+                                                    {m.until >= today()
+                                                        ? t('{name}: last day {date}', { name: m.name, date: shortDate(`${m.until}T00:00:00`) })
+                                                        : t('{name}: finished on {date}', { name: m.name, date: shortDate(`${m.until}T00:00:00`) })}
+                                                </p>
+                                            ))}
+                                            <button type="button" disabled={asking === script._id || asked[script._id]} onClick={() => askRefill(script)}
+                                                className="btn-outline flex w-full items-center justify-center gap-2 !px-3 !py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60">
+                                                <RefreshCw size={16} /> {asked[script._id] ? t('Refill requested') : t('Ask for a refill')}
+                                            </button>
+                                            <p className="slot-note">{t('This only tells your doctor. No medicine is sent.')}</p>
                                         </div>
                                     )}
 

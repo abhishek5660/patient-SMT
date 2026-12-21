@@ -66,6 +66,9 @@ const fail = (res, error) => {
     res.status(500).json({ success: false, message: 'Server Error' });
 };
 
+exports.summarize = summarize;
+exports.view = view;
+
 // @route GET /api/vitals?days=7|30|90  (patient)
 exports.list = async (req, res) => {
     try {

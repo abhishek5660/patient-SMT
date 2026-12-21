@@ -6,6 +6,7 @@ import API_BASE_URL from '../../config';
 import { auth, useQueueData } from '../../live';
 import Modal from '../ui/Modal';
 import JoinVideo from '../ui/JoinVideo';
+import VisitSummary from './VisitSummary';
 import { PageSkeleton } from '../ui/Loaders';
 import { LiveDot, QueueMessage, StatTile, StatusPill, tokenLabel, visitDate, visitTime, waitText } from '../ui/queue';
 
@@ -97,6 +98,13 @@ const DoctorQueue = () => {
                 </section>
             )}
 
+            {isToday && (current || next) && (
+                <div className="space-y-2">
+                    <p className="text-xs font-bold text-slate-500">{current ? 'About the patient with you' : 'About the next patient'}</p>
+                    <VisitSummary key={(current || next).id} appointmentId={(current || next).id} />
+                </div>
+            )}
+
             {data.items.length === 0 ? (
                 <QueueMessage title="No appointments for this day" />
             ) : (
@@ -157,6 +165,7 @@ const DoctorQueue = () => {
                         ))}
                     </dl>
                 )}
+                {details && <div className="mt-5"><VisitSummary key={details.id} appointmentId={details.id} /></div>}
             </Modal>
         </div>
     );

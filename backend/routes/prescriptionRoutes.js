@@ -2,7 +2,8 @@ const express = require('express');
 const {
     getMyPrescriptions,
     addPrescription,
-    setReminders
+    setReminders,
+    askRefill
 } = require('../controllers/prescriptionController');
 
 const router = express.Router();
@@ -14,5 +15,6 @@ router.route('/')
     .post(protect, addPrescription);
 
 router.put('/:id/reminders', protect, authorize('patient'), setReminders);
+router.post('/:id/refill', protect, authorize('patient'), askRefill);
 
 module.exports = router;

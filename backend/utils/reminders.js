@@ -90,6 +90,13 @@ const tick = async (now = Date.now()) => {
             await notifyPatient(patient, { key: 'medicine', params: { list }, type: 'info', email: false });
         }
 
+        // The day before the last day of a medicine: one notice, so there is time to ask for more
+        const ending = plan.filter((m) => m.until === addDays(day, 1));
+        if (ending.length && isDue(day, FOLLOW_UP_TIME, now) && clinicInstant(day, FOLLOW_UP_TIME) >= prescription.date
+            && await claim(prescription._id, `refill ${addDays(day, 1)}`)) {
+            await notifyPatient(patient, { key: 'refill', params: { list: ending.map((m) => m.name).join(', ') }, type: 'warning', email: false });
+        }
+
         const due = prescription.followUpDate;
         if (due && (due === day || due === addDays(day, 1)) && isDue(day, FOLLOW_UP_TIME, now)
             && await claim(prescription._id, `follow ${due} ${day}`)) {

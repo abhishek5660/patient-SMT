@@ -3,6 +3,9 @@ const Appointment = require('../models/Appointment');
 const DoctorQueue = require('../models/DoctorQueue');
 const QueueActivity = require('../models/QueueActivity');
 const User = require('../models/User');
+const Vital = require('../models/Vital');
+const Prescription = require('../models/Prescription');
+const { summarize, view: vitalView } = require('./vitalController');
 const queue = require('../utils/queue');
 const { dayOf, today, readableDate, readableTime } = require('../utils/clinicTime');
 const { notifyPatient, NOTIFY_FIELDS } = require('../utils/patientNotify');
@@ -107,6 +110,40 @@ exports.getDoctorQueue = handle(async (req) => {
     const day = validDay(req.query.date) ? req.query.date : today();
     const snap = await queue.snapshot(req.user._id, day);
     return { day, today: today(), ...queueSummary(snap), items: snap.items.map(row) };
+});
+
+// @route GET /api/queue/appointments/:id/summary  (doctor)
+// What the doctor needs before the visit: the patient's own readings from the last week,
+// medicines from recent prescriptions, allergies. Only for the doctor the patient booked
+// with, and only for recent or coming visits.
+const SUMMARY_DAYS = 7;
+exports.getSummary = handle(async (req) => {
+    const appointment = isId(req.params.id) && await Appointment.findById(req.params.id).select('patient doctor appointmentDate reason status').lean();
+    if (!appointment || String(appointment.doctor) !== req.user.id || appointment.status === 'cancelled') {
+        throw new Refused(404, 'Appointment not found');
+    }
+    if (new Date(appointment.appointmentDate).getTime() < Date.now() - SUMMARY_DAYS * 24 * 60 * 60 * 1000) {
+        throw new Refused(403, 'The health summary is only shown for recent and coming visits');
+    }
+
+    const patient = await User.findById(appointment.patient).select('name age gender allergies medicalConditions').lean();
+    if (!patient) throw new Refused(409, 'This patient account no longer exists');
+
+    const since = new Date(Date.now() - SUMMARY_DAYS * 24 * 60 * 60 * 1000);
+    const readings = (await Vital.find({ patient: appointment.patient, takenAt: { $gte: since } }).sort({ takenAt: -1 }).limit(100).lean()).map(vitalView);
+
+    const scripts = await Prescription.find({ patient: appointment.patient }).sort({ date: -1 }).limit(2).populate('doctor', 'name').lean();
+    const medicines = scripts.flatMap((script) => script.medicines.map((m) => ({
+        name: m.name, dosage: m.dosage, frequency: m.frequency, duration: m.duration, date: script.date, doctor: script.doctor?.name || ''
+    }))).slice(0, 12);
+
+    return {
+        reason: appointment.reason,
+        patient: { name: patient.name, age: patient.age, gender: patient.gender, allergies: patient.allergies || '', conditions: patient.medicalConditions || '' },
+        days: SUMMARY_DAYS,
+        vitals: { summary: summarize(readings), latest: readings.slice(0, 5) },
+        medicines
+    };
 });
 
 // @route GET /api/queue/admin?date=&doctor=&status=&q=  (admin)

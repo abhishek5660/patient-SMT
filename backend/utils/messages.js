@@ -67,6 +67,10 @@ const templates = {
         en: (p) => ({ title: 'Medicine reminder', message: `Time to take your medicine: ${p.list}.` }),
         hi: (p) => ({ title: 'दवा लेने का समय', message: `अपनी दवा लेने का समय हो गया है: ${p.list}।` })
     },
+    refill: {
+        en: (p) => ({ title: 'Medicine ending soon', message: `Tomorrow is the last day of: ${p.list}. If you still need it, ask for a refill in My Prescriptions or see your doctor.` }),
+        hi: (p) => ({ title: 'दवा खत्म होने वाली है', message: `कल इन दवाओं का आख़िरी दिन है: ${p.list}। ज़रूरत हो तो "मेरे पर्चे" में रिफ़िल माँगें या डॉक्टर से मिलें।` })
+    },
     followup: {
         en: (p) => ({
             title: p.today ? 'Follow-up visit today' : 'Follow-up visit tomorrow',
