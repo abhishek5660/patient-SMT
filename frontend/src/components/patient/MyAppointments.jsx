@@ -11,6 +11,8 @@ import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { useLive } from '../../live';
 import { useT, uiLocale } from '../../i18n/LanguageContext';
+import VoiceInput from '../ui/VoiceInput';
+import { joinText } from '../ui/voice';
 import { clock } from '../../i18n/format';
 import JoinVideo from '../ui/JoinVideo';
 import Modal from '../ui/Modal';
@@ -553,6 +555,7 @@ const MyAppointments = () => {
                                         placeholder={t('Briefly describe your symptoms or concern...')}
                                         required
                                     />
+                                    <VoiceInput onText={(spoken) => setReason((current) => joinText(current, spoken))} />
                                 </div>
 
                                 <div className="pt-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
