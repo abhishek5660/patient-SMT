@@ -3,6 +3,7 @@ import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
 import SlowHint from '../components/ui/SlowHint';
+import InstallButton from '../components/ui/InstallButton';
 import { useT } from '../i18n/LanguageContext';
 
 const Login = () => {
@@ -81,6 +82,8 @@ const Login = () => {
                     </Link>
                     <p className="mt-2 text-xs text-slate-500">{t('No sign-in needed')}</p>
                 </div>
+
+                <div className="mt-4"><InstallButton /></div>
             </div>
         </AuthShell>
     );

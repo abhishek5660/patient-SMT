@@ -34,8 +34,20 @@ export const install = async () => {
 // Already opened from the home screen
 export const isInstalled = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-// iPhones and iPads cannot be asked: the person has to use Safari's Share menu
-export const needsShareHint = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !isInstalled();
+// iPhones and iPads cannot be asked: the person has to use the Share menu.
+// New iPads call themselves a Mac, so a Mac with a touch screen counts as an iPad.
+export const isIOS = () => {
+    const ua = window.navigator.userAgent;
+    return /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && window.navigator.maxTouchPoints > 1);
+};
+
+// Apps like WhatsApp, Instagram or Facebook open links in their own window, which has no "Add to Home Screen"
+export const inAppBrowser = () => isIOS() && /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|Twitter|LinkedInApp|GSA\/|MicroMessenger/i.test(window.navigator.userAgent);
+
+export const needsShareHint = () => isIOS() && !isInstalled();
+
+// The install button shows wherever installing can work: asked by the browser, or guided on an iPhone/iPad
+export const canOfferInstall = () => !isInstalled() && (canInstall() || isIOS());
 
 export const registerWorker = () => {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;

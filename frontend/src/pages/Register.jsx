@@ -3,6 +3,7 @@ import AuthContext from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import AuthShell from '../components/ui/AuthShell';
 import SlowHint from '../components/ui/SlowHint';
+import InstallButton from '../components/ui/InstallButton';
 import { useT } from '../i18n/LanguageContext';
 
 const Register = () => {
@@ -141,6 +142,8 @@ const Register = () => {
                         {t('Sign In')}
                     </Link>
                 </p>
+
+                <div className="mt-5"><InstallButton /></div>
             </div>
         </AuthShell>
     );

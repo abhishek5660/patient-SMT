@@ -486,4 +486,13 @@ export default {
     'To install MedCare, tap': 'MedCare इंस्टॉल करने के लिए दबाएँ',
     'then "Add to Home Screen".': 'फिर "Add to Home Screen" चुनें।',
     'Install': 'इंस्टॉल करें',
+    'Show me how': 'तरीका दिखाएँ',
+    'Install MedCare on iPhone or iPad': 'iPhone या iPad पर MedCare इंस्टॉल करें',
+    'Takes about 10 seconds': 'लगभग 10 सेकंड लगते हैं',
+    'This window cannot install apps. Open this page in Safari first (tap the browser icon or the three dots, then "Open in Safari").': 'इस विंडो से ऐप इंस्टॉल नहीं हो सकता। पहले इस पेज को Safari में खोलें (ब्राउज़र आइकन या तीन बिंदुओं पर दबाकर "Open in Safari" चुनें)।',
+    'Tap the Share button in Safari. It is at the bottom of an iPhone and at the top of an iPad.': 'Safari में Share बटन दबाएँ। यह iPhone में नीचे और iPad में ऊपर होता है।',
+    'Scroll down and tap "Add to Home Screen".': 'नीचे स्क्रोल करें और "Add to Home Screen" दबाएँ।',
+    'Tap "Add". The MedCare icon now sits on your home screen and opens like an app.': '"Add" दबाएँ। MedCare का आइकन अब आपकी होम स्क्रीन पर होगा और ऐप की तरह खुलेगा।',
+    'On an iPhone, installing needs iOS 16.4 or newer when you use Chrome, and works in Safari on older versions too.': 'Chrome से इंस्टॉल करने के लिए iOS 16.4 या नया चाहिए। Safari में पुराने iPhone पर भी चलता है।',
+    'Got it': 'समझ गया',
 };
