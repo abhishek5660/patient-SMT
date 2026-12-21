@@ -6,7 +6,7 @@ const { getInvitation, acceptInvitation } = require('../controllers/adminInviteC
 const { protect } = require('../middleware/authMiddleware');
 const rateLimit = require('../utils/rateLimit');
 
-const signInLimit = rateLimit({ max: 10, minutes: 15, onlyFailures: true, key: (req) => `${req.ip}|${String(req.body?.email).toLowerCase()}` });
+const signInLimit = rateLimit({ max: 10, minutes: 15, onlyFailures: true, key: (req) => `${req.ip}|${String(req.body?.identifier ?? req.body?.email).toLowerCase()}` });
 const linkRequestLimit = rateLimit({ max: 5, minutes: 15 });
 const linkUseLimit = rateLimit({ max: 30, minutes: 15 });
 

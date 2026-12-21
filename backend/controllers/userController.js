@@ -7,6 +7,8 @@ const { LANGUAGES } = require('../utils/messages');
 const { cleanHours } = require('../utils/slots');
 const { cleanLink } = require('../utils/video');
 const { BLOOD_GROUPS } = require('./donorController');
+const { lastTen, matchingPhone } = require('../utils/phone');
+const { isNoLogin, cannotSignIn } = require('../utils/noLogin');
 
 // @desc    Get a user profile (for public view of doctors)
 // @route   GET /api/users/:id
@@ -72,6 +74,16 @@ exports.updateUserProfile = async (req, res) => {
 
         if (!user) {
             return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        // A phone-only account has no real email: an empty email field means "none yet", not "remove it"
+        if (isNoLogin(user.email) && !req.body.email) delete req.body.email;
+        // That phone number is its sign-in name, so no other account may take it
+        if (isNoLogin(user.email) && req.body.phone !== undefined) {
+            const ten = lastTen(req.body.phone);
+            if (!ten) return res.status(400).json({ success: false, message: 'Enter a valid 10 digit phone number' });
+            const taken = (await User.find({ phone: matchingPhone(ten), _id: { $ne: user._id }, role: { $in: ['patient', 'doctor', 'receptionist'] } }).select('email')).some((other) => !cannotSignIn(other.email));
+            if (taken) return res.status(400).json({ success: false, message: 'This phone number is already in use' });
         }
 
         // Admin sign-in details need extra proof

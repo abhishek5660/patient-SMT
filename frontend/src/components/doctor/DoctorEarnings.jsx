@@ -61,7 +61,7 @@ const DoctorEarnings = () => {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="rtable w-full text-left text-sm">
                             <thead>
                                 <tr className="border-b border-gray-100 text-xs font-semibold text-gray-400">
                                     <th className="py-2 pr-4">Date</th>

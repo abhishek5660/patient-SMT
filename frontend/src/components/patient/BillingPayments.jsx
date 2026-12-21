@@ -392,7 +392,7 @@ const BillingPayments = () => {
                                                         <FileText size={14} /> Fee Breakdown
                                                     </h5>
                                                     <div className="bg-white rounded-2xl border border-slate-100 overflow-x-auto shadow-sm">
-                                                        <table className="w-full text-left min-w-[300px]">
+                                                        <table className="rtable w-full text-left min-w-[300px]">
                                                             <thead className="bg-slate-50 text-[10px] font-semibold text-slate-400">
                                                                 <tr>
                                                                     <th className="px-6 py-4">Description</th>

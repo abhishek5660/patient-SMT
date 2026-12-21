@@ -74,3 +74,6 @@ backend/uploads/
 out.txt
 *_out.txt
 /dist/
+
+# Local database backups (personal data)
+backend/backups/

@@ -957,3 +957,59 @@ header h1, main h1, main h2.text-3xl, main h2.bg-clip-text {
 @keyframes introShadow { from { opacity: 0; transform: scaleX(0.4); } to { opacity: 1; transform: scaleX(1); } }
 @keyframes introWord { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes introOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* ---------- Phones: nothing may be wider than the screen ---------- */
+html, body { max-width: 100%; overflow-wrap: break-word; }
+img, video, canvas, iframe { max-width: 100%; }
+main, .glass-card { min-width: 0; }
+.w-72, .w-80, .w-96, .w-\[350px\], .w-\[380px\] { max-width: 100%; }
+@media (max-width: 640px) {
+  /* big headings and numbers shrink so a long word never pushes the page sideways */
+  h1.text-4xl, h2.text-4xl, h3.text-4xl, p.text-4xl { font-size: 1.75rem; line-height: 2.1rem; overflow-wrap: anywhere; }
+  .text-5xl { font-size: 2.25rem; line-height: 2.5rem; }
+  /* buttons may use the full line and wrap their label instead of running off the screen */
+  .glass-button, .btn-primary, .btn-outline { max-width: 100%; padding-inline: 1rem; }
+  /* rows of buttons and filters wrap */
+  .btn-outline, .btn-primary, .glass-button { text-wrap: balance; }
+}
+@media (max-width: 360px) {
+  .glass-button, .btn-primary, .btn-outline { font-size: 0.875rem; padding-inline: 0.75rem; }
+}
+
+/* ---------- Phones: tables become cards, one per row ---------- */
+@media (max-width: 899px) {
+  table.rtable { min-width: 0 !important; width: 100%; }
+  table.rtable, table.rtable tbody, table.rtable tr, table.rtable td { display: block; width: 100%; }
+  table.rtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.rtable tbody tr {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: #fff;
+    border: 1px solid var(--hairline, #e2e8f0) !important;
+  }
+  table.rtable td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0 !important;
+    border: 0 !important;
+    text-align: right;
+    min-width: 0;
+  }
+  table.rtable td + td { border-top: 1px dashed #e2e8f0 !important; }
+  table.rtable td::before {
+    content: attr(data-label);
+    flex: 0 0 34%;
+    max-width: 40%;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+  table.rtable td[data-label=""]::before { display: none; }
+  table.rtable td[data-label=""] { justify-content: flex-start; text-align: left; }
+  table.rtable td > * { min-width: 0; max-width: 100%; }
+  table.rtable td .justify-end { justify-content: flex-end; flex-wrap: wrap; }
+}

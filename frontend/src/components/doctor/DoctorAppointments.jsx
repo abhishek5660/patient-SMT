@@ -165,7 +165,7 @@ const DoctorAppointments = () => {
                         />
                     </div>
 
-                    <div className="flex items-center gap-3 w-full lg:w-auto">
+                    <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                         <div className="flex items-center gap-2 bg-white/80 border border-gray-100 rounded-2xl px-3 py-1.5 shadow-sm">
                             <Filter size={16} className="text-gray-400" />
                             <select

@@ -89,7 +89,7 @@ const ManageReception = () => {
                     </div>
                 )}
                 {staff && staff.length > 0 && (
-                    <table className="w-full text-left text-sm">
+                    <table className="rtable w-full text-left text-sm">
                         <thead>
                             <tr className="border-b border-slate-100 text-xs font-semibold text-slate-400">
                                 <th className="px-6 py-4">Name</th>

@@ -270,7 +270,7 @@ const AdminLayout = ({ children }) => {
             <div className="flex-1 flex flex-col min-w-0 min-h-screen lg:h-screen lg:overflow-hidden z-10 relative">
                 
                 {/* Floating Top Header */}
-                <header className="sticky top-0 lg:relative px-4 lg:px-8 py-4 lg:py-6 z-40 transition-all duration-300">
+                <header className="sticky top-0 lg:relative px-4 lg:px-8 py-3 lg:py-6 z-40 transition-all duration-300 bg-[#F9FFF6]/95 backdrop-blur lg:bg-transparent lg:backdrop-blur-none">
                     <div className={`flex items-center justify-between gap-4 p-4 rounded-3xl transition-all duration-500 ${scrolled ? 'glass-panel shadow-lg bg-white/90 backdrop-blur-md' : 'bg-transparent'}`}>
                         <div className="flex items-center gap-4">
                             <button

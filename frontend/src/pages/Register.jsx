@@ -65,6 +65,8 @@ const Register = () => {
                                     onChange={handleChange}
                                     className="input-field"
                                     placeholder="98765 43210"
+                                    autoComplete="tel"
+                                    required={!email.trim()}
                                 />
                             </div>
                         </div>
@@ -79,8 +81,10 @@ const Register = () => {
                                 onChange={handleChange}
                                 className="input-field"
                                 placeholder="john@example.com"
-                                required
+                                autoComplete="email"
+                                required={!phone.trim()}
                             />
+                            <p className="mt-1 text-xs text-slate-500">{t('Give an email or a phone number. You can sign in with either.')}</p>
                         </div>
 
                         <div>

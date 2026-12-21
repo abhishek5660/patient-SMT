@@ -46,9 +46,9 @@ export const AuthProvider = ({ children }) => {
         return () => window.removeEventListener('storage', onStorage);
     }, []);
 
-    const login = async (email, password) => {
+    const login = async (identifier, password) => {
         try {
-            const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, { email, password });
+            const { data } = await axios.post(`${API_BASE_URL}/api/auth/login`, { email: identifier, identifier, password });
             localStorage.setItem('token', data.token);
             setMember(null);
             setUser(data);

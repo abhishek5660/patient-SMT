@@ -158,7 +158,7 @@ const AdminOverview = () => {
                     <h1 className="text-4xl font-semibold text-slate-800 tracking-tight">System Overview</h1>
                     <p className="text-slate-500 mt-2 font-medium text-lg">Welcome back, here's what's happening today.</p>
                 </motion.div>
-                <motion.div variants={itemVariants} className="flex gap-4">
+                <motion.div variants={itemVariants} className="flex flex-wrap gap-3 sm:gap-4">
                     <button onClick={downloadReport} className="btn-outline flex items-center gap-2">
                         <Download size={18} />
                         <span>Export</span>

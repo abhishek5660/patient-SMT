@@ -4,8 +4,10 @@ import './index.css'
 import './member.js'
 import App from './App.jsx'
 import { registerWorker } from './pwa.js'
+import { startStackedTables } from './stackedTables.js'
 
 registerWorker()
+startStackedTables()
 
 // After a new deployment an open tab may ask for old files: reload once.
 window.addEventListener('vite:preloadError', () => {

@@ -49,6 +49,8 @@ export default {
     'Join MedCare for better health management': 'बेहतर स्वास्थ्य देखभाल के लिए MedCare से जुड़ें',
     'Full Name': 'पूरा नाम',
     'Phone': 'फ़ोन',
+    'Email or Phone Number': 'ईमेल या फ़ोन नंबर',
+    'Give an email or a phone number. You can sign in with either.': 'ईमेल या फ़ोन नंबर में से कुछ एक दें। दोनों में से किसी से भी साइन इन कर सकेंगे।',
     'We send token and appointment alerts to this number.': 'टोकन और अपॉइंटमेंट के अलर्ट इसी नंबर पर भेजे जाते हैं।',
     'Role': 'भूमिका',
     'Gender': 'लिंग',

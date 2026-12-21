@@ -195,7 +195,7 @@ const AdminAppointments = () => {
             {/* Premium Appointments Table */}
             <motion.div variants={itemVariants} className="glass-card overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                    <table className="rtable w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50/80 border-b border-slate-200">
                                 <th className="px-6 py-5 text-xs font-bold text-slate-500 content-center">Time & Date</th>

@@ -7,7 +7,7 @@ import InstallButton from '../components/ui/InstallButton';
 import { useT } from '../i18n/LanguageContext';
 
 const Login = () => {
-    const [email, setEmail] = useState('');
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
     const { login } = useContext(AuthContext);
@@ -16,7 +16,7 @@ const Login = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setBusy(true);
-        await login(email, password);
+        await login(identifier.trim(), password);
         setBusy(false);
     };
 
@@ -32,13 +32,18 @@ const Login = () => {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('Email Address')}</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('Email or Phone Number')}</label>
                         <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            type="text"
+                            inputMode="email"
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck="false"
+                            value={identifier}
+                            onChange={(e) => setIdentifier(e.target.value)}
                             className="input-field"
-                            placeholder="john@example.com"
+                            placeholder="john@example.com / 98765 43210"
                             required
                         />
                     </div>

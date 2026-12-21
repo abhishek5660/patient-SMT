@@ -109,7 +109,7 @@ const DoctorQueue = () => {
                 <QueueMessage title="No appointments for this day" />
             ) : (
                 <div className="glass-card overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-left text-sm">
+                    <table className="rtable w-full min-w-[640px] text-left text-sm">
                         <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-500">
                             <tr>
                                 <th className="px-5 py-4">Token</th>
