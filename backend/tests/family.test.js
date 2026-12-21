@@ -133,7 +133,9 @@ const twilio = http.createServer((req, res) => {
         await sleep(400);
         check('SMS goes to the holder number and names the member', sent.some((m) => m.To === '+919000000001' && /Kamla Devi: /.test(m.Body)), sent.map((m) => [m.To, m.Body]));
         const byPhone = await call('POST', '/public/token-status', null, { phone: '9000000001' });
-        check('phone lookup finds the member token', byPhone.data.length === 1, byPhone);
+        // The lookup lists today's tokens only; late in the day the first free slot is tomorrow
+        const bookedToday = (await mongoose.connection.collection('appointments').findOne({ _id: new mongoose.Types.ObjectId(booked.data._id) }))?.token?.day === today;
+        check('phone lookup finds the member token', bookedToday ? byPhone.data.length === 1 : byPhone.data.length === 0, byPhone);
         const profile = await call('PUT', '/users/profile', p1.token, { name: 'Neha S' }, as(mum));
         check('profile changes never touch the member', profile.status === 200 && (await User.findById(mum).lean()).name === 'Kamla Devi' && profile.data.name === 'Neha S');
         check('sign-in details stay the account ones', (await call('GET', '/auth/profile', p1.token, null, as(mum))).email === p1.email);
