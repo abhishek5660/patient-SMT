@@ -396,11 +396,11 @@ const ManagePatients = () => {
                                     </div>
                                 </div>
 
-                                <div className="mt-8 pt-6 border-t border-slate-200/60 flex justify-between items-center">
-                                    <p className="text-xs font-bold text-slate-400 tracking-wider">USER ID: {selectedPatient._id}</p>
+                                <div className="mt-8 pt-6 border-t border-slate-200/60 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="min-w-0 break-all text-xs font-bold text-slate-400 tracking-wider">USER ID: {selectedPatient._id}</p>
                                     <button
                                         onClick={() => handleDelete(selectedPatient._id)}
-                                        className="text-rose-500 hover:text-white hover:bg-rose-500 px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors border border-rose-100 hover:border-rose-500"
+                                        className="w-full justify-center sm:w-auto shrink-0 text-rose-500 hover:text-white hover:bg-rose-500 px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition-colors border border-rose-100 hover:border-rose-500"
                                     >
                                         <Trash2 size={16} strokeWidth={2.5} /> Remove Patient Account
                                     </button>
