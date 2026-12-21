@@ -5,6 +5,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import API_BASE_URL from '../config';
 import { useLive } from '../live';
+import Logo from './ui/Logo';
 import { Activity, User, LogOut, Menu, Bell, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SignOutButton from './ui/SignOutButton';
@@ -91,7 +92,6 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
     };
 
     const photo = profileImageUrl(user?.profileImage);
-    const BrandIcon = brand.icon;
 
     return (
         <div className="min-h-screen flex flex-col relative overflow-x-hidden">
@@ -113,9 +113,7 @@ const PortalLayout = ({ children, navItems, brand, theme, profile, profilePath }
                             </button>
 
                             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                                <div className={`p-2 rounded-xl shadow-lg ${theme.logo}`}>
-                                    <BrandIcon className="text-white w-5 h-5 sm:w-6 sm:h-6" />
-                                </div>
+                                <Logo className="h-9 w-9 sm:h-10 sm:w-10" />
                                 <div className="flex flex-col whitespace-nowrap">
                                     <span className={`text-sm min-[400px]:text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${theme.title}`}>
                                         {brand.title}

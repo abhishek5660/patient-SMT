@@ -1,5 +1,6 @@
-import { Activity, CalendarCheck, FileText, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, FileText, ShieldCheck } from 'lucide-react';
 import { useT, LanguageSwitch } from '../../i18n/LanguageContext';
+import Logo from './Logo';
 
 const highlights = [
     { icon: CalendarCheck, label: 'Book and manage appointments' },
@@ -21,9 +22,7 @@ const AuthShell = ({ children }) => {
             <div className="relative z-10 grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
                 <aside className="relative hidden min-h-[600px] animate-slide-up flex-col justify-between overflow-hidden border-t-4 border-blue-500 bg-slate-900 p-10 text-white lg:flex">
                     <div className="relative flex items-center gap-3">
-                        <div className="bg-blue-500 p-3 text-white">
-                            <Activity size={24} />
-                        </div>
+                        <Logo tone="dark" className="h-12 w-12" />
                         <span className="text-xl font-bold">MedCare</span>
                     </div>
 

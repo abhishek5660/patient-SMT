@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Ticket, UserCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SignOutButton from './ui/SignOutButton';
+import Logo from './ui/Logo';
 
 const NAV = [
     { path: '/receptionist-dashboard', label: 'Token Queue', icon: Ticket },
@@ -18,7 +19,7 @@ const ReceptionLayout = ({ children }) => {
             <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
                 <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-8">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center bg-primary text-white"><Ticket size={20} /></div>
+                        <Logo className="h-10 w-10" />
                         <div className="leading-tight">
                             <p className="text-lg font-bold text-slate-900">MedCare</p>
                             <p className="text-[10px] font-bold tracking-[0.2em] text-primary">FRONT DESK</p>

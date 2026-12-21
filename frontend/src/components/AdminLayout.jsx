@@ -9,9 +9,10 @@ import BottomNav from './ui/BottomNav';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     LayoutDashboard, Users, UserPlus, Calendar, CreditCard,
-    Settings, Menu, Bell, Shield, ChevronRight, X, Ticket, HeartPulse, MapPin, UserCog } from 'lucide-react';
+    Settings, Menu, Bell, ChevronRight, X, Ticket, HeartPulse, MapPin, UserCog } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GlobalSearch from './admin/GlobalSearch';
+import Logo from './ui/Logo';
 import { profileImageUrl } from './ui/profileImage';
 
 const AdminLayout = ({ children }) => {
@@ -133,13 +134,7 @@ const AdminLayout = ({ children }) => {
                 {/* Logo Section */}
                 <div className="h-24 flex flex-shrink-0 items-center px-6 mb-4 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:mb-0">
                     <div className="flex items-center gap-4 relative">
-                        <motion.div 
-                            whileHover={{ rotate: 180 }} 
-                            transition={{ duration: 0.4 }}
-                            className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30 flex-shrink-0 z-10"
-                        >
-                            <Shield className="text-white w-6 h-6" />
-                        </motion.div>
+                        <Logo tone="dark" className="h-12 w-12 z-10" />
                         <motion.div variants={textVariants} className="flex flex-col min-w-max">
                             <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 block">
                                 Medi Care
@@ -236,9 +231,7 @@ const AdminLayout = ({ children }) => {
                         >
                             <div className="h-24 flex items-center justify-between px-6 pt-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-primary-dark flex items-center justify-center shadow-lg">
-                                        <Shield className="text-white w-5 h-5" />
-                                    </div>
+                                    <Logo tone="dark" className="h-10 w-10" />
                                 <div className="flex flex-col">
                                     <span className="text-xl font-bold text-slate-900 leading-tight">Medi Care</span>
                                     <span className="text-[9px] font-bold text-primary tracking-[0.1em]">Super Admin</span>

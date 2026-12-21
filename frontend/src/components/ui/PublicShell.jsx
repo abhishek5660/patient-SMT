@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Activity } from 'lucide-react';
+import Logo from './Logo';
 import { useAuth } from '../../context/AuthContext';
 import { useT, LanguageSwitch } from '../../i18n/LanguageContext';
 
@@ -28,7 +28,7 @@ const PublicShell = ({ children }) => {
         <div className="min-h-dvh bg-bg-main">
             <header className="flex items-center justify-between gap-3 border-b-2 border-slate-900 bg-white px-4 py-3">
                 <Link to={home} className="flex items-center gap-2 font-bold text-slate-900">
-                    <span className="flex h-9 w-9 items-center justify-center bg-brand text-slate-900"><Activity size={20} /></span>
+                    <Logo className="h-9 w-9" />
                     MedCare
                 </Link>
                 <div className="flex items-center gap-2">

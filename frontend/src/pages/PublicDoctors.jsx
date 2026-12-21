@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Activity, Clock, Search, Stethoscope, Ticket } from 'lucide-react';
+import Logo from '../components/ui/Logo';
+import { Clock, Search, Stethoscope, Ticket } from 'lucide-react';
 import API_BASE_URL from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useT, LanguageSwitch } from '../i18n/LanguageContext';
@@ -206,7 +207,7 @@ const PublicDoctors = () => {
             <header className="border-b-2 border-slate-900 bg-white">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
                     <Link to={home} className="flex items-center gap-2">
-                        <span className="bg-blue-500 p-2 text-white"><Activity size={20} /></span>
+                        <Logo className="h-9 w-9" />
                         <span className="text-lg font-bold text-slate-900">MedCare</span>
                     </Link>
                     <div className="flex items-center gap-3">
