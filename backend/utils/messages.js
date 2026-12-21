@@ -63,6 +63,37 @@ const templates = {
             message: `${p.date} को ${p.time} पर आपकी अपॉइंटमेंट रद्द कर दी गई है।`
         })
     },
+    // The evening before a booked visit, and about two hours before it
+    visitEvening: {
+        en: (p) => ({
+            title: 'Visit tomorrow',
+            message: `Reminder: your ${p.video ? 'video visit' : 'visit'} with Dr. ${p.doctor} is tomorrow, ${p.date} at ${p.time}. Token ${p.token}. ${p.video ? 'Open My Appointments at that time and tap Join video call.' : 'Please reach the clinic a little early.'} If you cannot come, cancel or move it in My Appointments so someone else can have the slot.`
+        }),
+        hi: (p) => ({
+            title: 'कल आपकी विज़िट है',
+            message: `याद दिलाना: Dr. ${p.doctor} के साथ आपकी ${p.video ? 'वीडियो विज़िट' : 'विज़िट'} कल, ${p.date} को ${p.time} पर है। टोकन ${p.token}। ${p.video ? 'उस समय मेरी अपॉइंटमेंट खोलकर "वीडियो कॉल से जुड़ें" दबाएँ।' : 'कृपया थोड़ा पहले क्लिनिक पहुँचें।'} अगर आप नहीं आ सकते, तो मेरी अपॉइंटमेंट में उसे रद्द करें या बदलें, ताकि किसी और को समय मिल सके।`
+        })
+    },
+    visitSoon: {
+        en: (p) => ({
+            title: 'Your visit is in about 2 hours',
+            message: `Your ${p.video ? 'video visit' : 'visit'} with Dr. ${p.doctor} is today at ${p.time}. Token ${p.token}. ${p.video ? 'Join from My Appointments when it is time.' : 'You will get another alert about 15 minutes before your turn. Please plan to arrive a little early.'}`
+        }),
+        hi: (p) => ({
+            title: 'आपकी विज़िट लगभग 2 घंटे में है',
+            message: `Dr. ${p.doctor} के साथ आपकी ${p.video ? 'वीडियो विज़िट' : 'विज़िट'} आज ${p.time} पर है। टोकन ${p.token}। ${p.video ? 'समय होने पर मेरी अपॉइंटमेंट से जुड़ें।' : 'आपकी बारी से लगभग 15 मिनट पहले एक और सूचना आएगी। कृपया थोड़ा पहले पहुँचने की योजना बनाएँ।'}`
+        })
+    },
+    leave: {
+        en: (p) => ({
+            title: 'Doctor on leave on your visit day',
+            message: `Dr. ${p.doctor} will not be available ${p.range}. Your visit on ${p.date} at ${p.time} cannot go ahead. Please move it to another day in My Appointments, or contact the clinic.`
+        }),
+        hi: (p) => ({
+            title: 'आपकी विज़िट के दिन डॉक्टर छुट्टी पर हैं',
+            message: `Dr. ${p.doctor} ${p.range} उपलब्ध नहीं रहेंगे। ${p.date} को ${p.time} पर आपकी विज़िट नहीं हो पाएगी। कृपया मेरी अपॉइंटमेंट में उसे किसी और दिन पर बदलें, या क्लिनिक से संपर्क करें।`
+        })
+    },
     medicine: {
         en: (p) => ({ title: 'Medicine reminder', message: `Time to take your medicine: ${p.list}.` }),
         hi: (p) => ({ title: 'दवा लेने का समय', message: `अपनी दवा लेने का समय हो गया है: ${p.list}।` })

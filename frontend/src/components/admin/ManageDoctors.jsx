@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UserPlus, Trash2, Search, User, X, Mail, Navigation, HeartPulse, Edit2, Eye, EyeOff } from 'lucide-react';
+import { UserPlus, Trash2, Search, User, X, Mail, Navigation, HeartPulse, Edit2, Eye, EyeOff, CalendarOff } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import API_BASE_URL from '../../config';
+import Modal from '../ui/Modal';
+import DaysOff from '../doctor/DaysOff';
 
 const containerVariants = {
     hidden: { opacity: 0 },
@@ -22,6 +24,7 @@ const ManageDoctors = () => {
     const [searchTerm, setSearchTerm] = useState(location.state?.search || '');
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [leaveDoctor, setLeaveDoctor] = useState(null);
 
     const [isEditMode, setIsEditMode] = useState(false);
     const [currentDoctorId, setCurrentDoctorId] = useState(null);
@@ -250,6 +253,14 @@ const ManageDoctors = () => {
                                                 {doc.isApproved ? 'Hide' : 'Approve'}
                                             </button>
                                             <button
+                                                onClick={() => setLeaveDoctor(doc)}
+                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary hover:border-primary/20 hover:bg-blue-50 transition-all"
+                                                title="Days off"
+                                                aria-label={`Days off for ${doc.name}`}
+                                            >
+                                                <CalendarOff size={16} strokeWidth={2.5} />
+                                            </button>
+                                            <button
                                                 onClick={() => openEditModal(doc)}
                                                 className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary hover:border-primary/20 hover:bg-blue-50 hover:shadow-sm rounded-xl transition-all inline-flex items-center justify-center transform hover:-translate-y-0.5"
                                                 title="Edit Practitioner"
@@ -396,6 +407,10 @@ const ManageDoctors = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            <Modal isOpen={Boolean(leaveDoctor)} onClose={() => setLeaveDoctor(null)} title="Days off" subtitle={leaveDoctor ? `Dr. ${leaveDoctor.name}` : ''} icon={CalendarOff} width="max-w-2xl">
+                {leaveDoctor && <DaysOff base={`/api/admin/doctors/${leaveDoctor._id}/leave`} who={`Dr. ${leaveDoctor.name}`} />}
+            </Modal>
         </div>
     );
 };

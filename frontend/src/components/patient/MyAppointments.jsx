@@ -22,7 +22,7 @@ import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { motion, AnimatePresence } from 'framer-motion';
 
-const EMPTY_SLOTS = { loading: false, slots: [], closed: false, weekdays: [], minutes: null, failed: false };
+const EMPTY_SLOTS = { loading: false, slots: [], closed: false, onLeave: false, weekdays: [], minutes: null, failed: false };
 
 const MyAppointments = () => {
     const { t } = useT();
@@ -106,7 +106,7 @@ const MyAppointments = () => {
             const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
             const own = editMode && editId ? `&excludeId=${editId}` : '';
             const { data } = await axios.get(`${API_BASE_URL}/api/appointments/slots?doctorId=${selectedDoctor}&date=${day}${own}`, config);
-            setSlotInfo({ loading: false, slots: data.data.slots, closed: data.data.closed, weekdays: data.data.weekdays, minutes: data.data.slotMinutes, failed: false });
+            setSlotInfo({ loading: false, slots: data.data.slots, closed: data.data.closed, onLeave: Boolean(data.data.onLeave), weekdays: data.data.weekdays, minutes: data.data.slotMinutes, failed: false });
             // Rescheduling starts on the current time when it is still a slot
             setSlot((chosen) => (data.data.slots.some((s) => s.startsAt === chosen && s.available) ? chosen
                 : data.data.slots.some((s) => s.startsAt === keepSlot && s.available) ? keepSlot : ''));
@@ -515,7 +515,10 @@ const MyAppointments = () => {
                                     {!selectedDoctor && <p className="slot-note">{t('Choose a specialist to see their free times.')}</p>}
                                     {selectedDoctor && slotInfo.loading && <p className="slot-note animate-pulse">{t('Checking free times...')}</p>}
                                     {selectedDoctor && slotInfo.failed && <p className="slot-note text-red-600">{t('Could not load the time slots. Please try again.')}</p>}
-                                    {selectedDoctor && !slotInfo.loading && !slotInfo.failed && slotInfo.closed && (
+                                    {selectedDoctor && !slotInfo.loading && !slotInfo.failed && slotInfo.onLeave && (
+                                        <p className="slot-note">{t('Dr. {name} is on leave on this day. Please choose another date.', { name: doctorName || '' })}</p>
+                                    )}
+                                    {selectedDoctor && !slotInfo.loading && !slotInfo.failed && slotInfo.closed && !slotInfo.onLeave && (
                                         <p className="slot-note">
                                             {t('Dr. {name} does not see patients on this day.', { name: doctorName || '' })}{' '}
                                             {slotInfo.weekdays.length > 0 && t('Available on: {days}', { days: slotInfo.weekdays.map((d) => t(d)).join(', ') })}

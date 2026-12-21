@@ -301,6 +301,7 @@ export default {
     'Failed to load prescriptions': 'पर्चे नहीं खुल सके',
     'Explain in simple words': 'आसान भाषा में समझाएँ',
     'Page not found': 'पेज नहीं मिला',
+    'Dr. {name} is on leave on this day. Please choose another date.': 'Dr. {name} इस दिन छुट्टी पर हैं। कृपया कोई और तारीख चुनें।',
     'Nothing yet. Reports, prescriptions, payments and visits will show here.': 'अभी कुछ नहीं। रिपोर्ट, पर्चे, भुगतान और विज़िट यहाँ दिखेंगे।',
     'Sign out of all devices': 'सभी डिवाइस से साइन आउट करें',
     'Sign out of all other devices? You will stay signed in here.': 'बाकी सभी डिवाइस से साइन आउट करें? आप यहाँ साइन इन रहेंगे।',

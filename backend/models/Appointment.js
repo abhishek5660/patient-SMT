@@ -37,6 +37,12 @@ const appointmentSchema = new mongoose.Schema({
         type: String,
         select: false
     },
+    // The visit time each reminder was sent for. A moved visit has a new time, so it gets
+    // its reminders again. Only the server writes this.
+    visitReminders: {
+        evening: Date,
+        soon: Date
+    },
     // Place in the doctor's queue for the day. Only the server writes this.
     token: {
         number: Number,

@@ -77,6 +77,8 @@ const EVENTS = {
     password_reset: { label: 'Password reset by link', icon: KeyRound, style: 'bg-blue-50 text-blue-600' },
     admin_invited: { label: 'Sent an admin invitation', icon: Mail, style: 'bg-blue-50 text-blue-600' },
     admin_activated: { label: 'Admin account activated', icon: ShieldCheck, style: 'bg-emerald-50 text-emerald-600' },
+    signed_out_everywhere: { label: 'Signed out of all devices', icon: LogIn, style: 'bg-amber-50 text-amber-600' },
+    account_created: { label: 'Account created by an admin', icon: ShieldCheck, style: 'bg-emerald-50 text-emerald-600' },
 };
 
 const describeDevice = (agent = '') => {

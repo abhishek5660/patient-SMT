@@ -53,8 +53,16 @@ const weeklyHours = (doctor) => {
     return { rows: DAYS.map((day) => ({ day, ...DEFAULT_WINDOW })), isDefault: true };
 };
 
+// The leave entry covering a clinic day, or null. The doctor must have been loaded with +daysOff.
+const leaveOn = (doctor, day) => (doctor.daysOff || []).find((entry) => entry.from <= day && day <= entry.to) || null;
+
 // Slots for one clinic day, each marked free or not
 const slotsForDay = async (doctor, day, { excludeId, now = Date.now() } = {}) => {
+    const leave = leaveOn(doctor, day);
+    if (leave) {
+        // Only the dates are passed on; the doctor's note stays private
+        return { slots: [], minutes: slotLength(doctor), isDefault: false, closed: true, onLeave: { from: leave.from, to: leave.to }, weekdays: [...new Set(weeklyHours(doctor).rows.map((r) => r.day))] };
+    }
     const { rows, isDefault } = weeklyHours(doctor);
     const minutes = slotLength(doctor);
     const windows = rows.filter((row) => row.day === weekdayOf(day));
@@ -91,7 +99,8 @@ const slotsForDay = async (doctor, day, { excludeId, now = Date.now() } = {}) =>
 
 // Why a requested time cannot be booked, or null when it can
 const slotProblem = async (doctor, when, excludeId) => {
-    const { slots } = await slotsForDay(doctor, dayOf(when), { excludeId });
+    const { slots, onLeave } = await slotsForDay(doctor, dayOf(when), { excludeId });
+    if (onLeave) return `Dr. ${doctor.name} is on leave on that day. Please choose another date.`;
     const slot = slots.find((s) => s.start.getTime() === when.getTime());
     if (!slot) return 'Please choose one of the available time slots';
     if (slot.past) return 'That time has already passed. Please choose a later slot.';
@@ -115,5 +124,5 @@ const cleanHours = (input) => {
 };
 
 module.exports = {
-    DAYS, HOLDING, today, isDay, addDays, slotLength, weeklyHours, slotsForDay, slotProblem, cleanHours, clinicInstant
+    DAYS, HOLDING, today, isDay, addDays, slotLength, weeklyHours, slotsForDay, slotProblem, cleanHours, clinicInstant, leaveOn
 };

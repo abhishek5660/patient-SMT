@@ -19,6 +19,8 @@ import { adminPages } from './routes/adminPages';
 const PatientDashboard = lazyPage(() => import('./pages/PatientDashboard'));
 const DoctorDashboard = lazyPage(() => import('./pages/DoctorDashboard'));
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
+const ReceptionDashboard = lazyPage(() => import('./pages/ReceptionDashboard'));
+const ReceptionAccount = lazyPage(() => import('./components/reception/ReceptionAccount'));
 const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
 const AcceptInvite = lazyPage(() => import('./pages/AcceptInvite'));
@@ -65,6 +67,7 @@ const {
     AdminProfile,
     HealthPosts,
     ClinicLocation,
+    ManageReception,
 } = adminPages;
 
 // One crashed screen should not blank the whole app; going to another page clears it
@@ -134,6 +137,13 @@ function App() {
               <Route path="settings" element={<AdminProfile />} />
               <Route path="health" element={<HealthPosts />} />
               <Route path="clinic" element={<ClinicLocation />} />
+              <Route path="reception" element={<ManageReception />} />
+            </Route>
+
+            {/* Front desk: the token queue and walk-ins only */}
+            <Route path="/receptionist-dashboard" element={<RequireRole role="receptionist"><ReceptionDashboard /></RequireRole>}>
+              <Route index element={<TokenManagement />} />
+              <Route path="account" element={<ReceptionAccount />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

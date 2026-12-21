@@ -35,6 +35,7 @@ app.use('/api/invoices', require('./routes/invoiceRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/prescriptions', require('./routes/prescriptionRoutes'));
 app.use('/api/doctor', require('./routes/doctorRoutes'));
+app.use('/api/reception', require('./routes/receptionRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/queue', require('./routes/queueRoutes'));

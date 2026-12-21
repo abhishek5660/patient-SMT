@@ -6,6 +6,7 @@ import API_BASE_URL from '../../config';
 import MyFeedback from './MyFeedback';
 import { useAuth } from '../../context/AuthContext';
 import SignOutEverywhere from '../ui/SignOutEverywhere';
+import DaysOff from './DaysOff';
 
 const DoctorProfile = () => {
     const { setUser } = useAuth();
@@ -424,6 +425,12 @@ const DoctorProfile = () => {
                                 <button type="button" onClick={addHour} className="btn-outline !py-2 text-sm flex items-center gap-2"><Plus size={16} /> Add hours</button>
                                 <button type="button" onClick={addWeek} className="btn-outline !py-2 text-sm">Mon–Sat, 10:00 – 14:00</button>
                             </div>
+                        </div>
+
+                        {/* Days off */}
+                        <div className="bg-white/60 backdrop-blur-xl border border-white/40 shadow-sm p-8 rounded-[2.5rem]">
+                            <h3 className="text-lg font-bold text-gray-900 mb-2">Days Off</h3>
+                            <DaysOff base="/api/doctor/leave" />
                         </div>
 
                         {/* Video visits */}

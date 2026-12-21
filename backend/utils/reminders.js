@@ -1,6 +1,7 @@
 // Medicine and follow-up reminders, worked out from what the doctor wrote
 const mongoose = require('mongoose');
 const Prescription = require('../models/Prescription');
+const Appointment = require('../models/Appointment');
 const { dayOf, today } = require('./clinicTime');
 const { clinicInstant, addDays } = require('./slots');
 const { notifyPatient, NOTIFY_FIELDS } = require('./patientNotify');
@@ -67,7 +68,54 @@ const isDue = (day, time, now) => {
     return now >= at && now - at < LATE_LIMIT_MS;
 };
 
+// ---- Reminders before a booked visit: the evening before, and about two hours before ----
+const EVENING_BEFORE = '18:00';
+const SOON_MS = 2 * 60 * 60 * 1000;
+const OPEN_VISIT = ['pending', 'scheduled'];
+
+// Marks one reminder as sent for the visit's current time; true only for the one caller that did it.
+// A visit moved to another time has a different value, so it is reminded again for the new time.
+const claimVisit = async (visit, kind) => {
+    const done = await Appointment.updateOne(
+        { _id: visit._id, status: { $in: OPEN_VISIT }, appointmentDate: visit.appointmentDate, [`visitReminders.${kind}`]: { $ne: visit.appointmentDate } },
+        { $set: { [`visitReminders.${kind}`]: visit.appointmentDate } }
+    );
+    return done.modifiedCount === 1;
+};
+
+const visitTick = async (clock = Date.now()) => {
+    const now = Number(clock); // a Date works too
+    const day = dayOf(now);
+    const tomorrow = addDays(day, 1);
+    const visits = await Appointment.find({
+        status: { $in: OPEN_VISIT },
+        appointmentDate: { $gt: new Date(now), $lt: new Date(now + 48 * 60 * 60 * 1000) }
+    }).populate('patient', NOTIFY_FIELDS).populate('doctor', 'name');
+
+    for (const visit of visits) {
+        const patient = visit.patient;
+        if (!patient || !visit.doctor) continue;
+        const visitDay = dayOf(visit.appointmentDate);
+        const booked = new Date(visit.createdAt || 0).getTime();
+        const params = { doctor: visit.doctor.name, when: visit.appointmentDate, token: visit.token?.number, video: visit.mode === 'video', name: patient.name };
+
+        // Evening before: from 18:00 the day before, if the visit was booked earlier than that
+        const evening = clinicInstant(addDays(visitDay, -1), EVENING_BEFORE).getTime();
+        if (visitDay === tomorrow && now >= evening && now - evening < LATE_LIMIT_MS && booked < evening
+            && await claimVisit(visit, 'evening')) {
+            await notifyPatient(patient, { key: 'visitEvening', params, type: 'info' });
+        }
+
+        // About two hours before the visit, if it was booked earlier than that
+        const soon = visit.appointmentDate.getTime() - SOON_MS;
+        if (now >= soon && now - soon < LATE_LIMIT_MS && booked < soon && await claimVisit(visit, 'soon')) {
+            await notifyPatient(patient, { key: 'visitSoon', params, type: 'info', email: false });
+        }
+    }
+};
+
 const tick = async (now = Date.now()) => {
+    await visitTick(now);
     const day = dayOf(now);
     const prescriptions = await Prescription.find({
         reminders: true,
@@ -130,4 +178,4 @@ const startReminderWatcher = () => {
     else mongoose.connection.once('open', begin);
 };
 
-module.exports = { timesFor, daysFor, scheduleOf, tick, startReminderWatcher, today };
+module.exports = { timesFor, daysFor, scheduleOf, tick, visitTick, startReminderWatcher, today };

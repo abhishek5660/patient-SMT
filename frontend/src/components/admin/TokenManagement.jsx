@@ -5,6 +5,7 @@ import { MonitorPlay, Pause, PhoneCall, Play, Search, Ticket, UserPlus } from 'l
 import WalkInModal from './WalkInModal';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import API_BASE_URL from '../../config';
+import { useAuth } from '../../context/AuthContext';
 import { auth, useQueueData } from '../../live';
 import Modal from '../ui/Modal';
 import { PageSkeleton } from '../ui/Loaders';
@@ -107,6 +108,7 @@ const ActivityLog = () => {
 };
 
 const TokenManagement = () => {
+    const { user } = useAuth();
     const [view, setView] = useState('today'); // 'today', 'upcoming' or a date
     const [doctor, setDoctor] = useState('');
     const [status, setStatus] = useState('all');
@@ -160,6 +162,8 @@ const TokenManagement = () => {
         missed: q.noShow + q.cancelled,
     }));
 
+    // Front-desk staff run the queue; starting and finishing a consultation stays with doctors and admins
+    const clinical = user?.role !== 'receptionist';
     const button = 'btn-outline !px-2.5 !py-1 text-xs disabled:opacity-50';
     const actions = (item) => {
         const today = item.day === data.today;
@@ -168,9 +172,9 @@ const TokenManagement = () => {
         const name = `token ${tokenLabel(item.token)} (${item.patient.name})`;
         return (
             <div className="flex flex-wrap justify-end gap-1.5">
-                {today && item.state === 'called' && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'start', 'Consultation started')}>Start</button>}
+                {clinical && today && item.state === 'called' && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'start', 'Consultation started')}>Start</button>}
                 {today && ['waiting', 'called', 'no_show'].includes(item.state) && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'recall', 'Patient recalled')}>{item.state === 'waiting' ? 'Call now' : 'Recall'}</button>}
-                {due && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'complete', 'Marked as completed', `Mark ${name} as completed?`)}>Complete</button>}
+                {clinical && due && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'complete', 'Marked as completed', `Mark ${name} as completed?`)}>Complete</button>}
                 {due && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'absent', 'Marked as no-show', `Mark ${name} as no-show?`)}>No-show</button>}
                 {today && ['waiting', 'called'].includes(item.state) && <button type="button" disabled={busy} className={button} onClick={() => act(item, 'skip', 'Moved to the end of the queue')}>Skip</button>}
                 <button type="button" disabled={busy} className={button} onClick={() => setEditing(item)}>Edit</button>

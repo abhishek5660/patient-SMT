@@ -28,7 +28,7 @@ const WalkInModal = ({ isOpen, onClose, doctors, onDone }) => {
         event.preventDefault();
         setBusy(true);
         try {
-            const { data } = await axios.post(`${API_BASE_URL}/api/admin/walk-in`, form, auth());
+            const { data } = await axios.post(`${API_BASE_URL}/api/reception/walk-in`, form, auth());
             setSlip(data.data);
             if (data.data.repeat) toast.info('This patient already has a token with this doctor today');
             onDone();

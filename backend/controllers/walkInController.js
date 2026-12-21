@@ -8,6 +8,7 @@ const { createNotification } = require('./notificationController');
 const { today } = require('../utils/clinicTime');
 const { lastTen, matchingPhone } = require('../utils/phone');
 const { credentials } = require('../utils/noLogin');
+const { leaveOn } = require('../utils/slots');
 
 const GENDERS = ['Male', 'Female', 'Other'];
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -34,8 +35,9 @@ exports.createWalkIn = async (req, res) => {
         if (age !== undefined && !(Number.isInteger(age) && age >= 0 && age <= 120)) return res.status(400).json({ success: false, message: 'Enter an age between 0 and 120' });
         if (body.gender && !GENDERS.includes(body.gender)) return res.status(400).json({ success: false, message: 'Choose a gender from the list' });
 
-        const doctor = isValidObjectId(body.doctorId) && await User.findOne({ _id: body.doctorId, role: 'doctor' }).select('name specialization');
+        const doctor = isValidObjectId(body.doctorId) && await User.findOne({ _id: body.doctorId, role: 'doctor' }).select('name specialization +daysOff');
         if (!doctor) return res.status(400).json({ success: false, message: 'Choose a doctor' });
+        if (leaveOn(doctor, today())) return res.status(409).json({ success: false, message: `Dr. ${doctor.name} is on leave today` });
 
         // One request at a time per doctor, so a double click cannot give two tokens
         const result = await queue.withLock(`walkin|${doctor._id}`, async () => {

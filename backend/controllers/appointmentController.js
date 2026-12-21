@@ -17,7 +17,7 @@ exports.bookAppointment = async (req, res) => {
         const { doctorId, appointmentDate, reason } = req.body;
         const video = req.body.mode === 'video';
 
-        const doctor = await User.findById(doctorId);
+        const doctor = await User.findById(doctorId).select('+daysOff');
         if (!doctor || doctor.role !== 'doctor') {
             return res.status(404).json({ success: false, message: 'Doctor not found' });
         }
@@ -90,7 +90,7 @@ exports.getSlots = async (req, res) => {
         if (!isDay(date) || date < today()) return res.status(400).json({ success: false, message: 'Choose today or a later date' });
         if (date > addDays(today(), 120)) return res.status(400).json({ success: false, message: 'Bookings open up to 120 days ahead' });
 
-        const doctor = await User.findOne({ _id: doctorId, role: 'doctor' }).select('name availableSlots slotMinutes');
+        const doctor = await User.findOne({ _id: doctorId, role: 'doctor' }).select('name availableSlots slotMinutes +daysOff');
         if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found' });
 
         // When rescheduling, the patient's own slot counts as free
@@ -105,6 +105,7 @@ exports.getSlots = async (req, res) => {
                 doctor: { id: doctor._id, name: doctor.name },
                 slotMinutes: day.minutes,
                 closed: day.closed,
+                onLeave: day.onLeave || null,
                 weekdays: day.weekdays,
                 slots: day.slots.filter((s) => !s.past).map((s) => ({ time: s.time, startsAt: s.start.toISOString(), available: s.available }))
             }
@@ -231,7 +232,7 @@ exports.updateAppointmentStatus = async (req, res) => {
             && new Date(req.body.appointmentDate).getTime() !== appointment.appointmentDate.getTime();
         const save = async () => {
             if (moved) {
-                const doctor = await User.findById(appointment.doctor);
+                const doctor = await User.findById(appointment.doctor).select('+daysOff');
                 const problem = doctor && await slotProblem(doctor, new Date(req.body.appointmentDate), appointment._id);
                 if (problem) return problem;
             }

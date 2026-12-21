@@ -4,6 +4,7 @@ const Prescription = require('../models/Prescription');
 const Payment = require('../models/Payment');
 const queue = require('../utils/queue');
 const { dayOf, today } = require('../utils/clinicTime');
+const { leaveOn } = require('../utils/slots');
 
 // @desc    Book a visit for one of this doctor's patients
 // @route   POST /api/doctor/appointments
@@ -27,6 +28,10 @@ exports.bookForPatient = async (req, res) => {
         }
         if (!String(reason || '').trim()) {
             return res.status(400).json({ success: false, message: 'Enter the reason for the visit' });
+        }
+        const me = await User.findById(req.user._id).select('+daysOff');
+        if (leaveOn(me, dayOf(when))) {
+            return res.status(400).json({ success: false, message: 'You are on leave that day. Choose another date or remove the leave first.' });
         }
 
         const appointment = await Appointment.create({

@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['patient', 'doctor', 'admin'],
+        enum: ['patient', 'doctor', 'admin', 'receptionist'],
         default: 'patient'
     },
     isApproved: { // For doctors
@@ -79,6 +79,13 @@ const userSchema = new mongoose.Schema({
         startTime: String,
         endTime: String
     }],
+    // Days the doctor is away (clinic dates, YYYY-MM-DD, both ends included). Hidden from normal
+    // queries, so the private note never reaches patients; ask for it with select('+daysOff').
+    daysOff: {
+        type: [{ from: String, to: String, note: String }],
+        select: false,
+        default: undefined
+    },
     availabilitySchedule: {
         type: [String], // e.g., ["Mon: 10am-2pm", "Wed: 4pm-8pm"]
         default: []

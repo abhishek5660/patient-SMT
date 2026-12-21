@@ -36,7 +36,7 @@ const send = (event, wants) => {
 // A queue changed: tell admins, the doctor and the patients in it
 const publishQueue = (doctorId, patientIds = []) => {
     const involved = new Set([String(doctorId), ...patientIds.map(String)]);
-    send('queue', (c) => c.role === 'admin' || involved.has(c.userId));
+    send('queue', (c) => c.role === 'admin' || c.role === 'receptionist' || involved.has(c.userId));
 };
 
 const publishNotification = (userId) => send('notification', (c) => c.userId === String(userId));

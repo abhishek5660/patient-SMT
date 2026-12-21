@@ -3,9 +3,9 @@
 const passwordProblem = (password, role) => {
     if (typeof password !== 'string' || !password.trim()) return 'Please enter a password';
     if (password.length > 128) return 'Password is too long';
-    if (role === 'admin') {
+    if (role === 'admin' || role === 'receptionist') {
         if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-            return 'Admin password must be at least 8 characters and include letters and numbers';
+            return `${role === 'admin' ? 'Admin' : 'Staff'} password must be at least 8 characters and include letters and numbers`;
         }
         return null;
     }

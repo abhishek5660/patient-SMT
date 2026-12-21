@@ -11,6 +11,15 @@ const memberPath = (req) => {
     return MEMBER_PATHS.some((allowed) => path === allowed || path.startsWith(`${allowed}/`));
 };
 
+// Front-desk staff reach only the places their work needs. Everything else is closed to them here,
+// in one list, so no older screen that treats "not a patient or doctor" as "admin" can show them
+// health records, invoices or payments.
+const RECEPTION_PATHS = ['/api/auth', '/api/queue', '/api/reception', '/api/users/doctors', '/api/users/profile'];
+const receptionPath = (req) => {
+    const path = `${req.baseUrl}${req.path}`.replace(/\/$/, '').toLowerCase();
+    return RECEPTION_PATHS.some((allowed) => path === allowed || path.startsWith(`${allowed}/`));
+};
+
 const protect = async (req, res, next) => {
     let token;
 
@@ -39,6 +48,9 @@ const protect = async (req, res, next) => {
                 if (since && decoded.iat < Math.floor(since / 1000)) {
                     return res.status(401).json({ message: 'Your session has ended. Please sign in again.' });
                 }
+            }
+            if (user.role === 'receptionist' && !receptionPath(req)) {
+                return res.status(403).json({ message: 'Reception accounts cannot open this' });
             }
             user.adminSessionKey = undefined;
             req.user = user;

@@ -56,6 +56,7 @@ export const AuthProvider = ({ children }) => {
 
             // Redirect based on role
             if (data.role === 'admin') navigate('/admin-dashboard');
+            else if (data.role === 'receptionist') navigate('/receptionist-dashboard');
             else if (data.role === 'doctor') navigate('/doctor-dashboard');
             else navigate('/patient-dashboard');
 
@@ -74,6 +75,7 @@ export const AuthProvider = ({ children }) => {
 
             // Redirect based on role
             if (data.role === 'admin') navigate('/admin-dashboard');
+            else if (data.role === 'receptionist') navigate('/receptionist-dashboard');
             else if (data.role === 'doctor') navigate('/doctor-dashboard');
             else navigate('/patient-dashboard');
 
